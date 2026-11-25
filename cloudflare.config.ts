@@ -1,0 +1,19 @@
+import { bindings, defineConfig, defineWorker } from "cf/config";
+
+export default defineConfig({
+  accountId: "6de6ee60c2f9ce44f532dcef0dfb07ff",
+  worker: defineWorker({
+    name: "mobile-store",
+    entrypoint: "vinext/server/fetch-handler",
+    compatibilityDate: "2026-11-19",
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      BUCKET: bindings.r2({ name: "mobile-store-images" }),
+    },
+  }),
+});
