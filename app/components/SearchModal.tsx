@@ -3,7 +3,6 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useCart } from "../context/CartContext";
-import { Badge } from "@/components/ui/badge";
 import LazyImage from "./LazyImage";
 
 export default function SearchModal() {
@@ -13,16 +12,15 @@ export default function SearchModal() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return products.filter(p => {
+    return products.filter((p) => {
       return (
         (p.name && p.name.toLowerCase().includes(q)) ||
         (p.sub && p.sub.toLowerCase().includes(q)) ||
         (p.cat && p.cat.toLowerCase().includes(q)) ||
         (p.brand && p.brand.toLowerCase().includes(q)) ||
-        (p.condition && p.condition.toLowerCase().includes(q)) ||
         (p.description && p.description.toLowerCase().includes(q)) ||
-        (p.specifications?.ram && p.specifications.ram.toLowerCase().includes(q)) ||
-        (p.specifications?.storage && p.specifications.storage.toLowerCase().includes(q))
+        (p.specifications?.material && String(p.specifications.material).toLowerCase().includes(q)) ||
+        (p.specifications?.gender && String(p.specifications.gender).toLowerCase().includes(q))
       );
     });
   }, [query, products]);
@@ -30,19 +28,26 @@ export default function SearchModal() {
   if (!isSearchOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true">
-      {/* Backdrop */}
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+    >
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
         onClick={() => setIsSearchOpen(false)}
       />
 
-      {/* Modal Dialog */}
       <div className="relative z-10 w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-neutral-100 overflow-hidden mt-10 animate-in zoom-in-95 duration-200">
-        
         {/* Search Input Bar */}
         <div className="p-4 sm:p-5 border-b border-neutral-100 flex items-center gap-3 bg-neutral-50/50">
-          <svg className="w-5 h-5 text-lime-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <svg
+            className="w-5 h-5 text-lime-500 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+          >
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
@@ -50,7 +55,7 @@ export default function SearchModal() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث بالاسم، الموديل، الماركة (آيفون، سامسونج، كسر زيرو...)"
+            placeholder="ابحث بالاسم، القسم، الماركة (تيشيرت، جينز، فستان، سنيكرز، شنطة...)"
             autoFocus
             className="flex-1 bg-transparent text-sm sm:text-base font-bold text-neutral-900 placeholder-neutral-400 outline-none"
           />
@@ -78,10 +83,10 @@ export default function SearchModal() {
           {!query.trim() ? (
             <div className="py-8 text-center text-xs text-neutral-400 space-y-3">
               <span className="text-3xl block">🔍</span>
-              <span>اكتب ما تبحث عنه لمعاينة الأجهزة المتاحة فوراً</span>
+              <span>اكتب ما تبحث عنه لمعاينة القطع المتوفرة فوراً</span>
               <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
                 <span className="text-[11px] font-bold text-neutral-500">كلمات مقترحة:</span>
-                {["آيفون 16 برو", "سامسونج S24", "كسر زيرو", "إيربودز برو", "شاحن 65W", "آيباد"].map((tag, i) => (
+                {["أوفر سايز", "جينز", "فستان", "بدلة", "سنيكرز", "شنطة جلد", "ساعة"].map((tag, i) => (
                   <button
                     key={i}
                     type="button"
@@ -96,7 +101,9 @@ export default function SearchModal() {
           ) : results.length === 0 ? (
             <div className="py-12 text-center text-xs text-neutral-400 space-y-2">
               <span className="text-3xl block">🚫</span>
-              <span className="font-bold text-neutral-700 block text-sm">لم نجد أي جهاز يطابق "{query}"</span>
+              <span className="font-bold text-neutral-700 block text-sm">
+                لم نجد أي منتج يطابق &quot;{query}&quot;
+              </span>
               <span>تأكد من كتابة الكلمات بشكل صحيح أو تصفح الأقسام من المتجر</span>
             </div>
           ) : (
@@ -111,7 +118,7 @@ export default function SearchModal() {
                   className="flex items-center gap-3 flex-1 min-w-0"
                 >
                   <LazyImage
-                    src={p.image || "/img/mobile-concept-01.png"}
+                    src={p.image || "/img/placeholder.png"}
                     alt={p.name}
                     wrapperClassName="w-14 h-14 bg-white rounded-xl p-1 border border-neutral-100 shrink-0 flex items-center justify-center"
                     className="w-full h-full object-contain"
@@ -119,15 +126,13 @@ export default function SearchModal() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <span className="text-[10px] font-bold text-neutral-400">{p.cat}</span>
-                      {p.condition && (
+                      {p.brand && (
                         <span className="text-[9px] px-1.5 rounded-full font-bold bg-neutral-100 text-neutral-700">
-                          {p.condition}
+                          {p.brand}
                         </span>
                       )}
                     </div>
-                    <h4 className="text-xs sm:text-sm font-black text-neutral-900 truncate">
-                      {p.name}
-                    </h4>
+                    <h4 className="text-xs sm:text-sm font-black text-neutral-900 truncate">{p.name}</h4>
                     <span className="text-xs font-black text-emerald-800 block mt-0.5">
                       {formatPrice(p.price)}
                     </span>
@@ -142,7 +147,7 @@ export default function SearchModal() {
                   }}
                   className="px-3 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs shrink-0 cursor-pointer transition-colors shadow-2xs"
                 >
-                  + للسلة
+                  + للحقيبة
                 </button>
               </div>
             ))
@@ -161,7 +166,6 @@ export default function SearchModal() {
             </Link>
           </div>
         )}
-
       </div>
     </div>
   );

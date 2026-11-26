@@ -7,27 +7,21 @@ const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
 export async function GET() {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
-      return NextResponse.json(
-        { success: false, error: "غير مصرح" },
-        { status: 401 },
-      );
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
+      return NextResponse.json({ success: false, error: "غير مصرح" }, { status: 401 });
     }
 
     const orders = await getAllOrders();
     return NextResponse.json({ success: true, orders });
   } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: err.message },
-      { status: 500 },
-    );
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
 }
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = (await req.json()) as Record<string, any>;
 
     if (
       !body.customer_name ||
@@ -38,31 +32,26 @@ export async function POST(req: Request) {
     ) {
       return NextResponse.json(
         { success: false, error: "يرجى ملء جميع البيانات المطلوبة والمنتجات" },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
-    // Create order in database
     const order = await createOrder(body);
     if (!order) {
-      return NextResponse.json(
-        { success: false, error: "فشل حفظ الطلب" },
-        { status: 500 },
-      );
+      return NextResponse.json({ success: false, error: "فشل حفظ الطلب" }, { status: 500 });
     }
 
-    // Format WhatsApp message with unique Order Reference
     let itemsList = "";
     if (Array.isArray(order.items)) {
       itemsList = order.items
         .map(
           (it, idx) =>
-            `${idx + 1}. ${it.name} ${it.variant ? `(${it.variant})` : it.color ? `(${it.color})` : ""} × ${it.qty} = ${(it.price * it.qty).toLocaleString("ar-EG")} ج.م`,
+            `${idx + 1}. ${it.name} ${it.variant ? `(${it.variant})` : it.color ? `(${it.color})` : ""} × ${it.qty} = ${(it.price * it.qty).toLocaleString("ar-EG")} ج.م`
         )
         .join("\n");
     }
 
-    const waMessage = `*طلب جديد من متجر الموبايل والإلكترونيات* 📱
+    const waMessage = `*طلب جديد من متجر أوتفيت ستور للأزياء* 🛍️
 *رقم مرجع الطلب:* #${order.order_ref}
 
 👤 *بيانات العميل:*
@@ -71,7 +60,7 @@ export async function POST(req: Request) {
 • المحافظة: ${order.governorate}
 • العنوان بالتفصيل: ${order.address}
 
-📦 *تفاصيل الأجهزة والطلبات:*
+📦 *تفاصيل القطع والطلبات:*
 ${itemsList}
 
 💰 *الحساب الإجمالي:*
@@ -79,7 +68,7 @@ ${itemsList}
 • الشحن: ${order.shipping === 0 ? "مجاني" : Number(order.shipping).toLocaleString("ar-EG") + " ج.م"}
 • الإجمالي المستحق: *${Number(order.total).toLocaleString("ar-EG")} ج.م*
 
-طريقة الدفع: الدفع عند الاستلام بعد الفحص والمعاينة الكاملة`;
+طريقة الدفع: الدفع عند الاستلام بعد المعاينة`;
 
     const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
 
@@ -90,13 +79,10 @@ ${itemsList}
         whatsappUrl,
         orderRef: order.order_ref,
       },
-      { status: 201 },
+      { status: 201 }
     );
   } catch (err: any) {
     console.error("POST /api/orders error:", err);
-    return NextResponse.json(
-      { success: false, error: err.message },
-      { status: 500 },
-    );
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
 }

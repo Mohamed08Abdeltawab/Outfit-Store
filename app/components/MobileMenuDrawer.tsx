@@ -4,80 +4,43 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "../context/CartContext";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "./icons/SocialIcons";
+import { FASHION_CATEGORIES } from "../../lib/types";
 
 export default function MobileMenuDrawer() {
   const { isMobileMenuOpen, setIsMobileMenuOpen, isAdmin, settings } = useCart();
   const pathname = usePathname();
   const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
-  const storeName = settings?.store_name || "MOBILE STORE";
-  const tagline = settings?.tagline || "موبايلات · تابلت · إلكترونيات";
+  const storeName = settings?.store_name || "OUTFIT STORE";
 
   if (!isMobileMenuOpen) return null;
 
   const categories = [
-    { href: "/shop", label: "📱 جميع الأجهزة والمنتجات", badge: null },
+    { href: "/shop", label: "🛍️ جميع المنتجات والكولكشن", badge: null },
     {
       href: "/shop?filter=bestseller",
       label: "🔥 الأكثر طلباً ومبيعاً",
       badge: "مميز",
     },
     {
-      href: "/shop?category=phones",
-      label: "الهواتف الذكية (الموبايلات)",
+      href: "/shop?filter=sale",
+      label: "💥 عروض وتخفيضات الموسم",
+      badge: "وفر",
+    },
+    ...FASHION_CATEGORIES.map((cat) => ({
+      href: `/shop?category=${cat.id}`,
+      label: cat.name,
       badge: null,
-    },
-    {
-      href: "/shop?condition=used",
-      label: "💎 هواتف كسر زيرو ومستعملة",
-      badge: "فحص 100%",
-    },
-    {
-      href: "/shop?category=tablets",
-      label: "الأجهزة اللوحية (التابلت والآيباد)",
-      badge: null,
-    },
-    {
-      href: "/shop?category=headphones",
-      label: "السماعات وإيربودز",
-      badge: null,
-    },
-    {
-      href: "/shop?category=chargers-cables",
-      label: "الشواحن والكابلات والباوربانك",
-      badge: null,
-    },
-    {
-      href: "/shop?category=smart-watches",
-      label: "الساعات والأساور الذكية",
-      badge: null,
-    },
-    {
-      href: "/shop?category=cases-protection",
-      label: "الجرابات واسكرينات الحماية",
-      badge: null,
-    },
-    {
-      href: "/shop?category=accessories",
-      label: "إكسسوارات إلكترونية أخرى",
-      badge: null,
-    },
+    })),
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-hidden"
-      role="dialog"
-      aria-modal="true"
-    >
-      {/* Backdrop */}
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
         onClick={() => setIsMobileMenuOpen(false)}
       />
 
-      {/* Drawer Panel (slides from right in RTL) */}
       <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-[#0d1210] border-l border-white/10 text-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-        {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-white/10 bg-[#141c18]">
           <Link
             href="/"
@@ -93,11 +56,9 @@ export default function MobileMenuDrawer() {
             ) : (
               <>
                 <span className="w-8 h-8 rounded-lg bg-lime-400 text-black flex items-center justify-center font-black text-sm">
-                  📱
+                  🛍️
                 </span>
-                <span className="font-extrabold text-base tracking-wider">
-                  {storeName}
-                </span>
+                <span className="font-extrabold text-base tracking-wider">{storeName}</span>
               </>
             )}
           </Link>
@@ -112,10 +73,9 @@ export default function MobileMenuDrawer() {
           </button>
         </div>
 
-        {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto p-3 space-y-1">
           <span className="text-[10px] font-bold text-neutral-400 px-3 uppercase tracking-wider block mb-1">
-            أقسام المتجر
+            أقسام الأزياء
           </span>
 
           {categories.map((cat, idx) => (
@@ -124,10 +84,11 @@ export default function MobileMenuDrawer() {
               href={cat.href}
               prefetch={false}
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${pathname === cat.href
+              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                pathname === cat.href
                   ? "bg-white/15 text-lime-400"
                   : "text-neutral-300 hover:text-white hover:bg-white/5"
-                }`}
+              }`}
             >
               <span>{cat.label}</span>
               {cat.badge && (
@@ -149,7 +110,7 @@ export default function MobileMenuDrawer() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="min-h-[44px] flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-300 hover:text-white hover:bg-white/5 transition-colors"
             >
-              ⭐ لماذا تشتري من موبايل ستور؟
+              ⭐ لماذا تتسوق من {storeName}؟
             </Link>
 
             <Link
@@ -158,7 +119,7 @@ export default function MobileMenuDrawer() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="min-h-[44px] flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-300 hover:text-white hover:bg-white/5 transition-colors"
             >
-              🛡️ الضمان والفحص قبل الدفع
+              🛡️ الاستبدال والمعاينة قبل الدفع
             </Link>
 
             <Link
@@ -168,16 +129,15 @@ export default function MobileMenuDrawer() {
               className="min-h-[44px] flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-lime-400 hover:bg-lime-400/10 transition-colors"
             >
               <span>🔐</span>
-              <span>
-                {isAdmin ? "لوحة تحكم المشرف (Dashboard)" : "تسجيل دخول المشرف"}
-              </span>
+              <span>{isAdmin ? "لوحة تحكم المشرف (Dashboard)" : "تسجيل دخول المشرف"}</span>
             </Link>
           </div>
         </div>
 
-        {/* Social Media Links & WhatsApp Direct Action at Bottom */}
         <div className="p-4 border-t border-white/10 bg-[#121815] space-y-3">
-          {(settings?.social_facebook_enabled || settings?.social_instagram_enabled || settings?.social_tiktok_enabled) && (
+          {(settings?.social_facebook_enabled ||
+            settings?.social_instagram_enabled ||
+            settings?.social_tiktok_enabled) && (
             <div className="flex items-center justify-center gap-3">
               {settings?.social_facebook_enabled && settings?.social_facebook && (
                 <a
@@ -216,7 +176,9 @@ export default function MobileMenuDrawer() {
           )}
 
           <a
-            href={`https://wa.me/${waNumber}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن عروض الأجهزة")}`}
+            href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+              "مرحباً، أود الاستفسار عن عروض الملابس والأزياء"
+            )}`}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"

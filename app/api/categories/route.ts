@@ -21,17 +21,22 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json({ success: false, error: "غير مصرح" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as { id?: string; name?: string; parent_id?: string | null; sort_order?: number };
     if (!body.id || !body.name) {
       return NextResponse.json({ success: false, error: "اسم ومعرف الفئة مطلوبان" }, { status: 400 });
     }
 
-    const created = await createCategory(body);
+    const created = await createCategory({
+      id: body.id,
+      name: body.name,
+      parent_id: body.parent_id,
+      sort_order: body.sort_order,
+    });
     return NextResponse.json({ success: true, category: created }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
@@ -41,12 +46,15 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json({ success: false, error: "غير مصرح" }, { status: 401 });
     }
 
-    const { id } = await req.json();
+    const { id } = (await req.json()) as { id?: string };
+    if (!id) {
+      return NextResponse.json({ success: false, error: "المعرف مطلوب" }, { status: 400 });
+    }
     const success = await deleteCategory(id);
     return NextResponse.json({ success });
   } catch (err: any) {

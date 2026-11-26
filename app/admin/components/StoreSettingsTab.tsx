@@ -58,7 +58,7 @@ export default function StoreSettingsTab({
     title: "",
     subtitle: "",
     badge: "جديد وحصري ⚡",
-    button_text: "تصفح الأجهزة",
+    button_text: "تصفح الكولكشن",
     button_link: "/shop",
     is_active: true
   });
@@ -173,11 +173,11 @@ export default function StoreSettingsTab({
         setSettings(data.settings);
         setSavedSettings(data.settings);
         if (typeof window !== "undefined") {
-          sessionStorage.removeItem("mobile_store_bootstrap");
+          sessionStorage.removeItem("outfit_store_bootstrap");
           try {
-            localStorage.setItem("mobile_store_settings", JSON.stringify(data.settings));
+            localStorage.setItem("outfit_store_settings", JSON.stringify(data.settings));
             localStorage.setItem(
-              "mobile_brand_colors",
+              "outfit_brand_colors",
               JSON.stringify({
                 primary: data.settings.primary_color,
                 secondary: data.settings.secondary_color,
@@ -270,7 +270,7 @@ export default function StoreSettingsTab({
         title: slideForm.title?.trim() || "",
         subtitle: slideForm.subtitle?.trim() || "",
         badge: slideForm.badge?.trim() || "",
-        button_text: slideForm.button_text?.trim() || "تصفح الأجهزة",
+        button_text: slideForm.button_text?.trim() || "تصفح الكولكشن",
         button_link: slideForm.button_link?.trim() || "/shop",
         is_active: slideForm.is_active ?? true,
       };
@@ -281,7 +281,7 @@ export default function StoreSettingsTab({
         title: slideForm.title?.trim() || "",
         subtitle: slideForm.subtitle?.trim() || "",
         badge: slideForm.badge?.trim() || "",
-        button_text: slideForm.button_text?.trim() || "تصفح الأجهزة",
+        button_text: slideForm.button_text?.trim() || "تصفح الكولكشن",
         button_link: slideForm.button_link?.trim() || "/shop",
         is_active: slideForm.is_active ?? true,
         sort_order: currentSlides.length + 1
@@ -295,7 +295,7 @@ export default function StoreSettingsTab({
       title: "",
       subtitle: "",
       badge: "جديد وحصري ⚡",
-      button_text: "تصفح الأجهزة",
+      button_text: "تصفح الكولكشن",
       button_link: "/shop",
       is_active: true
     });
@@ -500,7 +500,7 @@ export default function StoreSettingsTab({
                     type="text"
                     value={settings.store_name}
                     onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
-                    placeholder="مثال: MOBILE STORE"
+                    placeholder="مثال: OUTFIT STORE"
                     className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
                   />
                   <span className="text-[10px] text-neutral-500 mt-1 block">يظهر في رأس الموقع، الفوتر، وعناوين الفواتير.</span>
@@ -514,7 +514,7 @@ export default function StoreSettingsTab({
                     type="text"
                     value={settings.tagline}
                     onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                    placeholder="مثال: موبايلات · تابلت · إلكترونيات"
+                    placeholder="مثال: أزياء عصرية · أحذية · شنط وإكسسوارات"
                     className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
                   />
                   <span className="text-[10px] text-neutral-500 mt-1 block">شعار قصير يعبر عن نشاط المتجر يظهر بجوار اللوجو.</span>
@@ -728,7 +728,7 @@ export default function StoreSettingsTab({
                     />
                   ) : (
                     <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-lime-400 text-black shadow-md shadow-lime-400/20 shrink-0 font-black">
-                      📱
+                      🛍️
                     </div>
                   )}
 
@@ -1221,17 +1221,17 @@ export default function StoreSettingsTab({
 
               <div className="bg-black/50 border border-white/10 rounded-xl p-4 space-y-3 text-xs">
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر كابل أو شاحن:</span>
+                  <span className="text-neutral-400">سعر تيشيرت أو كاب:</span>
                   <span className="font-black text-white text-sm">{formatCurrency(350, settings)}</span>
                 </div>
 
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر سماعة إيربودز:</span>
+                  <span className="text-neutral-400">سعر بنطلون أو حذاء:</span>
                   <span className="font-black text-white text-sm">{formatCurrency(2450, settings)}</span>
                 </div>
 
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر هاتف فلاجشيب:</span>
+                  <span className="text-neutral-400">سعر بدلة أو فستان سهرة:</span>
                   <span className="font-black text-lime-400 text-base">{formatCurrency(54000, settings)}</span>
                 </div>
 
@@ -1347,7 +1347,7 @@ export default function StoreSettingsTab({
                     </div>
                     <div>
                       <div className="font-bold text-xs text-white">تيك توك (TikTok)</div>
-                      <div className="text-[10px] text-neutral-400">قناة الفيديوهات ومراجعات الأجهزة على تيك توك</div>
+                      <div className="text-[10px] text-neutral-400">قناة الفيديوهات وتنسيقات الأزياء على تيك توك</div>
                     </div>
                   </div>
 
@@ -1715,7 +1715,7 @@ export default function StoreSettingsTab({
                   rows={2}
                   value={settings.payment_cod_notes}
                   onChange={(e) => setSettings({ ...settings, payment_cod_notes: e.target.value })}
-                  placeholder="لك كامل الحق في فتح الشحنة وفحص الجهاز..."
+                  placeholder="لك كامل الحق في فتح الشحنة ومعاينة الخامة والمقاس..."
                   className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 leading-relaxed"
                 />
               </div>
@@ -1864,7 +1864,7 @@ export default function StoreSettingsTab({
                     type="text"
                     value={settings.payment_instapay_handle}
                     onChange={(e) => setSettings({ ...settings, payment_instapay_handle: e.target.value })}
-                    placeholder="مثال: mobilestore@instapay أو https://ipn.eg/..."
+                    placeholder="مثال: outfitstore@instapay أو https://ipn.eg/..."
                     dir="ltr"
                     className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold text-right"
                   />
@@ -2057,7 +2057,7 @@ export default function StoreSettingsTab({
                   style={{ color: settings.primary_color, borderColor: `${settings.primary_color}55`, backgroundColor: `${settings.primary_color}15` }}
                   className="px-3 py-1 rounded-full text-xs font-bold border"
                 >
-                  ضمان معتمد 12 شهر
+                  استبدال مرن 14 يوم
                 </span>
                 <span
                   style={{ color: settings.secondary_color }}
@@ -2090,8 +2090,8 @@ export default function StoreSettingsTab({
                     image: "",
                     title: "",
                     subtitle: "",
-                    badge: "أحدث الهواتف الذكية لعام 2026",
-                    button_text: "تصفح كل الأجهزة",
+                    badge: "أحدث تشكيلة أزياء لعام 2026",
+                    button_text: "تصفح الكولكشن",
                     button_link: "/shop",
                     is_active: true
                   });
@@ -2384,7 +2384,7 @@ export default function StoreSettingsTab({
                   type="text"
                   value={slideForm.badge || ""}
                   onChange={(e) => setSlideForm({ ...slideForm, badge: e.target.value })}
-                  placeholder="مثال: أحدث هواتف آبل وسامسونج لعام 2026"
+                  placeholder="مثال: أحدث تشكيلة أزياء وملابس 2026"
                   className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
                 />
               </div>
@@ -2397,7 +2397,7 @@ export default function StoreSettingsTab({
                   type="text"
                   value={slideForm.title || ""}
                   onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
-                  placeholder="مثال: هواتف ذكية تصنع الفرق، وقوة تليق باختياراتك"
+                  placeholder="مثال: أناقة تصنع الفرق، وإطلالة تليق باختياراتك"
                   className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
                 />
               </div>
@@ -2424,7 +2424,7 @@ export default function StoreSettingsTab({
                     type="text"
                     value={slideForm.button_text || ""}
                     onChange={(e) => setSlideForm({ ...slideForm, button_text: e.target.value })}
-                    placeholder="تصفح كل الأجهزة"
+                    placeholder="تصفح الكولكشن"
                     className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
                   />
                 </div>
@@ -2437,7 +2437,7 @@ export default function StoreSettingsTab({
                     type="text"
                     value={slideForm.button_link || ""}
                     onChange={(e) => setSlideForm({ ...slideForm, button_link: e.target.value })}
-                    placeholder="/shop أو /shop?category=phones"
+                    placeholder="/shop أو /shop?category=tops"
                     dir="ltr"
                     className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400 text-right"
                   />

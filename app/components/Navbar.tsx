@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
+import { FASHION_CATEGORIES } from "../../lib/types";
 
 export default function Navbar() {
   const {
@@ -20,8 +21,8 @@ export default function Navbar() {
 
   const pathname = usePathname();
   const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
-  const storeName = settings?.store_name || "MOBILE STORE";
-  const tagline = settings?.tagline || "موبايلات · تابلت · إلكترونيات";
+  const storeName = settings?.store_name || "OUTFIT STORE";
+  const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
 
   return (
     <header
@@ -33,7 +34,6 @@ export default function Navbar() {
         <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-4 h-16 sm:h-20">
           {/* Right Group (in RTL): Mobile Hamburger + Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Hamburger Toggle (Visible on Mobile & Tablets < lg) */}
             <button
               type="button"
               className="lg:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all shrink-0 cursor-pointer"
@@ -57,10 +57,7 @@ export default function Navbar() {
             </button>
 
             {/* Brand Logo */}
-            <Link
-              className="flex items-center gap-2 sm:gap-2.5 group shrink-0"
-              href="/"
-            >
+            <Link className="flex items-center gap-2 sm:gap-2.5 group shrink-0" href="/">
               {!isSettingsLoaded ? (
                 <div className="flex items-center gap-2 sm:gap-2.5">
                   <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/10 animate-pulse shrink-0" />
@@ -94,8 +91,9 @@ export default function Navbar() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
-                      <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
-                      <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
                     </svg>
                   </span>
                   <span className="flex flex-col">
@@ -117,7 +115,7 @@ export default function Navbar() {
               type="button"
               className="w-full flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-400 text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-lime-400/40 text-right truncate cursor-pointer"
               onClick={() => setIsSearchOpen(true)}
-              title="بحث عن هاتف أو جهاز"
+              title="بحث عن ملابس أو أحذية أو شنط"
             >
               <svg
                 className="w-4 h-4 text-lime-400 shrink-0"
@@ -130,20 +128,19 @@ export default function Navbar() {
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
               <span className="truncate">
-                ابحث عن آيفون، سامسونج، كسر زيرو، إيربودز...
+                ابحث عن تيشيرت، بنطلون، فستان، حذاء، شنطة...
               </span>
             </button>
           </div>
 
           {/* Left Group (in RTL Actions): WhatsApp + Wishlist + Cart + Dashboard */}
           <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
-            {/* Search Icon Trigger on Small Mobile */}
             <button
               type="button"
               className="sm:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-lime-400 transition-colors shrink-0 cursor-pointer"
               onClick={() => setIsSearchOpen(true)}
               aria-label="بحث"
-              title="بحث عن هاتف أو جهاز"
+              title="بحث عن منتج"
             >
               <svg
                 width="18"
@@ -158,24 +155,21 @@ export default function Navbar() {
               </svg>
             </button>
 
-            {/* Direct WhatsApp Contact Button */}
             <a
               className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-[1.02] shrink-0"
-              href={`https://wa.me/${waNumber}?text=${encodeURIComponent("مرحباً، أود الاستفسار عن الهواتف والأجهزة المتاحة في موبايل ستور")}`}
+              href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                `مرحباً، أود الاستفسار عن الأزياء والملابس المتاحة في ${storeName}`
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
               title="تواصل مباشر عبر واتساب"
             >
-              <svg
-                className="w-4 h-4 fill-current shrink-0"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
                 <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"></path>
               </svg>
               <span className="hidden xl:inline text-xs">واتساب</span>
             </a>
 
-            {/* Wishlist Button (Visible on md+) */}
             <Button
               variant="outline"
               size="sm"
@@ -191,24 +185,20 @@ export default function Navbar() {
               </span>
             </Button>
 
-            {/* Cart Button (Visible on md+) */}
             <Button
               size="sm"
               onClick={() => setIsCartOpen(true)}
               className="hidden md:inline-flex items-center justify-center rounded-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 shadow-md shadow-lime-400/20 active:scale-95 transition-transform shrink-0 cursor-pointer"
-              title="سلة المشتريات"
-              aria-label={`سلة المشتريات (${totalCartCount})`}
+              title="حقيبة التسوق"
+              aria-label={`حقيبة التسوق (${totalCartCount})`}
             >
-              <span className="text-sm leading-none">🛒</span>
-              <span className="hidden xs:inline text-xs font-black leading-none">
-                السلة
-              </span>
+              <span className="text-sm leading-none">🛍️</span>
+              <span className="hidden xs:inline text-xs font-black leading-none">الحقيبة</span>
               <span className="text-[11px] sm:text-xs min-w-[18px] h-[18px] px-1 rounded-full bg-black text-lime-400 font-black flex items-center justify-center leading-none">
                 {totalCartCount}
               </span>
             </Button>
 
-            {/* Dashboard / Login Button */}
             {isAdmin ? (
               <Link
                 href="/admin"
@@ -263,16 +253,20 @@ export default function Navbar() {
           <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/"
-              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${pathname === "/" ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${
+                pathname === "/" ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"
+              }`}
             >
               الرئيسية
             </Link>
             <Link
               href="/shop"
               prefetch={false}
-              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${pathname === "/shop" && !pathname.includes("?") ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${
+                pathname === "/shop" ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"
+              }`}
             >
-              كل الأجهزة
+              كل المنتجات
             </Link>
             <Link
               href="/shop?filter=bestseller"
@@ -281,68 +275,19 @@ export default function Navbar() {
             >
               🔥 الأكثر طلباً
             </Link>
-            <Link
-              href="/shop?category=phones"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              📱 الموبايلات
-            </Link>
-            <Link
-              href="/shop?condition=used"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 text-sky-400 font-bold transition-colors shrink-0"
-            >
-              💎 كسر زيرو ومستعمل
-            </Link>
-            <Link
-              href="/shop?category=tablets"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              التابلت
-            </Link>
-            <Link
-              href="/shop?category=headphones"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              السماعات
-            </Link>
-            <Link
-              href="/shop?category=chargers-cables"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              الشواحن والكابلات
-            </Link>
-            <Link
-              href="/shop?category=smart-watches"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              الساعات الذكية
-            </Link>
-            <Link
-              href="/shop?category=cases-protection"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              الجرابات والحماية
-            </Link>
-            <Link
-              href="/shop?category=accessories"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-            >
-              إكسسوارات أخرى
-            </Link>
+            {FASHION_CATEGORIES.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/shop?category=${cat.id}`}
+                prefetch={false}
+                className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
+              >
+                {cat.name}
+              </Link>
+            ))}
           </div>
 
-          <div
-            className="h-4 w-px bg-white/15 mx-1 shrink-0"
-            aria-hidden="true"
-          />
+          <div className="h-4 w-px bg-white/15 mx-1 shrink-0" aria-hidden="true" />
 
           <div className="flex items-center gap-2 shrink-0 mr-auto">
             <Link
@@ -357,7 +302,7 @@ export default function Navbar() {
               prefetch={false}
               className="px-3 py-1.5 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-colors shrink-0"
             >
-              خدمة العملاء والضمان
+              خدمة العملاء والاستبدال
             </Link>
           </div>
         </nav>

@@ -2,12 +2,12 @@
 
 export default function MarqueeTicker() {
   const items = [
-    { text: "أجهزة أصلية 100% ومفحوصة بالكامل معتمدة", icon: "💎" },
-    { text: "معاينة وفحص كامل للجهاز قبل الدفع والاستلام", icon: "🔍" },
-    { text: "ضمان محلي معتمد مع استبدال فوري ضد عيوب الصناعة", icon: "🛡️" },
+    { text: "خامات قطنية وفاخرة مختارة بعناية 100%", icon: "✨" },
+    { text: "معاينة الخامة والمقاس وتقفيل القطعة قبل الدفع", icon: "🔍" },
+    { text: "استبدال واسترجاع مرن خلال 14 يوماً بدون تعقيد", icon: "🔄" },
     { text: "شحن سريع لكافة محافظات مصر خلال 24-48 ساعة", icon: "⚡" },
     { text: "الدفع عند الاستلام كاش أو إنستاباي ومحافظ إلكترونية", icon: "💵" },
-    { text: "قسم مخصص للأجهزة كسر زيرو ببطاريات 95%+ وضمان", icon: "📱" },
+    { text: "تشكيلات متجددة من الملابس والأحذية والشنط والإكسسوارات", icon: "🛍️" },
   ];
 
   return (
@@ -28,7 +28,7 @@ export default function MarqueeTicker() {
           ))}
         </div>
 
-        {/* Track 2 (Clone for infinite seamless loop) */}
+        {/* Track 2 */}
         <div className="flex items-center shrink-0" dir="rtl">
           {items.map((it, idx) => (
             <div key={`t2-${idx}`} className="flex items-center gap-2 mx-6 whitespace-nowrap">

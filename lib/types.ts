@@ -1,5 +1,3 @@
-export type ProductCondition = 'جديد' | 'كسر زيرو' | 'مستعمل';
-
 export interface PredefinedColor {
   id: string;
   name: string;
@@ -23,41 +21,36 @@ export interface ProductColor {
 export interface ProductVariant {
   id?: string;
   product_id?: string;
-  ram?: string;
-  storage?: string;
+  size?: string;
   color_id?: string;
   color_name?: string;
   price: number;
   quantity: number;
 }
 
-export interface Specifications {
-  ram?: string;
-  storage?: string;
-  network?: string; // 4G / 5G / Wi-Fi Only
-  battery_health?: string | number; // e.g. "98%" or 98
-  screen_condition?: string; // أصلية / مستبدلة / ممتازة
-  frame_condition?: string; // حالة الفريم
-  back_condition?: string; // حالة الظهر
-  repair_history?: string; // هل تم فتح الجهاز أو صيانته
-  repaired?: boolean;
-  box_available?: boolean | string; // توفر العلبة الأصلية
-  charger_available?: boolean | string; // توفر الشاحن الأصلي
-  warranty?: string; // مدة ونوع الضمان
-  notes?: string; // عيوب أو ملاحظات إضافية
+export const CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+export const SHOE_SIZES = ["39", "40", "41", "42", "43", "44", "45"] as const;
 
-  // Category specific specs
-  connection_type?: string; // بلوتوث / سلكي
-  battery_life?: string; // عمر البطارية بالساعات
-  headphone_type?: string; // إيربودز / رأس / ألعاب
-  compatible_device?: string; // الأجهزة المتوافقة
-  material?: string; // مادة الصنع (سيليكون، جلد، كربون...)
-  protection_type?: string; // 9D / سيراميك / مطفي / خصوصية
-  charging_power?: string; // قدرة الشحن (20W, 45W, 65W...)
-  connector_type?: string; // Type-C, Lightning, Micro
-  cable_length?: string; // طول الكابل (1m, 2m...)
-  battery_capacity?: string; // سعة البطارية للباوربانك (10000mAh, 20000mAh...)
-  compatibility?: string; // التوافق مع الأنظمة (iOS, Android)
+export const FASHION_CATEGORIES = [
+  { id: "tops", name: "تيشيرتات وملابس علوية", name_en: "T-shirts & Tops", sizeType: "clothing" as const },
+  { id: "pants", name: "بناطيل", name_en: "Pants", sizeType: "clothing" as const },
+  { id: "dresses-suits", name: "فساتين وبدل", name_en: "Dresses & Suits", sizeType: "clothing" as const },
+  { id: "shoes", name: "أحذية", name_en: "Shoes", sizeType: "shoes" as const },
+  { id: "bags", name: "شنط", name_en: "Bags", sizeType: "none" as const },
+  { id: "accessories", name: "إكسسوارات", name_en: "Accessories", sizeType: "none" as const },
+] as const;
+
+export interface Specifications {
+  sizes?: string[];
+  material?: string; // خامة الصنع (قطن 100%، دنيم، جلد طبيعي...)
+  fit?: string; // القصة (Regular Fit, Oversized, Slim Fit...)
+  gender?: string; // الفئة (رجالي، حريمي، للجنسين)
+  season?: string; // الموسم (صيفي، شتوي، ربيع وخريف، طوال العام)
+  care?: string; // تعليمات الغسيل والعناية
+  dimensions?: string; // الأبعاد (للشنط والإكسسوارات)
+  origin?: string; // بلد الصنع
+  warranty?: string; // سياسة الاستبدال والاسترجاع
+  notes?: string; // ملاحظات إضافية
   [key: string]: any;
 }
 
@@ -100,7 +93,8 @@ export interface Product {
   images: string[];
   description?: string;
   overview?: string;
-  condition: ProductCondition;
+  condition?: string;
+  sizes?: string[];
   specifications: Specifications;
   colors?: ProductColor[];
   variants?: ProductVariant[];
@@ -117,11 +111,9 @@ export interface CartItem {
   image: string;
   variant?: string;
   variant_id?: string;
+  size?: string;
   color?: string;
   selectedColor?: { id: string; name_ar?: string; name?: string; hex?: string; hex_code?: string };
-  ram?: string;
-  storage?: string;
-  condition?: ProductCondition;
   qty: number;
 }
 
@@ -144,19 +136,20 @@ export interface Order {
 export const PREDEFINED_COLORS: PredefinedColor[] = [
   { id: "black", name: "أسود", name_ar: "أسود", hex_code: "#111827", hex: "#111827" },
   { id: "white", name: "أبيض", name_ar: "أبيض", hex_code: "#FFFFFF", hex: "#FFFFFF" },
-  { id: "silver", name: "فضي", name_ar: "فضي", hex_code: "#E5E7EB", hex: "#E5E7EB" },
-  { id: "gold", name: "ذهبي", name_ar: "ذهبي", hex_code: "#F59E0B", hex: "#F59E0B" },
+  { id: "beige", name: "بيج", name_ar: "بيج", hex_code: "#D6C7B2", hex: "#D6C7B2" },
+  { id: "camel", name: "جملي", name_ar: "جملي", hex_code: "#C19A6B", hex: "#C19A6B" },
+  { id: "navy", name: "كحلي", name_ar: "كحلي", hex_code: "#1E3A5F", hex: "#1E3A5F" },
   { id: "gray", name: "رمادي", name_ar: "رمادي", hex_code: "#6B7280", hex: "#6B7280" },
-  { id: "blue", name: "أزرق", name_ar: "أزرق", hex_code: "#2563EB", hex: "#2563EB" },
+  { id: "brown", name: "بني", name_ar: "بني", hex_code: "#6F4E37", hex: "#6F4E37" },
+  { id: "olive", name: "زيتوني", name_ar: "زيتوني", hex_code: "#556B2F", hex: "#556B2F" },
+  { id: "burgundy", name: "نبيتي", name_ar: "نبيتي", hex_code: "#7F1D1D", hex: "#7F1D1D" },
+  { id: "blue", name: "أزرق دنيم", name_ar: "أزرق دنيم", hex_code: "#2563EB", hex: "#2563EB" },
+  { id: "sky", name: "سماوي", name_ar: "سماوي", hex_code: "#60A5FA", hex: "#60A5FA" },
   { id: "green", name: "أخضر", name_ar: "أخضر", hex_code: "#10B981", hex: "#10B981" },
-  { id: "red", name: "أحمر", name_ar: "أحمر", hex_code: "#EF4444", hex: "#EF4444" },
-  { id: "purple", name: "بنفسجي", name_ar: "بنفسجي", hex_code: "#8B5CF6", hex: "#8B5CF6" },
   { id: "pink", name: "وردي", name_ar: "وردي", hex_code: "#EC4899", hex: "#EC4899" },
-  { id: "brown", name: "بني", name_ar: "بني", hex_code: "#78350F", hex: "#78350F" },
-  { id: "orange", name: "برتقالي", name_ar: "برتقالي", hex_code: "#F97316", hex: "#F97316" },
-  { id: "yellow", name: "أصفر", name_ar: "أصفر", hex_code: "#EAB308", hex: "#EAB308" },
-  { id: "transparent", name: "شفاف", name_ar: "شفاف", hex_code: "#F3F4F6", hex: "#F3F4F6" },
-  { id: "multicolor", name: "ألوان متعددة", name_ar: "ألوان متعددة", hex_code: "#4F46E5", hex: "#4F46E5" }
+  { id: "red", name: "أحمر", name_ar: "أحمر", hex_code: "#DC2626", hex: "#DC2626" },
+  { id: "gold", name: "ذهبي", name_ar: "ذهبي", hex_code: "#D4AF37", hex: "#D4AF37" },
+  { id: "silver", name: "فضي", name_ar: "فضي", hex_code: "#D1D5DB", hex: "#D1D5DB" },
 ];
 
 // ==============================================================================
@@ -379,11 +372,12 @@ export interface StoreSettings {
 }
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  store_name: "MOBILE STORE",
+  store_name: "OUTFIT STORE",
   logo_url: "",
   logo_dark_url: "",
-  tagline: "موبايلات · تابلت · إلكترونيات",
-  description: "متجر Mobile Store المتخصص في بيع الهواتف الذكية والأجهزة اللوحية والإكسسوارات الأصلية. نحرص على تقديم أعلى معايير الجودة، المعاينة والفحص الكامل قبل الدفع، وضمان محلي معتمد مع استبدال فوري.",
+  tagline: "أزياء عصرية · أحذية · شنط وإكسسوارات",
+  description:
+    "متجر Outfit Store المتخصص في الأزياء والملابس العصرية، الأحذية، الشنط، والإكسسوارات المختارة بعناية. نحرص على تقديم أعلى جودة خامات، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.",
 
   currency: "EGP",
   currency_format: "symbol_after_arabic",
@@ -412,21 +406,24 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     { id: "remote", name: "المحافظات الحدودية (البحر الأحمر، مطروح...)", shipping: 95, days: "4-5 أيام", is_active: true },
   ],
   free_shipping_enabled: true,
-  free_shipping_threshold: 5000,
-  free_shipping_message: "شحن مجاني لكافة المحافظات للطلبات الأعلى من 5000 ج.م",
+  free_shipping_threshold: 1500,
+  free_shipping_message: "شحن مجاني لكافة المحافظات للطلبات الأعلى من 1500 ج.م",
 
   payment_cod_enabled: true,
-  payment_cod_title: "الدفع عند الاستلام بعد المعاينة والفحص",
-  payment_cod_notes: "لك كامل الحق في فتح الشحنة وفحص الجهاز والتأكد من حالته ومطابقته للمواصفات قبل دفع أي مبلغ للمندوب.",
+  payment_cod_title: "الدفع عند الاستلام بعد المعاينة",
+  payment_cod_notes:
+    "لك كامل الحق في فتح الشحنة ومعاينة الخامة والمقاس وتقفيل القطعة قبل دفع أي مبلغ للمندوب.",
 
   payment_vodafone_cash_enabled: true,
   payment_vodafone_cash_number: "01012345678",
-  payment_vodafone_cash_instructions: "قم بتحويل قيمة الطلب أو العربون إلى محفظة فودافون كاش، وأرسل صورة رسالة التحويل عبر الواتساب لتأكيد الشحن فوراً.",
+  payment_vodafone_cash_instructions:
+    "قم بتحويل قيمة الطلب أو العربون إلى محفظة فودافون كاش، وأرسل صورة رسالة التحويل عبر الواتساب لتأكيد الشحن فوراً.",
   payment_vodafone_cash_qr: "",
 
   payment_instapay_enabled: true,
-  payment_instapay_handle: "mobilestore@instapay",
-  payment_instapay_instructions: "قم بالتحويل عبر تطبيق إنستاباي إلى المعرف (IPA) الموضح أعلاه، واحتفظ بإيصال العملية للمعاينة.",
+  payment_instapay_handle: "outfitstore@instapay",
+  payment_instapay_instructions:
+    "قم بالتحويل عبر تطبيق إنستاباي إلى المعرف (IPA) الموضح أعلاه، واحتفظ بإيصال العملية للمعاينة.",
   payment_instapay_qr: "",
 
   primary_color: "#A3E635",
@@ -434,16 +431,17 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   hero_slides: [
     {
       id: "slide-1",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      title: "هواتف ذكية تصنع الفرق، وقوة تليق باختياراتك",
-      subtitle: "استكشف عالم Mobile Store المتخصص في أحدث هواتف آيفون، سامسونج، شاومي، وأجهزة التابلت والسماعات الأصلية مع ميزة الفحص قبل الدفع.",
-      button_text: "تصفح كل الأجهزة",
+      image: "/img/hero-fashion.png",
+      title: "أناقة تصنع الفرق، وإطلالة تليق باختياراتك",
+      subtitle:
+        "استكشف عالم Outfit Store المتخصص في أحدث تشكيلات الملابس العصرية، الأحذية، الشنط، والإكسسوارات بخامات فاخرة ومعاينة كاملة قبل الدفع.",
+      button_text: "تصفح الكولكشن",
       button_link: "/shop",
-      badge: "أحدث الهواتف الذكية والإلكترونيات لعام 2026",
+      badge: "أحدث تشكيلة أزياء وملابس 2026",
       is_active: true,
-      sort_order: 1
-    }
-  ]
+      sort_order: 1,
+    },
+  ],
 };
 
 /**

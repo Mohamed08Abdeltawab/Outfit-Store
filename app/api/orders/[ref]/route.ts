@@ -18,13 +18,13 @@ export async function GET(req: Request, context: { params: Promise<{ ref: string
 export async function PATCH(req: Request, context: { params: Promise<{ ref: string }> }) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json({ success: false, error: "غير مصرح" }, { status: 401 });
     }
 
     const { ref } = await context.params;
-    const { status } = await req.json();
+    const { status } = (await req.json()) as { status?: string };
 
     if (!status) {
       return NextResponse.json({ success: false, error: "حالة الطلب مطلوبة" }, { status: 400 });

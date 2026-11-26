@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useCart } from "../context/CartContext";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "./icons/SocialIcons";
+import { FASHION_CATEGORIES } from "../../lib/types";
 
 export default function Footer() {
   const { setIsWishlistOpen, settings, isSettingsLoaded } = useCart();
   const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
-  const storeName = settings?.store_name || "MOBILE STORE";
-  const tagline = settings?.tagline || "موبايلات · تابلت · إلكترونيات";
-  const description = settings?.description || "متجر Mobile Store المتخصص في بيع الهواتف الذكية والأجهزة اللوحية والإكسسوارات الأصلية. نحرص على تقديم أعلى معايير الجودة، المعاينة والفحص الكامل قبل الدفع، وضمان محلي معتمد مع استبدال فوري.";
+  const storeName = settings?.store_name || "OUTFIT STORE";
+  const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
+  const description =
+    settings?.description ||
+    "متجر Outfit Store المتخصص في الأزياء والملابس العصرية، الأحذية، الشنط، والإكسسوارات المختارة بعناية. نحرص على تقديم أعلى جودة خامات، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.";
   const addressText = settings?.address_text || "التجمع الخامس، شارع التسعين، القاهرة، جمهورية مصر العربية";
   const phoneNumber = settings?.phone_number || "0106 571 2366";
   const salesHours = settings?.sales_hours || "يومياً من 10:00 صباحاً حتى 11:00 مساءً";
@@ -20,7 +23,6 @@ export default function Footer() {
       id="footer"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-12 border-b border-white/10">
           {/* Brand Col */}
           <div className="space-y-4">
@@ -51,8 +53,9 @@ export default function Footer() {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
-                      <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
-                      <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                      <line x1="3" y1="6" x2="21" y2="6"></line>
+                      <path d="M16 10a4 4 0 0 1-8 0"></path>
                     </svg>
                   </span>
                   <span className="flex flex-col">
@@ -73,12 +76,9 @@ export default function Footer() {
                 <div className="h-3 w-5/6 bg-white/5 rounded animate-pulse" />
               </div>
             ) : (
-              <p className="text-xs leading-relaxed text-neutral-400">
-                {description}
-              </p>
+              <p className="text-xs leading-relaxed text-neutral-400">{description}</p>
             )}
 
-            {/* Social Media Links */}
             <div className="pt-2">
               <span className="text-[11px] font-bold text-neutral-300 block mb-2">تابعنا وتواصل معنا:</span>
               <div className="flex items-center gap-2 flex-wrap">
@@ -137,21 +137,13 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link
-                  href="/"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
+                <Link href="/" prefetch={false} className="hover:text-lime-400 transition-colors">
                   الرئيسية
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/shop"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  كل الأجهزة والإلكترونيات
+                <Link href="/shop" prefetch={false} className="hover:text-lime-400 transition-colors">
+                  جميع المنتجات والكولكشن
                 </Link>
               </li>
               <li>
@@ -163,51 +155,17 @@ export default function Footer() {
                   🔥 الأكثر طلباً ومبيعاً
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/shop?category=phones"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  الهواتف الذكية (الموبايلات)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?condition=used"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors text-sky-400 font-bold"
-                >
-                  هواتف كسر زيرو ومستعملة 💎
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?category=tablets"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  التابلت والآيباد
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?category=headphones"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  السماعات وإيربودز
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/shop?category=chargers-cables"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  الشواحن والباوربانك
-                </Link>
-              </li>
+              {FASHION_CATEGORIES.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/shop?category=${cat.id}`}
+                    prefetch={false}
+                    className="hover:text-lime-400 transition-colors"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <button
                   type="button"
@@ -223,7 +181,7 @@ export default function Footer() {
           {/* Customer Service */}
           <div>
             <h3 className="font-bold text-sm text-white uppercase tracking-wider mb-4">
-              خدمة العملاء والضمان
+              خدمة العملاء والاستبدال
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
@@ -232,7 +190,7 @@ export default function Footer() {
                   prefetch={false}
                   className="hover:text-lime-400 transition-colors font-bold text-white"
                 >
-                  مركز خدمة العملاء والضمان المعتمد
+                  مركز خدمة العملاء والاستبدال
                 </Link>
               </li>
               <li>
@@ -241,15 +199,12 @@ export default function Footer() {
                   prefetch={false}
                   className="hover:text-lime-400 transition-colors font-bold text-white"
                 >
-                  لماذا موبايل ستور؟ (الفحص قبل الدفع)
+                  لماذا {storeName}؟ (المعاينة قبل الدفع)
                 </Link>
               </li>
               <li>
-                <a
-                  href={`tel:+${waNumber}`}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  هاتف المبيعات: 0106 571 2366
+                <a href={`tel:+${waNumber}`} className="hover:text-lime-400 transition-colors">
+                  هاتف المبيعات: {phoneNumber}
                 </a>
               </li>
               <li>
@@ -263,11 +218,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <Link
-                  href="/admin"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
+                <Link href="/admin" prefetch={false} className="hover:text-lime-400 transition-colors">
                   لوحة تحكم الإدارة (Dashboard)
                 </Link>
               </li>
@@ -303,8 +254,8 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
           <div>
-            © {new Date().getFullYear()} {storeName} — جميع الحقوق محفوظة. جميع الأجهزة أصلية 100%
-            والمعاينة والفحص قبل الاستلام.
+            © {new Date().getFullYear()} {storeName} — جميع الحقوق محفوظة. خامات مختارة بعناية
+            والمعاينة قبل الاستلام.
           </div>
 
           <div className="flex items-center gap-2.5 text-neutral-400 font-bold flex-wrap">
@@ -320,7 +271,7 @@ export default function Footer() {
             )}
             {settings?.payment_vodafone_cash_enabled && (
               <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-red-400">
-                فودافون كاش (Vodafone Cash) 📱
+                فودافون كاش (Vodafone Cash) 💳
               </span>
             )}
           </div>

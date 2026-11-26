@@ -22,7 +22,7 @@ export default function LazyImage({
   alt = "",
   className = "",
   wrapperClassName = "",
-  fallbackSrc = "/img/mobile-concept-01.png",
+  fallbackSrc = "/img/placeholder.png",
   blurColor = "bg-neutral-100",
   priority = false,
   ...props

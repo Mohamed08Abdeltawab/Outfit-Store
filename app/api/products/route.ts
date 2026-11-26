@@ -22,13 +22,16 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
-      return NextResponse.json({ success: false, error: "غير مصرح لك بتنفيذ هذه العملية. يرجى تسجيل الدخول أولاً." }, { status: 401 });
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
+      return NextResponse.json(
+        { success: false, error: "غير مصرح لك بتنفيذ هذه العملية. يرجى تسجيل الدخول أولاً." },
+        { status: 401 }
+      );
     }
 
-    const body = await req.json();
-    const name = (body.name || "").trim();
+    const body = (await req.json()) as Record<string, any>;
+    const name = String(body.name || "").trim();
     const category = body.cat || body.category;
 
     if (!name) {
@@ -49,10 +52,16 @@ export async function POST(req: Request) {
     if (rawOldPrice !== undefined && rawOldPrice !== null && rawOldPrice !== "") {
       oldPrice = parseFloat(rawOldPrice);
       if (isNaN(oldPrice) || oldPrice < 0) {
-        return NextResponse.json({ success: false, error: "السعر قبل الخصم لا يمكن أن يكون رقمًا سالبًا." }, { status: 400 });
+        return NextResponse.json(
+          { success: false, error: "السعر قبل الخصم لا يمكن أن يكون رقمًا سالبًا." },
+          { status: 400 }
+        );
       }
       if (oldPrice <= price) {
-        return NextResponse.json({ success: false, error: "السعر قبل الخصم يجب أن يكون أكبر من سعر البيع الحالي." }, { status: 400 });
+        return NextResponse.json(
+          { success: false, error: "السعر قبل الخصم يجب أن يكون أكبر من سعر البيع الحالي." },
+          { status: 400 }
+        );
       }
     }
 
@@ -63,7 +72,7 @@ export async function POST(req: Request) {
       category,
       price,
       old_price: oldPrice,
-      original_price: oldPrice
+      original_price: oldPrice,
     });
 
     if (!product) {

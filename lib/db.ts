@@ -3,7 +3,17 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import bcrypt from "bcryptjs";
 import { getNeonSql, isNeonConfigured, getEnvVar } from "./neon";
-import { Product, Order, Category, Brand, PredefinedColor, PREDEFINED_COLORS, StoreSettings, DEFAULT_STORE_SETTINGS } from "./types";
+import {
+  Product,
+  Order,
+  Category,
+  Brand,
+  PredefinedColor,
+  PREDEFINED_COLORS,
+  StoreSettings,
+  DEFAULT_STORE_SETTINGS,
+  FASHION_CATEGORIES,
+} from "./types";
 
 let sqliteInstance: any = null;
 let DatabaseSyncClass: any = null;
@@ -30,13 +40,18 @@ function getSqliteDb() {
   const dbPath = path.join(process.cwd(), "mobile_store.db");
   const DatabaseSync = getDatabaseSync();
   if (!DatabaseSync) {
-    throw new Error("SQLite is not supported in this runtime. Please configure DATABASE_URL for Neon in environment variables.");
+    throw new Error(
+      "SQLite is not supported in this runtime. Please configure DATABASE_URL for Neon in environment variables."
+    );
   }
   let db: any;
   try {
     db = new DatabaseSync(dbPath);
   } catch (err: any) {
-    throw new Error("SQLite is not supported in this runtime. Please configure DATABASE_URL for Neon in environment variables: " + (err?.message || ""));
+    throw new Error(
+      "SQLite is not supported in this runtime. Please configure DATABASE_URL for Neon in environment variables: " +
+        (err?.message || "")
+    );
   }
   db.exec("PRAGMA journal_mode = WAL;");
 
@@ -152,11 +167,30 @@ function getSqliteDb() {
     );
   `);
 
+  // Detect legacy electronics template seed in local SQLite and migrate to Fashion Store seed
+  try {
+    const legacyCheck = db
+      .prepare("SELECT COUNT(*) as count FROM categories WHERE id IN ('phones', 'tablets', 'chargers-cables')")
+      .get() as any;
+    if (legacyCheck && legacyCheck.count > 0) {
+      db.exec("DELETE FROM product_colors;");
+      db.exec("DELETE FROM products;");
+      db.exec("DELETE FROM brands;");
+      db.exec("DELETE FROM categories;");
+      db.exec("DELETE FROM colors;");
+      db.exec("DELETE FROM store_settings;");
+    }
+  } catch (err) {
+    console.error("Error checking legacy electronics seed:", err);
+  }
+
   // Seed default store settings
   try {
     const settingsCheck = db.prepare("SELECT COUNT(*) as count FROM store_settings WHERE id = 'default'").get() as any;
     if (!settingsCheck || settingsCheck.count === 0) {
-      db.prepare("INSERT INTO store_settings (id, settings) VALUES ('default', ?)").run(JSON.stringify(DEFAULT_STORE_SETTINGS));
+      db.prepare("INSERT INTO store_settings (id, settings) VALUES ('default', ?)").run(
+        JSON.stringify(DEFAULT_STORE_SETTINGS)
+      );
     }
   } catch (err) {
     console.error("Error checking/seeding store_settings:", err);
@@ -174,7 +208,7 @@ function getSqliteDb() {
     }
   }
 
-  // Seed predefined colors
+  // Seed predefined fashion colors
   const colorCheck = db.prepare("SELECT COUNT(*) as count FROM colors").get() as any;
   if (!colorCheck || colorCheck.count === 0) {
     const insertColor = db.prepare("INSERT INTO colors (id, name, hex_code) VALUES (?, ?, ?)");
@@ -183,40 +217,33 @@ function getSqliteDb() {
     }
   }
 
-  // Seed categories
+  // Seed 6 Fashion Categories
   const catCheck = db.prepare("SELECT COUNT(*) as count FROM categories").get() as any;
   if (!catCheck || catCheck.count === 0) {
-    const initialCategories = [
-      { id: "phones", name: "الموبايلات", sort: 1 },
-      { id: "tablets", name: "التابلت", sort: 2 },
-      { id: "headphones", name: "السماعات", sort: 3 },
-      { id: "cases-protection", name: "الجرابات ووسائل الحماية", sort: 4 },
-      { id: "chargers-cables", name: "الشواحن والكابلات", sort: 5 },
-      { id: "smart-watches", name: "الساعات الذكية", sort: 6 },
-      { id: "accessories", name: "إكسسوارات أخرى", sort: 7 },
-    ];
-    const insertCat = db.prepare("INSERT INTO categories (id, name, parent_id, sort_order) VALUES (?, ?, NULL, ?)");
-    for (const cat of initialCategories) {
-      insertCat.run(cat.id, cat.name, cat.sort);
-    }
+    const insertCat = db.prepare(
+      "INSERT INTO categories (id, name, parent_id, sort_order) VALUES (?, ?, NULL, ?)"
+    );
+    FASHION_CATEGORIES.forEach((cat, idx) => {
+      insertCat.run(cat.id, cat.name, idx + 1);
+    });
   }
 
-  // Seed brands
+  // Seed Fashion Brands
   const brandCheck = db.prepare("SELECT COUNT(*) as count FROM brands").get() as any;
   if (!brandCheck || brandCheck.count === 0) {
     const initialBrands = [
-      { id: "apple", name: "Apple", category_id: "phones" },
-      { id: "samsung", name: "Samsung", category_id: "phones" },
-      { id: "xiaomi", name: "Xiaomi", category_id: "phones" },
-      { id: "oppo", name: "Oppo", category_id: "phones" },
-      { id: "realme", name: "Realme", category_id: "phones" },
-      { id: "vivo", name: "Vivo", category_id: "phones" },
-      { id: "honor", name: "Honor", category_id: "phones" },
-      { id: "infinix", name: "Infinix", category_id: "phones" },
-      { id: "huawei", name: "Huawei", category_id: "phones" },
-      { id: "anker", name: "Anker", category_id: "chargers-cables" },
-      { id: "sony", name: "Sony", category_id: "headphones" },
-      { id: "joyroom", name: "Joyroom", category_id: "accessories" },
+      { id: "zara", name: "زارا (Zara)", category_id: "tops" },
+      { id: "hm", name: "إتش آند إم (H&M)", category_id: "tops" },
+      { id: "pullbear", name: "بول آند بير (Pull&Bear)", category_id: "pants" },
+      { id: "bershka", name: "بيرشكا (Bershka)", category_id: "tops" },
+      { id: "lcwaikiki", name: "إل سي وايكيكي (LC Waikiki)", category_id: "pants" },
+      { id: "defacto", name: "ديفاكتو (Defacto)", category_id: "dresses-suits" },
+      { id: "nike", name: "نايك (Nike)", category_id: "shoes" },
+      { id: "adidas", name: "أديداس (Adidas)", category_id: "shoes" },
+      { id: "polo", name: "بولو (Polo)", category_id: "tops" },
+      { id: "mango", name: "مانجو (Mango)", category_id: "bags" },
+      { id: "massimo", name: "ماسيمو دوتي (Massimo Dutti)", category_id: "dresses-suits" },
+      { id: "outfit-studio", name: "أوتفيت ستوديو (Outfit Studio)", category_id: "accessories" },
     ];
     const insertBrand = db.prepare("INSERT INTO brands (id, name, category_id) VALUES (?, ?, ?)");
     for (const b of initialBrands) {
@@ -224,7 +251,7 @@ function getSqliteDb() {
     }
   }
 
-  // Seed products
+  // Seed 25 Fashion Products
   const productCheck = db.prepare("SELECT COUNT(*) as count FROM products").get() as any;
   if (!productCheck || productCheck.count === 0) {
     seedInitialProducts(db);
@@ -236,454 +263,934 @@ function getSqliteDb() {
 
 function seedInitialProducts(db: any) {
   const seedItems = [
+    // ==================== 1. T-shirts & Tops (5 products) ====================
     {
-      id: "iphone-16-pro-max",
-      name: "آيفون 16 برو ماكس (iPhone 16 Pro Max 256GB)",
-      sub: "تيتانيوم صحراوي فاخر · معالج A18 Pro الجبار وزر الكاميرا الجديد",
-      cat: "الموبايلات",
-      category_id: "phones",
-      subcategory: "آيفون",
-      brand_id: "apple",
-      brand: "Apple",
-      price: 78500,
-      old_price: 84000,
-      rating: 4.98,
-      reviews: 312,
+      id: "oversized-cotton-tee",
+      name: "تيشيرت أوفر سايز قطن مصري 100%",
+      sub: "قصة أوفر سايز عصرية · قطن ثقيل مريح 240 جرام",
+      cat: "تيشيرتات وملابس علوية",
+      category_id: "tops",
+      subcategory: "تيشيرتات أوفر سايز",
+      brand_id: "pullbear",
+      brand: "بول آند بير (Pull&Bear)",
+      price: 490,
+      old_price: 650,
+      rating: 4.95,
+      reviews: 184,
       tag: "best",
       badge_text: "الأكثر طلباً 🔥",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify([
-        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-        "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-16-pro-max.jpg"
-      ]),
-      condition: "جديد",
-      description: "الهاتف الأقوى من أبل لعام 2026. إطار تيتانيوم من الدرجة الخامسة فائق المتانة والخفة، شاشة 6.9 بوصة Super Retina XDR ProMotion بتردد 120Hz، كاميرا رئيسية 48MP مع تقريب بصري 5x وزر التحكم بالكاميرا الاحترافي. ضمان الوكيل المعتمد 12 شهر.",
-      overview: "معالج A18 Pro · شاشة 6.9 بوصة OLED 120Hz · كاميرا احترافية 48MP · بطارية تدوم حتى 33 ساعة تشغيل فيديو · شحن MagSafe سريع",
+      image: "/img/fashion/oversized-cotton-tee.png",
+      images: JSON.stringify(["/img/fashion/oversized-cotton-tee.png"]),
+      description:
+        "تيشيرت أوفر سايز مصنوع من القطن المصري الممشط بنسبة 100% بوزن 240 جرام ليمنحك ثباتاً في الشكل وراحة فائقة طوال اليوم. تصميم عصري يناسب الخروجات اليومية وسهل التنسيق مع الجينز أو البناطيل الكارجو.",
+      overview: "قطن مصري 100% · قصة Oversized Fit · رقبة دائرية محكمة لا تتمدد · ثبات عالي للألوان",
       specifications: JSON.stringify({
-        ram: "8GB",
-        storage: "256GB",
-        network: "5G",
-        condition: "جديد",
-        warranty: "ضمان الوكيل 12 شهراً استبدال",
-        box_available: true,
-        charger_available: false,
-        battery_health: "100%",
-        screen_condition: "جديدة كلياً بحالة المصنع",
-        frame_condition: "تيتانيوم صحراوي بحالة المصنع",
-        back_condition: "جديد كلياً",
-        repair_history: "لم يتم فتح أو صيانة الجهاز مطلقاً"
+        sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+        material: "قطن مصري ممشط 100%",
+        fit: "Oversized Fit",
+        gender: "للجنسين (Unisex)",
+        season: "ربيع وصيف",
+        care: "غسيل آلي بماء بارد 30°",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "gold", color_name: "تيتانيوم صحراوي", hex_code: "#D4AF37", quantity: 8 },
-        { color_id: "black", color_name: "تيتانيوم أسود", hex_code: "#1F2421", quantity: 5 },
-        { color_id: "white", color_name: "تيتانيوم أبيض", hex_code: "#F9FAFB", quantity: 4 },
-        { color_id: "silver", color_name: "تيتانيوم طبيعي", hex_code: "#9CA3AF", quantity: 6 }
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 18 },
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 15 },
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 12 },
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 9 },
       ]),
       in_stock: 1,
-      is_featured: 1
+      is_featured: 1,
     },
     {
-      id: "samsung-s24-ultra",
-      name: "سامسونج جالاكسي S24 ألترا (Galaxy S24 Ultra 512GB)",
-      sub: "ذكاء اصطناعي Galaxy AI · شاشة مسطحة مقاومة للانعكاس وقلم S-Pen مدمج",
-      cat: "الموبايلات",
-      category_id: "phones",
-      subcategory: "سامسونج",
-      brand_id: "samsung",
-      brand: "Samsung",
-      price: 61900,
-      old_price: 67500,
-      rating: 4.95,
-      reviews: 245,
+      id: "classic-pique-polo",
+      name: "تيشيرت بولو بيكيه كلاسيك (Classic Polo Shirt)",
+      sub: "خامة بيكيه قطنية فاخرة · ياقة متماسكة وأزرار أنيقة",
+      cat: "تيشيرتات وملابس علوية",
+      category_id: "tops",
+      subcategory: "تيشيرتات بولو",
+      brand_id: "polo",
+      brand: "بولو (Polo)",
+      price: 680,
+      old_price: 850,
+      rating: 4.9,
+      reviews: 132,
       tag: "best",
-      badge_text: "الأعلى تقييماً",
-      image: "https://upload.wikimedia.org/wikipedia/commons/e/ed/Samsung_S24_Ultra_Phone.png",
-      images: JSON.stringify([
-        "https://upload.wikimedia.org/wikipedia/commons/e/ed/Samsung_S24_Ultra_Phone.png",
-        "https://images.samsung.com/is/image/samsung/assets/latin_en/2401/smartphones/galaxy-s24-ultra/specs/163x346_Titanium-Black_Galaxy_S24_Ultra.jpg"
-      ]),
-      condition: "جديد",
-      description: "عملاق الأندرويد بلا منازع. معالج Snapdragon 8 Gen 3 المخصص لجالاكسي، كاميرا أسطورية 200MP مع تقريب بصري مذهل، إطار تيتانيوم صلب وزجاج Gorilla Armor المقاوم للانعكاسات والخدوش. يدعم ميزات Galaxy AI للترجمة الفورية وتعديل الصور الذكي.",
-      overview: "Snapdragon 8 Gen 3 · شاشة 6.8 بوصة QHD+ 120Hz · كاميرا 200MP · قلم S-Pen مدمج · بطارية 5000mAh وشحن سريع 45W",
+      badge_text: "الأعلى تقييماً ⭐",
+      image: "/img/fashion/classic-pique-polo.png",
+      images: JSON.stringify(["/img/fashion/classic-pique-polo.png"]),
+      description:
+        "تيشيرت بولو سمارت كاجوال من خامة البيكيه القطنية المسامية عالية الجودة، مثالي للعمل واللقاءات الرسمية الخفيفة والخروجات المسائية.",
+      overview: "قطن بيكيه 100% · قصة Regular Fit · أكمام مضلعة مريحة · خياطة مزدوجة متينة",
       specifications: JSON.stringify({
-        ram: "12GB",
-        storage: "512GB",
-        network: "5G",
-        condition: "جديد",
-        warranty: "ضمان محلي معتمد سنتين",
-        box_available: true,
-        charger_available: false,
-        battery_health: "100%",
-        screen_condition: "جديدة مع حماية Gorilla Armor",
-        frame_condition: "تيتانيوم رمادي وكالة",
-        back_condition: "جديد أصلي",
-        repair_history: "جديد بالكامل مختوم"
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "قطن بيكيه 100%",
+        fit: "Regular Fit",
+        gender: "رجالي",
+        season: "ربيع وصيف",
+        care: "غسيل لطيف بدرجة حرارة متوسطة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "gray", color_name: "تيتانيوم رمادي", hex_code: "#4B5563", quantity: 6 },
-        { color_id: "black", color_name: "تيتانيوم أسود", hex_code: "#111827", quantity: 7 },
-        { color_id: "yellow", color_name: "تيتانيوم أصفر", hex_code: "#FDE047", quantity: 3 },
-        { color_id: "purple", color_name: "تيتانيوم بنفسجي", hex_code: "#8B5CF6", quantity: 4 }
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 14 },
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 12 },
+        { color_id: "burgundy", color_name: "نبيتي", hex_code: "#7F1D1D", quantity: 8 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 11 },
       ]),
       in_stock: 1,
-      is_featured: 1
+      is_featured: 1,
     },
     {
-      id: "iphone-15-pro-like-new",
-      name: "آيفون 15 برو كسر زيرو (iPhone 15 Pro 128GB)",
-      sub: "كسر زيرو كالجديد تماماً · بطارية 99% مع العلبة وكابل الشحن الأصلي",
-      cat: "الموبايلات",
-      category_id: "phones",
-      subcategory: "آيفون",
-      brand_id: "apple",
-      brand: "Apple",
-      price: 46500,
-      old_price: 52000,
-      rating: 4.92,
-      reviews: 178,
-      tag: "sale",
-      badge_text: "كسر زيرو 💎",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-1inch-bluetitanium?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify([
-        "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-1inch-bluetitanium?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-        "https://fdn2.gsmarena.com/vv/bigpic/apple-iphone-15-pro.jpg"
-      ]),
-      condition: "كسر زيرو",
-      description: "جهاز كسر زيرو استخدام أسابيع قليلة فقط، بحالة المصنع خالي من أي خدوش أو علامات استخدام. صحة البطارية 99%، الشاشة أصلية 100% مع فحص كامل لكافة أجزاء الهاتف والمستشعرات والفيس آي دي. متاح فحص ومعاينة دقيقة قبل الدفع.",
-      overview: "معالج A17 Pro · شاشة 6.1 بوصة 120Hz ProMotion · صحة البطارية 99% · لم يتم فتح الجهاز نهائياً · ضمان المتجر 6 أشهر",
-      specifications: JSON.stringify({
-        ram: "8GB",
-        storage: "128GB",
-        network: "5G",
-        condition: "كسر زيرو",
-        warranty: "ضمان المتجر 6 أشهر استبدال",
-        battery_health: "99%",
-        screen_condition: "أصلية 100% بحالة المصنع بدون أي خدش",
-        frame_condition: "تيتانيوم أزرق كالجديد تماماً",
-        back_condition: "زجاج مطفي سليم 100%",
-        repair_history: "لم يُفتح نهائياً ومفحوص بالكامل عبر برامج التشخيص",
-        box_available: true,
-        charger_available: true
-      }),
-      colors: JSON.stringify([
-        { color_id: "blue", color_name: "تيتانيوم أزرق", hex_code: "#1E3A8A", quantity: 2 },
-        { color_id: "gray", color_name: "تيتانيوم طبيعي", hex_code: "#6B7280", quantity: 3 }
-      ]),
-      in_stock: 1,
-      is_featured: 1
-    },
-    {
-      id: "xiaomi-14-ultra",
-      name: "شاومي 14 ألترا (Xiaomi 14 Ultra 512GB)",
-      sub: "كاميرات لايكا الأسطورية بمستشعر 1 بوصة · معالج Snapdragon 8 Gen 3",
-      cat: "الموبايلات",
-      category_id: "phones",
-      subcategory: "شاومي",
-      brand_id: "xiaomi",
-      brand: "Xiaomi",
-      price: 49500,
-      old_price: 55000,
+      id: "linen-oxford-shirt",
+      name: "قميص كتان أوكسفورد صيفي (Linen Oxford Shirt)",
+      sub: "خامة كتان طبيعية باردة · تصميم أنيق للعمل والخروجات",
+      cat: "تيشيرتات وملابس علوية",
+      category_id: "tops",
+      subcategory: "قمصان",
+      brand_id: "zara",
+      brand: "زارا (Zara)",
+      price: 890,
+      old_price: 1100,
       rating: 4.88,
-      reviews: 119,
+      reviews: 96,
       tag: "new",
-      badge_text: "كاميرا خارقة",
-      image: "https://i02.appmifile.com/255_operator_sg/22/02/2024/a4050a1a59f6b0cfa1c175c59d99d432.png",
-      images: JSON.stringify(["https://i02.appmifile.com/255_operator_sg/22/02/2024/a4050a1a59f6b0cfa1c175c59d99d432.png"]),
-      condition: "جديد",
-      description: "الوحش المخصص لهواة التصوير الاحترافي. 4 كاميرات لايكا مع فتحة عدسة متغيرة بمستشعر LYT-900 مقاس 1 بوصة، شاشة AMOLED مذهلة بدقة WQHD+ وسطوع 3000 شمعة، وشحن فائق السرعة 90W مع شاحن في العلبة.",
-      overview: "كاميرات لايكا الاحترافية · شاشة 6.73 بوصة 120Hz LTPO · معالج Snapdragon 8 Gen 3 · شاحن 90W سريع مرفق",
+      badge_text: "وصل حديثاً ⚡",
+      image: "/img/fashion/linen-oxford-shirt.png",
+      images: JSON.stringify(["/img/fashion/linen-oxford-shirt.png"]),
+      description:
+        "قميص كتان مخلوط بالقطن يوفر تهوية ممتازة في الأجواء الحارة مع مظهر مرتب وأنيق طوال اليوم. يمكن ارتداؤه مغلقاً للإطلالات الرسمية أو مفتوحاً فوق تيشيرت أبيض بيزيك.",
+      overview: "مزيج الكتان والقطن الطبيعي · قصة Tailored Regular · أزرار صدفية أنيقة",
       specifications: JSON.stringify({
-        ram: "16GB",
-        storage: "512GB",
-        network: "5G",
-        condition: "جديد",
-        warranty: "ضمان محلي 12 شهر",
-        box_available: true,
-        charger_available: true,
-        battery_health: "100%",
-        screen_condition: "جديد بحالة المصنع"
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "55% كتان طبيعي + 45% قطن",
+        fit: "Regular Fit",
+        gender: "رجالي",
+        season: "صيفي",
+        care: "كي بالبخار على درجة متوسطة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "black", color_name: "أسود جلد نباتي", hex_code: "#18181B", quantity: 4 },
-        { color_id: "white", color_name: "أبيض لؤلؤي", hex_code: "#FAFAFA", quantity: 3 }
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 10 },
+        { color_id: "sky", color_name: "سماوي", hex_code: "#60A5FA", quantity: 9 },
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 7 },
       ]),
       in_stock: 1,
-      is_featured: 0
+      is_featured: 0,
     },
     {
-      id: "ipad-pro-m4",
-      name: "آبل آيباد برو شريحة M4 (iPad Pro 11 M4 256GB)",
-      sub: "شاشة Tandem OLED ثنائية الطبقة · أنحف منتج صنعته أبل على الإطلاق",
-      cat: "التابلت",
-      category_id: "tablets",
-      subcategory: "آيباد",
-      brand_id: "apple",
-      brand: "Apple",
-      price: 53500,
-      old_price: 58000,
-      rating: 4.96,
+      id: "heavyweight-fleece-hoodie",
+      name: "هودي ميلتون ثقيل مبطن (Heavyweight Hoodie)",
+      sub: "دفء ونعومة فائقة · جيب كنغر أمامي وكابيشو مبطن",
+      cat: "تيشيرتات وملابس علوية",
+      category_id: "tops",
+      subcategory: "هوديز وسويت شيرت",
+      brand_id: "bershka",
+      brand: "بيرشكا (Bershka)",
+      price: 1150,
+      old_price: 1400,
+      rating: 4.94,
+      reviews: 164,
+      tag: "best",
+      badge_text: "الأكثر مبيعاً 💯",
+      image: "/img/fashion/heavyweight-fleece-hoodie.png",
+      images: JSON.stringify(["/img/fashion/heavyweight-fleece-hoodie.png"]),
+      description:
+        "هودي شتوي مصنوع من قطن ميلتون ثقيل الوزن مبطن من الداخل بطبقة ناعمة مانحة للدفء، بدون وبر مع الغسيل المتكرر، وبقصة عصرية مريحة.",
+      overview: "قطن ميلتون 380 جرام · مقاوم للوبر · قصة مريحة مناسبة للشتاء والخريف",
+      specifications: JSON.stringify({
+        sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+        material: "85% قطن ميلتون + 15% بوليستر مبطن",
+        fit: "Relaxed Fit",
+        gender: "للجنسين (Unisex)",
+        season: "شتوي وخريفي",
+        care: "غسيل بماء بارد وتجفيف هوائي",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 14 },
+        { color_id: "gray", color_name: "رمادي", hex_code: "#6B7280", quantity: 10 },
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 8 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "denim-trucker-jacket",
+      name: "جاكيت جينز كلاسيك (Classic Denim Jacket)",
+      sub: "تصميم خالٍ لا يبطل · دنيم سميك متين وتفاصيل معدنية فاخرة",
+      cat: "تيشيرتات وملابس علوية",
+      category_id: "tops",
+      subcategory: "جواكت",
+      brand_id: "hm",
+      brand: "إتش آند إم (H&M)",
+      price: 1650,
+      old_price: 1950,
+      rating: 4.92,
+      reviews: 88,
+      tag: "new",
+      badge_text: "قطعة مميزة ✨",
+      image: "/img/fashion/denim-trucker-jacket.png",
+      images: JSON.stringify(["/img/fashion/denim-trucker-jacket.png"]),
+      description:
+        "جاكيت جينز كلاسيكي عملي يناسب الفصول الانتقالية والشتاء الخفيف، مزود بجيوب صدر بأزرار معدنية وجيوب جانبية مريحة.",
+      overview: "دنيم قطني 100% متين · أزرار معدنية مقاومة للصدأ · سهل التنسيق فوق التيشيرتات والهوديز",
+      specifications: JSON.stringify({
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "100% قطن دنيم سميك",
+        fit: "Regular Fit",
+        gender: "للجنسين (Unisex)",
+        season: "خريف وشتاء",
+        care: "غسيل مقلوب بماء بارد",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "blue", color_name: "أزرق دنيم", hex_code: "#2563EB", quantity: 9 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 6 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+
+    // ==================== 2. Pants (4 products) ====================
+    {
+      id: "slim-fit-selvedge-jeans",
+      name: "بنطلون جينز سليم فيت مطاطي (Slim Fit Jeans)",
+      sub: "دنيم مرن ومريح للحركة · ثبات لون وخياطة متينة",
+      cat: "بناطيل",
+      category_id: "pants",
+      subcategory: "جينز",
+      brand_id: "zara",
+      brand: "زارا (Zara)",
+      price: 950,
+      old_price: 1200,
+      rating: 4.91,
       reviews: 142,
       tag: "best",
-      badge_text: "أحدث جيل M4",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-pro-model-select-gallery-2-202405_FMT_WHH?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify(["https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-pro-model-select-gallery-2-202405_FMT_WHH?wid=1000&hei=1000&fmt=jpeg&qlt=90"]),
-      condition: "جديد",
-      description: "قفزة ثورية في عالم الأجهزة اللوحية. معالج Apple M4 فائق الذكاء، شاشة Ultra Retina XDR بتقنية Tandem OLED لتباين وسطوع لا يضاهى، سمك فائق النحافة 5.3 ملم فقط مع دعم قلم Apple Pencil Pro الجديد كلياً.",
-      overview: "معالج Apple M4 الجبار · شاشة 11 بوصة Tandem OLED ProMotion · سماعات رباعية استوديو · واي فاي 6E فائق السرعة",
+      badge_text: "الأكثر طلباً 🔥",
+      image: "/img/fashion/slim-fit-selvedge-jeans.png",
+      images: JSON.stringify(["/img/fashion/slim-fit-selvedge-jeans.png"]),
+      description:
+        "بنطلون جينز بقصة سليم فيت عصرية تناسب العمل والخروجات اليومية، مصنوع من خامة دنيم مريحة تحتوي على 2% إيلاستين لمرونة الحركة.",
+      overview: "98% قطن + 2% إيلاستين · قصة Slim Fit · 5 جيوب كلاسيكية · سحاب YKK متين",
       specifications: JSON.stringify({
-        ram: "8GB",
-        storage: "256GB",
-        network: "Wi-Fi 6E",
-        condition: "جديد",
-        warranty: "ضمان أبل الدولي والمحلي 12 شهر",
-        box_available: true,
-        charger_available: true,
-        screen_condition: "Tandem OLED بحالة المصنع"
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "98% قطن دنيم + 2% إيلاستين",
+        fit: "Slim Fit",
+        gender: "رجالي",
+        season: "طوال العام",
+        care: "غسيل مقلوب بماء بارد",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "black", color_name: "أسود فلكي (Space Black)", hex_code: "#1C1917", quantity: 5 },
-        { color_id: "silver", color_name: "فضي أنيق", hex_code: "#E5E7EB", quantity: 4 }
+        { color_id: "blue", color_name: "أزرق دنيم", hex_code: "#2563EB", quantity: 14 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 11 },
+        { color_id: "gray", color_name: "رمادي", hex_code: "#6B7280", quantity: 7 },
       ]),
       in_stock: 1,
-      is_featured: 1
+      is_featured: 1,
     },
     {
-      id: "galaxy-tab-s9-ultra",
-      name: "سامسونج جالاكسي تاب S9 ألترا (Galaxy Tab S9 Ultra 256GB)",
-      sub: "شاشة عملاقة 14.6 بوصة AMOLED 120Hz · مقاوم للماء IP68 مع قلم S-Pen",
-      cat: "التابلت",
-      category_id: "tablets",
-      subcategory: "سامسونج تاب",
-      brand_id: "samsung",
-      brand: "Samsung",
-      price: 47900,
-      old_price: 53000,
-      rating: 4.9,
-      reviews: 98,
+      id: "tailored-chino-pants",
+      name: "بنطلون تشينو كاجوال مرن (Stretch Chino Pants)",
+      sub: "إطلالة سمارت كاجوال أنيقة · قطن جابردين ناعم ومريح",
+      cat: "بناطيل",
+      category_id: "pants",
+      subcategory: "بناطيل كاجوال",
+      brand_id: "lcwaikiki",
+      brand: "إل سي وايكيكي (LC Waikiki)",
+      price: 890,
+      old_price: 1100,
+      rating: 4.89,
+      reviews: 110,
       tag: "new",
-      badge_text: "شاشة سينمائية 14.6",
-      image: "https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-tab-s9-5g.jpg",
-      images: JSON.stringify(["https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-tab-s9-5g.jpg"]),
-      condition: "جديد",
-      description: "التابلت الأندرويد الأضخم والأقوى للمحترفين والمصممين والمهندسين. شاشة Dynamic AMOLED 2X ضخمة بحجم لابتوب، 4 مكبرات صوت من AKG، قلم S-Pen مجاني في العلبة ومقاومة للماء والغبار IP68.",
-      overview: "Snapdragon 8 Gen 2 · شاشة 14.6 بوصة Dynamic AMOLED 2X · قلم S-Pen مرفق مجاناً · بطارية ضخمة 11,200mAh",
+      badge_text: "عملي وأنيق",
+      image: "/img/fashion/tailored-chino-pants.png",
+      images: JSON.stringify(["/img/fashion/tailored-chino-pants.png"]),
+      description:
+        "بنطلون تشينو كلاسيكي مثالي للمكتب والجامعة والخروجات، بخامة جابردين قطنية ناعمة مع مرونة خفيفة تمنحك حرية الحركة.",
+      overview: "قطن جابردين مرن · مناسب للقمصان والتيشيرتات البولو · تقفيل داخلي أنيق",
       specifications: JSON.stringify({
-        ram: "12GB",
-        storage: "256GB",
-        network: "5G & Wi-Fi",
-        condition: "جديد",
-        warranty: "ضمان محلي سنتين معتمد",
-        box_available: true,
-        charger_available: false
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "97% قطن جابردين + 3% إيلاستين",
+        fit: "Tapered Fit",
+        gender: "رجالي",
+        season: "طوال العام",
+        care: "غسيل آلي 30° وكي بدرجة متوسطة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "gray", color_name: "رمادي جرافيت", hex_code: "#374151", quantity: 3 }
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 13 },
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 10 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 9 },
+        { color_id: "camel", color_name: "جملي", hex_code: "#C19A6B", quantity: 8 },
       ]),
       in_stock: 1,
-      is_featured: 0
+      is_featured: 0,
     },
     {
-      id: "airpods-pro-2-type-c",
-      name: "سماعات أبل إيربودز برو 2 (AirPods Pro 2 USB-C)",
-      sub: "عزل ضوضاء نشط مضاعف 2x ANC · صوت مكاني مخصص ومنفذ شحن Type-C",
-      cat: "السماعات",
-      category_id: "headphones",
-      subcategory: "سماعات إيربودز",
-      brand_id: "apple",
-      brand: "Apple",
-      price: 11900,
-      old_price: 13500,
-      rating: 4.97,
-      reviews: 520,
-      tag: "best",
-      badge_text: "الأكثر مبيعاً 🎧",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MTJV3?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify(["https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MTJV3?wid=1000&hei=1000&fmt=jpeg&qlt=90"]),
-      condition: "جديد",
-      description: "التجربة الصوتية الأروع من أبل مع شريحة H2 المتطورة. عزل ضوضاء نشط فائق القوة، نمط شفافية الصوت المتكيف، صوت مكاني يغمرك في الموسيقى والأفلام، ومقاومة الماء والعرق IP54.",
-      overview: "شريحة Apple H2 · إلغاء الضوضاء النشط المتطور · حتى 30 ساعة استماع مع علبة MagSafe USB-C · ميزة Find My الدقيقة",
-      specifications: JSON.stringify({
-        connection_type: "بلوتوث 5.3",
-        battery_life: "حتى 30 ساعة مع العلبة",
-        headphone_type: "إيربودز داخل الأذن",
-        connector_type: "USB-C & MagSafe Wireless",
-        condition: "جديد",
-        warranty: "ضمان أبل الدولي والمحلي 12 شهر"
-      }),
-      colors: JSON.stringify([
-        { color_id: "white", color_name: "أبيض لامع أصلي", hex_code: "#FFFFFF", quantity: 15 }
-      ]),
-      in_stock: 1,
-      is_featured: 1
-    },
-    {
-      id: "sony-wh1000xm5",
-      name: "سماعات رأس سوني اللاسلكية الاحترافية (Sony WH-1000XM5)",
-      sub: "أقوى عزل ضوضاء في العالم بـ 8 ميكروفونات · بطارية تدوم 30 ساعة",
-      cat: "السماعات",
-      category_id: "headphones",
-      subcategory: "سماعات رأس",
-      brand_id: "sony",
-      brand: "Sony",
-      price: 17500,
-      old_price: 19800,
-      rating: 4.94,
-      reviews: 167,
-      tag: "best",
-      badge_text: "الأعلى عزلاً",
-      image: "https://helpguide.sony.net/mdr/wh1000xm5/v1/en/contents/image/Top_image_WH-1000XM5.png",
-      images: JSON.stringify(["https://helpguide.sony.net/mdr/wh1000xm5/v1/en/contents/image/Top_image_WH-1000XM5.png"]),
-      condition: "جديد",
-      description: "سماعة الرأس الرائدة عالمياً في عزل الضوضاء من سوني. مزودة بمعالجين متقدمين و8 ميكروفونات لعزل أي صوت محيطي بالكامل، راحة فائقة على الأذن لساعات طويلة، وصوت نقي بدقة استوديو Hi-Res Audio.",
-      overview: "معالجات Sony V1 & QN1 · درايفرات كربونية 30 ملم · بطارية 30 ساعة مع شحن سريع (3 دقائق تعطيك 3 ساعات) · اتصال بجهازين معاً",
-      specifications: JSON.stringify({
-        connection_type: "بلوتوث 5.2 + كابل AUX 3.5mm",
-        battery_life: "30 ساعة مع تشغيل العزل",
-        headphone_type: "سماعة فوق الأذن (Over-Ear)",
-        condition: "جديد",
-        warranty: "ضمان الوكيل 12 شهر"
-      }),
-      colors: JSON.stringify([
-        { color_id: "black", color_name: "أسود مطفي", hex_code: "#18181B", quantity: 5 },
-        { color_id: "silver", color_name: "فضي بلاتيني", hex_code: "#D1D5DB", quantity: 4 }
-      ]),
-      in_stock: 1,
-      is_featured: 1
-    },
-    {
-      id: "apple-watch-ultra-2",
-      name: "ساعة أبل واتش ألترا 2 تيتانيوم (Apple Watch Ultra 2 49mm)",
-      sub: "تيتانيوم فضائي مقاوم للخدش والصدمات · شاشة بسطوع 3000 شمعة وGPS مزدوج",
-      cat: "الساعات الذكية",
-      category_id: "smart-watches",
-      subcategory: "ساعات أبل",
-      brand_id: "apple",
-      brand: "Apple",
-      price: 43500,
-      old_price: 48000,
-      rating: 4.96,
-      reviews: 185,
-      tag: "best",
-      badge_text: "تيتانيوم 49mm",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-49-ultra-natural-titanium-ocean-navy?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify(["https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-49-ultra-natural-titanium-ocean-navy?wid=1000&hei=1000&fmt=jpeg&qlt=90"]),
-      condition: "جديد",
-      description: "الساعة الأكثر صلابة وقدرة من أبل. صممت لتحمل أقسى التحديات والرياضات الخطرة والغوص حتى عمق 40 متراً، مع معالج S9 فائق السرعة وإيماءة الضغط المزدوج Double Tap وبطارية تدوم حتى 72 ساعة في نمط توفير الطاقة.",
-      overview: "تيتانيوم فضائي 49 ملم · شاشة Retina بسطوع 3000 nits · مقاومة ماء 100M · أزرار تحكم مخصصة · بطارية 36-72 ساعة",
-      specifications: JSON.stringify({
-        connection_type: "بلوتوث 5.3 + Wi-Fi + شريحة اتصال eSIM",
-        compatibility: "متوافقة مع أجهزة iPhone",
-        battery_life: "36 إلى 72 ساعة",
-        condition: "جديد",
-        warranty: "ضمان أبل 12 شهر"
-      }),
-      colors: JSON.stringify([
-        { color_id: "silver", color_name: "تيتانيوم طبيعي مع سوار أوشن", hex_code: "#9CA3AF", quantity: 6 },
-        { color_id: "orange", color_name: "تيتانيوم مع سوار برتقالي ألبين", hex_code: "#F97316", quantity: 4 }
-      ]),
-      in_stock: 1,
-      is_featured: 1
-    },
-    {
-      id: "anker-prime-65w",
-      name: "شاحن أنكر برايم فائق السرعة 65W GaN (Anker Prime 65W)",
-      sub: "تقنية GaN III فائقة الصغر · 3 منافذ شحن سريع للهواتف واللابتوبات والتابلت",
-      cat: "الشواحن والكابلات",
-      category_id: "chargers-cables",
-      subcategory: "شواحن سريعة",
-      brand_id: "anker",
-      brand: "Anker",
-      price: 2450,
-      old_price: 2900,
+      id: "relaxed-cargo-joggers",
+      name: "بنطلون كارجو جوجرز عملي (Relaxed Cargo Joggers)",
+      sub: "جيوب جانبية متعددة · خصر مطاطي برباط وأستك سفلي مريح",
+      cat: "بناطيل",
+      category_id: "pants",
+      subcategory: "جوجرز",
+      brand_id: "pullbear",
+      brand: "بول آند بير (Pull&Bear)",
+      price: 820,
+      old_price: 990,
       rating: 4.93,
-      reviews: 320,
-      tag: "best",
-      badge_text: "شاحن GaN 65W",
-      image: "https://cdn.shopify.com/s/files/1/0493/9834/9974/products/A2663111-Anker_715_Charger_Nano_II_65W.png",
-      images: JSON.stringify(["https://cdn.shopify.com/s/files/1/0493/9834/9974/products/A2663111-Anker_715_Charger_Nano_II_65W.png"]),
-      condition: "جديد",
-      description: "شاحن واحد يكفيك لجميع أجهزتك. يعتمد على أحدث تقنيات نيتريد الجاليوم GaN لتوفير طاقة 65W بحجم أصغر بنسبة 50% من الشواحن التقليدية، مع نظام حماية حرارية متطور ActiveShield 2.0 يحمي بطاريات أجهزتك من الحرارة الزائدة.",
-      overview: "قدرة 65W · 2 منفذ USB-C + 1 منفذ USB-A · متوافق مع iPhone, Samsung, Mac, iPad · حماية ذكية متعددة",
-      specifications: JSON.stringify({
-        charging_power: "65W Max",
-        connector_type: "2x USB-C + 1x USB-A",
-        compatible_device: "جميع الهواتف والتابلت واللابتوبات",
-        condition: "جديد",
-        warranty: "ضمان استبدال معتمد 18 شهر"
-      }),
-      colors: JSON.stringify([
-        { color_id: "black", color_name: "أسود تيتانيوم", hex_code: "#18181B", quantity: 20 },
-        { color_id: "silver", color_name: "فضي أنيق", hex_code: "#E5E7EB", quantity: 15 }
-      ]),
-      in_stock: 1,
-      is_featured: 0
-    },
-    {
-      id: "joyroom-powerbank-30000",
-      name: "باور بانك جويروم 30,000 مللي أمبير بقوة 65W (Joyroom 30000mAh)",
-      sub: "سعة عملاقة وشحن فائق 65W · شاشة رقمية LED ومنافذ شحن متعددة",
-      cat: "الشواحن والكابلات",
-      category_id: "chargers-cables",
-      subcategory: "باور بانك",
-      brand_id: "joyroom",
-      brand: "Joyroom",
-      price: 2950,
-      old_price: 3600,
-      rating: 4.86,
-      reviews: 140,
+      reviews: 155,
       tag: "sale",
-      badge_text: "30,000 mAh",
-      image: "https://www.joyroom.com/cdn/shop/files/JR-QP193.jpg?v=1786520720&width=1200",
-      images: JSON.stringify(["https://www.joyroom.com/cdn/shop/files/JR-QP193.jpg?v=1786520720&width=1200"]),
-      condition: "جديد",
-      description: "رفيق السفر والعمل المثالي. يشحن الموبايل حتى 7 مرات، والتابلت حتى 3 مرات، واللابتوب بكفاءة عالية بفضل قدرة الخرج 65W عبر منفذ Type-C. شاشة رقمية دقيقة توضح النسبة المتبقية وقوة الشحن الحالية.",
-      overview: "سعة 30,000mAh · خرج 65W عبر Type-C PD · شحن 3 أجهزة بنفس الوقت · شاشة LED رقمية دقيقة",
+      badge_text: "خصم مميز 💥",
+      image: "/img/fashion/relaxed-cargo-joggers.png",
+      images: JSON.stringify(["/img/fashion/relaxed-cargo-joggers.png"]),
+      description:
+        "بنطلون كارجو ستريت وير بجيوب جانبية عملية وخامة قطن تويل مريحة، مثالي للإطلالات الشبابية والسفر والحركة اليومية.",
+      overview: "قطن تويل متين · 6 جيوب عملية · خصر مريح قابل للتعديل",
       specifications: JSON.stringify({
-        battery_capacity: "30000mAh (111Wh)",
-        charging_power: "65W PD Fast Charge",
-        connector_type: "Type-C (In/Out) + 2x USB-A",
-        condition: "جديد",
-        warranty: "ضمان 12 شهر استبدال"
+        sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+        material: "100% قطن تويل",
+        fit: "Relaxed Fit",
+        gender: "للجنسين (Unisex)",
+        season: "طوال العام",
+        care: "غسيل آلي بماء بارد",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "black", color_name: "أسود كربوني", hex_code: "#111827", quantity: 12 }
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 12 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 15 },
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 9 },
       ]),
       in_stock: 1,
-      is_featured: 0
+      is_featured: 1,
     },
     {
-      id: "magsafe-clear-case-16pro",
-      name: "جراب ماج سيف شفاف فائق الحماية لآيفون 16 برو / برو ماكس",
-      sub: "مضاد للاصفرار والصدمات العسكرية · حلقة مغناطيسية N52 قوية جداً",
-      cat: "الجرابات ووسائل الحماية",
-      category_id: "cases-protection",
-      subcategory: "جرابات مغناطيسية",
-      brand_id: "apple",
-      brand: "Apple",
+      id: "summer-linen-shorts",
+      name: "شورت كتان صيفي مريح (Summer Linen Shorts)",
+      sub: "خفيف ومثالي للصيف والسفر · خصر مطاطي برباط وجيوب جانبية",
+      cat: "بناطيل",
+      category_id: "pants",
+      subcategory: "شورتات",
+      brand_id: "defacto",
+      brand: "ديفاكتو (Defacto)",
+      price: 540,
+      old_price: 690,
+      rating: 4.86,
+      reviews: 74,
+      tag: "sale",
+      badge_text: "عرض الصيف ☀️",
+      image: "/img/fashion/summer-linen-shorts.png",
+      images: JSON.stringify(["/img/fashion/summer-linen-shorts.png"]),
+      description:
+        "شورت كتان صيفي خفيف يسمح بالتهوية في الأيام الحارة، مناسب للشاطئ والخروجات الصيفية مع تيشيرت أو قميص كتان.",
+      overview: "خامة كتان وقطن باردة · طول فوق الركبة · جيوب عميقة",
+      specifications: JSON.stringify({
+        sizes: ["S", "M", "L", "XL"],
+        material: "60% كتان + 40% قطن",
+        fit: "Regular Fit",
+        gender: "رجالي",
+        season: "صيفي",
+        care: "غسيل بماء بارد",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 10 },
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 8 },
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 7 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+
+    // ==================== 3. Dresses & Suits (4 products) ====================
+    {
+      id: "summer-linen-midi-dress",
+      name: "فستان ميدي كتان صيفي أنيق (Linen Midi Dress)",
+      sub: "تصميم انسيابي مريح · خامة كتان باردة وحزام خصر",
+      cat: "فساتين وبدل",
+      category_id: "dresses-suits",
+      subcategory: "فساتين كاجوال",
+      brand_id: "mango",
+      brand: "مانجو (Mango)",
+      price: 1450,
+      old_price: 1790,
+      rating: 4.94,
+      reviews: 118,
+      tag: "new",
+      badge_text: "وصل حديثاً ⚡",
+      image: "/img/fashion/summer-linen-midi-dress.png",
+      images: JSON.stringify(["/img/fashion/summer-linen-midi-dress.png"]),
+      description:
+        "فستان كاجوال صيفي بطول ميدي وتصميم انسيابي ناعم، يأتي مع حزام خصر من نفس القماش وبطانة قطنية مريحة لإطلالة نهارية راقية.",
+      overview: "كتان طبيعي مخلوط · مبطن بالكامل · قصة مريحة تبرز أناقتك",
+      specifications: JSON.stringify({
+        sizes: ["XS", "S", "M", "L", "XL"],
+        material: "كتان طبيعي مخلوط بالقطن",
+        fit: "Regular Fit",
+        gender: "حريمي",
+        season: "صيفي",
+        care: "غسيل لطيف وكي بالبخار",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 9 },
+        { color_id: "sky", color_name: "سماوي", hex_code: "#60A5FA", quantity: 7 },
+        { color_id: "pink", color_name: "وردي", hex_code: "#EC4899", quantity: 6 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "satin-evening-dress",
+      name: "فستان سهرة ستان فاخر (Satin Evening Dress)",
+      sub: "لمعة ستان راقية وانسيابية ناعمة · مناسب للحفلات والمناسبات",
+      cat: "فساتين وبدل",
+      category_id: "dresses-suits",
+      subcategory: "فساتين سهرة",
+      brand_id: "zara",
+      brand: "زارا (Zara)",
+      price: 2450,
+      old_price: 2950,
+      rating: 4.96,
+      reviews: 84,
+      tag: "best",
+      badge_text: "إصدار سهرات 💎",
+      image: "/img/fashion/satin-evening-dress.png",
+      images: JSON.stringify(["/img/fashion/satin-evening-dress.png"]),
+      description:
+        "فستان سهرة أنيق من الستان الحريري الثقيل بقصة محددة للخصر وتفاصيل ثنيات ناعمة تمنحك إطلالة فاخرة في المناسبات والسهرات.",
+      overview: "ستان حريري ثقيل · سحاب جانبي مخفي · بطانة ناعمة غير شفافة",
+      specifications: JSON.stringify({
+        sizes: ["XS", "S", "M", "L", "XL"],
+        material: "ستان حريري ثقيل فاخر",
+        fit: "Tailored Fit",
+        gender: "حريمي",
+        season: "طوال العام",
+        care: "تنظيف جاف أو غسيل يدوي لطيف",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "burgundy", color_name: "نبيتي", hex_code: "#7F1D1D", quantity: 6 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 8 },
+        { color_id: "green", color_name: "أخضر", hex_code: "#10B981", quantity: 5 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "tailored-slim-formal-suit",
+      name: "بدلة رسمية سليم فيت قطعتين (Tailored Formal Suit)",
+      sub: "بليزر وبنطلون بتفصيل احترافي · خامة صوف مخلوط مقاومة للتجعد",
+      cat: "فساتين وبدل",
+      category_id: "dresses-suits",
+      subcategory: "بدل رسمية",
+      brand_id: "massimo",
+      brand: "ماسيمو دوتي (Massimo Dutti)",
+      price: 4200,
+      old_price: 4950,
+      rating: 4.97,
+      reviews: 67,
+      tag: "best",
+      badge_text: "فخامة رسمية 👔",
+      image: "/img/fashion/tailored-slim-formal-suit.png",
+      images: JSON.stringify(["/img/fashion/tailored-slim-formal-suit.png"]),
+      description:
+        "بدلة رسمية متكاملة من قطعتين (بليزر مبطن بالكامل + بنطلون كلاسيك)، مصممة بقصة سليم فيت أنيقة تناسب حفلات الزفاف واجتماعات العمل المهمة.",
+      overview: "خامة صوف وفيسكوز إيطالية · بطانة ستان داخلية · تقفيل خياطة فاخر",
+      specifications: JSON.stringify({
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "صوف مخلوط بالفيسكوز مقاوم للتجعد",
+        fit: "Slim Fit",
+        gender: "رجالي",
+        season: "طوال العام",
+        care: "تنظيف جاف (Dry Clean Only)",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 6 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 7 },
+        { color_id: "gray", color_name: "رمادي", hex_code: "#6B7280", quantity: 4 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "premium-cotton-tracksuit",
+      name: "ترينج سوت رياضي قطعتين (Premium Cotton Tracksuit)",
+      sub: "طقم متناسق سويت شيرت وبنطلون · قطن ناعم مريح للنادي والسفر",
+      cat: "فساتين وبدل",
+      category_id: "dresses-suits",
+      subcategory: "ترينج سوت وأطقم",
+      brand_id: "adidas",
+      brand: "أديداس (Adidas)",
+      price: 1550,
+      old_price: 1850,
+      rating: 4.91,
+      reviews: 129,
+      tag: "sale",
+      badge_text: "طقم كامل 🔥",
+      image: "/img/fashion/premium-cotton-tracksuit.png",
+      images: JSON.stringify(["/img/fashion/premium-cotton-tracksuit.png"]),
+      description:
+        "طقم رياضي متكامل (سويت شيرت بسحاب نصفي + بنطلون جوجرز) مصنوع من قطن فرينش تيري عالي الجودة يمنحك الراحة والأناقة في التمرين والسفر.",
+      overview: "قطن French Terry ناعم · طقم قطعتين متطابقتين · جيوب بسحاب آمن",
+      specifications: JSON.stringify({
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        material: "80% قطن فرينش تيري + 20% بوليستر",
+        fit: "Regular Fit",
+        gender: "للجنسين (Unisex)",
+        season: "خريف وشتاء وربيع",
+        care: "غسيل آلي بماء بارد 30°",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "gray", color_name: "رمادي", hex_code: "#6B7280", quantity: 10 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 12 },
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 8 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+
+    // ==================== 4. Shoes (4 products) ====================
+    {
+      id: "urban-leather-sneakers",
+      name: "سنيكرز جلد أبيض كلاسيك (Urban White Sneakers)",
+      sub: "نعل طبي خفيف ومبطن · تصميم مينيمال يناسب جميع الملابس",
+      cat: "أحذية",
+      category_id: "shoes",
+      subcategory: "سنيكرز",
+      brand_id: "nike",
+      brand: "نايك (Nike)",
+      price: 1490,
+      old_price: 1800,
+      rating: 4.96,
+      reviews: 210,
+      tag: "best",
+      badge_text: "الأعلى تقييماً ⭐",
+      image: "/img/fashion/urban-leather-sneakers.png",
+      images: JSON.stringify(["/img/fashion/urban-leather-sneakers.png"]),
+      description:
+        "سنيكرز كاجوال يومي بتصميم أبيض ناصع نظيف مصنوع من جلد ناعم عالي المتانة مع فرش داخلي مبطن بتقنية امتصاص الصدمات لراحة القدمين طوال اليوم.",
+      overview: "جلد معالج سهل التنظيف · نعل مطاطي مرن مضاد للانزلاق · مقاسات 39 إلى 45",
+      specifications: JSON.stringify({
+        sizes: ["39", "40", "41", "42", "43", "44", "45"],
+        material: "جلد طبيعي معالج + نعل EVA مرن",
+        gender: "للجنسين (Unisex)",
+        season: "طوال العام",
+        care: "تنظيف بقطعة قماش مبللة ومنظف أحذية",
+        warranty: "استبدال المقاس مجاناً خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 16 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 10 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "suede-casual-loafers",
+      name: "حذاء كاجوال لوفر شمواه (Suede Casual Loafers)",
+      sub: "خفة ومرونة استثنائية · مثالي مع التشينو والقمصان الصيفية",
+      cat: "أحذية",
+      category_id: "shoes",
+      subcategory: "أحذية كاجوال",
+      brand_id: "massimo",
+      brand: "ماسيمو دوتي (Massimo Dutti)",
+      price: 1350,
+      old_price: 1650,
+      rating: 4.9,
+      reviews: 92,
+      tag: "new",
+      badge_text: "سمارت كاجوال",
+      image: "/img/fashion/suede-casual-loafers.png",
+      images: JSON.stringify(["/img/fashion/suede-casual-loafers.png"]),
+      description:
+        "حذاء لوفر أنيق بدون أربطة مصنوع من الشمواه الناعم مع بطانة جلدية مريحة ونعل مرن خفيف يناسب الإطلالات السمارت كاجوال والسفر.",
+      overview: "شمواه فاخر · بطانة داخلية مريحة · سهل الارتداء وخفيف الوزن",
+      specifications: JSON.stringify({
+        sizes: ["40", "41", "42", "43", "44", "45"],
+        material: "شمواه طبيعي ناعم + نعل مطاطي",
+        gender: "رجالي",
+        season: "ربيع وصيف وخريف",
+        care: "فرشاة شمواه جافة",
+        warranty: "استبدال المقاس خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "camel", color_name: "جملي", hex_code: "#C19A6B", quantity: 8 },
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 9 },
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 6 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "oxford-formal-leather-shoes",
+      name: "حذاء فورمال أوكسفورد جلد طبيعي (Oxford Formal Shoes)",
+      sub: "جلد بقري طبيعي لامع · الخيار الأول للبدل والمناسبات الرسمية",
+      cat: "أحذية",
+      category_id: "shoes",
+      subcategory: "أحذية رسمية",
+      brand_id: "outfit-studio",
+      brand: "أوتفيت ستوديو (Outfit Studio)",
+      price: 1850,
+      old_price: 2200,
+      rating: 4.93,
+      reviews: 78,
+      tag: "best",
+      badge_text: "جلد طبيعي 100%",
+      image: "/img/fashion/oxford-formal-leather-shoes.png",
+      images: JSON.stringify(["/img/fashion/oxford-formal-leather-shoes.png"]),
+      description:
+        "حذاء أوكسفورد رسمي مصنوع يدوياً من الجلد الطبيعي الفاخر مع فرش طبي مبطن يمنحك الثقة والراحة في المناسبات والعمل.",
+      overview: "جلد طبيعي 100% · نعل متين مخيط · فرش طبي مريح",
+      specifications: JSON.stringify({
+        sizes: ["40", "41", "42", "43", "44", "45"],
+        material: "جلد بقري طبيعي 100%",
+        gender: "رجالي",
+        season: "طوال العام",
+        care: "تلميع بكريم الجلد الطبيعي",
+        warranty: "ضمان 6 شهور ضد عيوب الصناعة",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 10 },
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 8 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "chelsea-leather-boots",
+      name: "بوت تشيلسي جلد طبيعي (Chelsea Leather Boots)",
+      sub: "أناقة شتوية كلاسيكية · جوانب مطاطية سهلة الارتداء ونعل سميك",
+      cat: "أحذية",
+      category_id: "shoes",
+      subcategory: "بوت",
+      brand_id: "zara",
+      brand: "زارا (Zara)",
+      price: 2150,
+      old_price: 2600,
+      rating: 4.95,
+      reviews: 104,
+      tag: "sale",
+      badge_text: "خصم الشتاء 🔥",
+      image: "/img/fashion/chelsea-leather-boots.png",
+      images: JSON.stringify(["/img/fashion/chelsea-leather-boots.png"]),
+      description:
+        "بوت تشيلسي أنيق يجمع بين الفخامة والعملية، مصنوع من الجلد الطبيعي المقاوم للماء مع نعل سميك مانع للانزلاق مثالي للجينز والبناطيل الرسمية.",
+      overview: "جلد طبيعي مقاوم للرطوبة · نعل مخيط متين · مقاسات 39 إلى 44",
+      specifications: JSON.stringify({
+        sizes: ["39", "40", "41", "42", "43", "44"],
+        material: "جلد طبيعي + نعل مطاطي سميك",
+        gender: "للجنسين (Unisex)",
+        season: "خريف وشتاء",
+        care: "تنظيف وتلميع بكريم الجلد",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 7 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 9 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+
+    // ==================== 5. Bags (4 products — NO sizes required) ====================
+    {
+      id: "structured-leather-handbag",
+      name: "شنطة يد جلد كلاسيكية فاخرة (Structured Handbag)",
+      sub: "تصميم هندسي أنيق · حزام كتف قابل للإزالة وجيوب داخلية منظمة",
+      cat: "شنط",
+      category_id: "bags",
+      subcategory: "شنط يد",
+      brand_id: "mango",
+      brand: "مانجو (Mango)",
+      price: 1390,
+      old_price: 1690,
+      rating: 4.92,
+      reviews: 95,
+      tag: "best",
+      badge_text: "الأكثر طلباً 🔥",
+      image: "/img/fashion/structured-leather-handbag.png",
+      images: JSON.stringify(["/img/fashion/structured-leather-handbag.png"]),
+      description:
+        "شنطة يد نسائية أنيقة بتصميم متماسك يحافظ على شكله، مزودة بسحاب علوي آمن، تقسيم داخلي عملي، وحزام طويل لحملها على الكتف أو كروس.",
+      overview: "جلد نباتي فاخر · إكسسوارات معدنية مقاومة للبهتان · مساحة تتسع لجميع مستلزماتك",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "جلد نباتي فاخر (PU Premium)",
+        gender: "حريمي",
+        dimensions: "30 × 22 × 12 سم",
+        season: "طوال العام",
+        care: "تنظيف جاف بقطعة قماش ناعمة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 10 },
+        { color_id: "camel", color_name: "جملي", hex_code: "#C19A6B", quantity: 8 },
+        { color_id: "burgundy", color_name: "نبيتي", hex_code: "#7F1D1D", quantity: 6 },
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 7 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "quilted-shoulder-bag",
+      name: "شنطة كتف مبطنة أنيقة (Quilted Shoulder Bag)",
+      sub: "تطريز مبطن كلاسيكي مع سلسلة معدنية ذهبية فاخرة",
+      cat: "شنط",
+      category_id: "bags",
+      subcategory: "شنط كتف",
+      brand_id: "zara",
+      brand: "زارا (Zara)",
+      price: 1190,
+      old_price: 1450,
+      rating: 4.9,
+      reviews: 82,
+      tag: "new",
+      badge_text: "تصميم راقٍ ✨",
+      image: "/img/fashion/quilted-shoulder-bag.png",
+      images: JSON.stringify(["/img/fashion/quilted-shoulder-bag.png"]),
+      description:
+        "شنطة كتف مبطنة بتصميم عصري خفيف الوزن مناسبة للخروجات المسائية والمناسبات، مع قفل مغناطيسي محكم وجيب داخلي بسحاب.",
+      overview: "خامة جلد ناعم مبطن · سلسلة كتف أنيقة · مثالية للفساتين والإطلالات المسائية",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "جلد نباتي ناعم مبطن",
+        gender: "حريمي",
+        dimensions: "24 × 16 × 8 سم",
+        season: "طوال العام",
+        care: "حفظ في الكيس القماشي المرفق",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 11 },
+        { color_id: "white", color_name: "أبيض", hex_code: "#FFFFFF", quantity: 8 },
+        { color_id: "pink", color_name: "وردي", hex_code: "#EC4899", quantity: 5 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "minimalist-travel-backpack",
+      name: "حقيبة ظهر عصرية للعمل والجامعة (Urban Backpack)",
+      sub: "خامة طاردة للماء · جيب مبطن مخصص وتصميم مريح للظهر",
+      cat: "شنط",
+      category_id: "bags",
+      subcategory: "شنط ظهر",
+      brand_id: "hm",
+      brand: "إتش آند إم (H&M)",
+      price: 1250,
+      old_price: 1500,
+      rating: 4.88,
+      reviews: 112,
+      tag: "sale",
+      badge_text: "عملية للجامعة",
+      image: "/img/fashion/minimalist-travel-backpack.png",
+      images: JSON.stringify(["/img/fashion/minimalist-travel-backpack.png"]),
+      description:
+        "شنطة ظهر أنيقة ومريحة بتصميم مينيمال عملي تناسب الجامعة والعمل والسفر، مصنوعة من قماش أوكسفورد عالي المتانة طارد لرذاذ الماء.",
+      overview: "قماش طارد للماء · حمالات كتف مبطنة · سحابات مزدوجة متينة",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "قماش أوكسفورد معالج مقاوم للماء",
+        gender: "للجنسين (Unisex)",
+        dimensions: "44 × 30 × 15 سم",
+        season: "طوال العام",
+        care: "تنظيف بقطعة مبللة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 14 },
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 9 },
+        { color_id: "gray", color_name: "رمادي", hex_code: "#6B7280", quantity: 7 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "compact-crossbody-bag",
+      name: "شنطة كروس بودي عملية (Compact Crossbody Bag)",
+      sub: "خفيفة ومناسبة للحركة اليومية · عدة جيوب بسحابات آمنة",
+      cat: "شنط",
+      category_id: "bags",
+      subcategory: "شنط كروس",
+      brand_id: "pullbear",
+      brand: "بول آند بير (Pull&Bear)",
+      price: 790,
+      old_price: 950,
+      rating: 4.89,
+      reviews: 105,
+      tag: "best",
+      badge_text: "الأكثر مبيعاً",
+      image: "/img/fashion/compact-crossbody-bag.png",
+      images: JSON.stringify(["/img/fashion/compact-crossbody-bag.png"]),
+      description:
+        "شنطة كروس يومية بتصميم رياضي عصري تحفظ أغراضك الأساسية بأمان وتمنحك حرية حركة كاملة في المشاوير والسفر.",
+      overview: "حزام قابل للتعديل · 3 جيوب بسحاب · خامة خفيفة ومقاومة للاهتراء",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "نايلون باليستي متين مقاوم للماء",
+        gender: "للجنسين (Unisex)",
+        dimensions: "22 × 15 × 7 سم",
+        season: "طوال العام",
+        care: "مسح بقطعة قماش رطبة",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 16 },
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 10 },
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 7 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+
+    // ==================== 6. Accessories (4 products — flexible sizes/colors) ====================
+    {
+      id: "cotton-baseball-cap",
+      name: "كاب بيسبول قطن مطرز (Cotton Baseball Cap)",
+      sub: "قطن 100% مريح للرأس · حزام خلفي قابل لتعديل المقاس",
+      cat: "إكسسوارات",
+      category_id: "accessories",
+      subcategory: "كابات",
+      brand_id: "nike",
+      brand: "نايك (Nike)",
+      price: 290,
+      old_price: 380,
+      rating: 4.9,
+      reviews: 148,
+      tag: "best",
+      badge_text: "سعر مميز",
+      image: "/img/fashion/cotton-baseball-cap.png",
+      images: JSON.stringify(["/img/fashion/cotton-baseball-cap.png"]),
+      description:
+        "كاب كاجوال مصنوع من القطن الطبيعي المتين مع فتحات تهوية وحزام خلفي معدني قابل للتعديل ليناسب جميع المقاسات.",
+      overview: "مقاس واحد قابل للتعديل · قطن 100% · حماية ممتازة من الشمس",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "قطن تويل 100%",
+        gender: "للجنسين (Unisex)",
+        season: "طوال العام",
+        care: "تنظيف يدوي لطيف",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 20 },
+        { color_id: "beige", color_name: "بيج", hex_code: "#D6C7B2", quantity: 15 },
+        { color_id: "navy", color_name: "كحلي", hex_code: "#1E3A5F", quantity: 12 },
+        { color_id: "olive", color_name: "زيتوني", hex_code: "#556B2F", quantity: 10 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "italian-leather-belt",
+      name: "حزام جلد طبيعي إيطالي (Full-Grain Leather Belt)",
+      sub: "جلد طبيعي قطعة واحدة بدون تشقق · إبزيم معدني كلاسيكي أنيق",
+      cat: "إكسسوارات",
+      category_id: "accessories",
+      subcategory: "أحزمة",
+      brand_id: "massimo",
+      brand: "ماسيمو دوتي (Massimo Dutti)",
+      price: 490,
+      old_price: 620,
+      rating: 4.94,
+      reviews: 89,
+      tag: "new",
+      badge_text: "جلد طبيعي",
+      image: "/img/fashion/italian-leather-belt.png",
+      images: JSON.stringify(["/img/fashion/italian-leather-belt.png"]),
+      description:
+        "حزام رجالي فاخر مصنوع من الجلد البقري الطبيعي الكامل بسمك متين لا يتقشر مع الاستخدام، مناسب للبناطيل الجينز والتشينو والبدل الرسمية.",
+      overview: "جلد طبيعي قطعة واحدة · عرض 3.5 سم · إبزيم ستانلس ستيل مقاوم للخدش",
+      specifications: JSON.stringify({
+        sizes: ["M", "L", "XL"],
+        material: "جلد بقري طبيعي 100%",
+        gender: "رجالي",
+        dimensions: "العرض 3.5 سم",
+        season: "طوال العام",
+        care: "يحفظ بعيداً عن الرطوبة المباشرة",
+        warranty: "ضمان سنة ضد التقشير",
+      }),
+      colors: JSON.stringify([
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 14 },
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 12 },
+      ]),
+      in_stock: 1,
+      is_featured: 0,
+    },
+    {
+      id: "minimalist-analog-watch",
+      name: "ساعة يد كلاسيك ستانلس ستيل (Minimalist Watch)",
+      sub: "مينا أنيقة مقاومة للماء · ماكينة كوارتز دقيقة وسوار فولاذي",
+      cat: "إكسسوارات",
+      category_id: "accessories",
+      subcategory: "ساعات يد",
+      brand_id: "outfit-studio",
+      brand: "أوتفيت ستوديو (Outfit Studio)",
+      price: 1750,
+      old_price: 2150,
+      rating: 4.95,
+      reviews: 76,
+      tag: "sale",
+      badge_text: "خصم 19% 💥",
+      image: "/img/fashion/minimalist-analog-watch.png",
+      images: JSON.stringify(["/img/fashion/minimalist-analog-watch.png"]),
+      description:
+        "ساعة يد كلاسيكية فائقة الأناقة مصنوعة من الستانلس ستيل المقاوم للصدأ مع زجاج معدني مقاوم للخدوش وتأتي داخل علبة هدايا فاخرة.",
+      overview: "ستانلس ستيل 316L · مقاومة ماء 3ATM · علبة هدايا مرفقة",
+      specifications: JSON.stringify({
+        sizes: [],
+        material: "ستانلس ستيل 316L مقاوم للصدأ",
+        gender: "للجنسين (Unisex)",
+        dimensions: "قطر المينا 40 ملم",
+        season: "طوال العام",
+        warranty: "ضمان سنة على الماكينة",
+      }),
+      colors: JSON.stringify([
+        { color_id: "silver", color_name: "فضي", hex_code: "#D1D5DB", quantity: 8 },
+        { color_id: "gold", color_name: "ذهبي", hex_code: "#D4AF37", quantity: 6 },
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 7 },
+      ]),
+      in_stock: 1,
+      is_featured: 1,
+    },
+    {
+      id: "polarized-uv-sunglasses",
+      name: "نظارة شمسية بولارايزد UV400 (Polarized Sunglasses)",
+      sub: "عدسات مستقطبة مانعة للوهج · حماية كاملة من الأشعة فوق البنفسجية",
+      cat: "إكسسوارات",
+      category_id: "accessories",
+      subcategory: "نظارات شمسية",
+      brand_id: "outfit-studio",
+      brand: "أوتفيت ستوديو (Outfit Studio)",
       price: 650,
       old_price: 850,
-      rating: 4.89,
-      reviews: 410,
-      tag: "best",
-      badge_text: "ماج سيف قوي",
-      image: "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MA6A4?wid=1000&hei=1000&fmt=jpeg&qlt=90",
-      images: JSON.stringify(["https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MA6A4?wid=1000&hei=1000&fmt=jpeg&qlt=90"]),
-      condition: "جديد",
-      description: "جراب شفاف عالي النقاء يحافظ على لون هاتفك الأصلي، مصنوع من مادة البولي كربونات الألمانية المعالجة ضد الاصفرار مع وسائد هوائية ممتصة للصدمات في الزوايا وحواف مرتفعة لحماية الكاميرا والشاشة.",
-      overview: "حماية عسكرية من السقوط حتى 3 أمتار · مغناطيس MagSafe مدمج فائق القوة · مضاد للبصمات والاصفرار",
+      rating: 4.91,
+      reviews: 94,
+      tag: "new",
+      badge_text: "حماية UV400 🕶️",
+      image: "/img/fashion/polarized-uv-sunglasses.png",
+      images: JSON.stringify(["/img/fashion/polarized-uv-sunglasses.png"]),
+      description:
+        "نظارة شمسية عصرية بإطار أسيتات خفيف الوزن وعدسات بولارايزد تمنع انعكاس أشعة الشمس وتوفر رؤية واضحة ومريحة أثناء القيادة والنزهات.",
+      overview: "عدسات Polarized UV400 · إطار أسيتات خفيف · تأتي مع جراب ومنديل تنظيف",
       specifications: JSON.stringify({
-        compatible_device: "iPhone 16 Pro / 16 Pro Max",
-        material: "بولي كربونات ألماني + سيليكون TPU",
-        protection_type: "حماية عسكرية للصدمات وسقوط 3M",
-        condition: "جديد"
+        sizes: [],
+        material: "إطار أسيتات فاخر + عدسات Polarized",
+        gender: "للجنسين (Unisex)",
+        season: "صيفي وطوال العام",
+        care: "تنظيف بمنديل المايكروفايبر المرفق",
+        warranty: "استبدال واسترجاع خلال 14 يوم",
       }),
       colors: JSON.stringify([
-        { color_id: "transparent", color_name: "شفاف كريستالي كامل", hex_code: "#F3F4F6", quantity: 30 },
-        { color_id: "black", color_name: "شفاف مع إطار أسود مطفي", hex_code: "#18181B", quantity: 20 }
+        { color_id: "black", color_name: "أسود", hex_code: "#111827", quantity: 14 },
+        { color_id: "brown", color_name: "بني", hex_code: "#6F4E37", quantity: 10 },
       ]),
       in_stock: 1,
-      is_featured: 0
-    }
+      is_featured: 0,
+    },
   ];
 
   const stmt = db.prepare(`
@@ -707,39 +1214,56 @@ function seedInitialProducts(db: any) {
 
   for (const item of seedItems) {
     stmt.run(
-      item.id, item.name, item.sub, item.cat, item.category_id, item.subcategory,
-      item.brand_id, item.brand, item.price, item.old_price, item.rating, item.reviews,
-      item.tag, item.badge_text, item.image, item.images, item.overview, item.description,
-      item.condition, item.specifications, item.colors, "[]", item.in_stock, item.is_featured
+      item.id,
+      item.name,
+      item.sub,
+      item.cat,
+      item.category_id,
+      item.subcategory,
+      item.brand_id,
+      item.brand,
+      item.price,
+      item.old_price,
+      item.rating,
+      item.reviews,
+      item.tag,
+      item.badge_text,
+      item.image,
+      item.images,
+      item.overview,
+      item.description,
+      "جديد",
+      item.specifications,
+      item.colors,
+      "[]",
+      item.in_stock,
+      item.is_featured
     );
 
-    // Insert colors into relational table
     try {
       const parsedColors = JSON.parse(item.colors);
       for (const col of parsedColors) {
         colorStmt.run(item.id, col.color_id, col.color_name, col.hex_code, col.quantity);
       }
-    } catch (e) {}
+    } catch {}
   }
 }
 
 // Helpers & Normalizers
 export const BRAND_MAPPING: { id: string; ar: string; en: string }[] = [
-  { id: "samsung", ar: "سامسونج", en: "Samsung" },
-  { id: "apple", ar: "آبل", en: "Apple" },
-  { id: "xiaomi", ar: "شاومي", en: "Xiaomi" },
-  { id: "oppo", ar: "أوبو", en: "OPPO" },
-  { id: "realme", ar: "ريلمي", en: "Realme" },
-  { id: "vivo", ar: "فيفو", en: "Vivo" },
-  { id: "honor", ar: "هونر", en: "Honor" },
-  { id: "infinix", ar: "إنفينيكس", en: "Infinix" },
-  { id: "tecno", ar: "تكنو", en: "Tecno" },
-  { id: "huawei", ar: "هواوي", en: "Huawei" },
-  { id: "anker", ar: "أنكر", en: "Anker" },
-  { id: "joyroom", ar: "جويروم", en: "Joyroom" },
-  { id: "baseus", ar: "بيسوس", en: "Baseus" },
-  { id: "sony", ar: "سوني", en: "Sony" },
-  { id: "other", ar: "أخرى", en: "Other" }
+  { id: "zara", ar: "زارا", en: "Zara" },
+  { id: "hm", ar: "إتش آند إم", en: "H&M" },
+  { id: "pullbear", ar: "بول آند بير", en: "Pull&Bear" },
+  { id: "bershka", ar: "بيرشكا", en: "Bershka" },
+  { id: "lcwaikiki", ar: "إل سي وايكيكي", en: "LC Waikiki" },
+  { id: "defacto", ar: "ديفاكتو", en: "Defacto" },
+  { id: "nike", ar: "نايك", en: "Nike" },
+  { id: "adidas", ar: "أديداس", en: "Adidas" },
+  { id: "polo", ar: "بولو", en: "Polo" },
+  { id: "mango", ar: "مانجو", en: "Mango" },
+  { id: "massimo", ar: "ماسيمو دوتي", en: "Massimo Dutti" },
+  { id: "outfit-studio", ar: "أوتفيت ستوديو", en: "Outfit Studio" },
+  { id: "other", ar: "أخرى", en: "Other" },
 ];
 
 export function formatBrandWithEnglish(brandName: string): string {
@@ -772,26 +1296,23 @@ export function resolveBrandId(brandName: string): string | null {
 }
 
 export const CATEGORY_ID_MAP: Record<string, string> = {
-  "الموبايلات": "phones",
-  "التابلت": "tablets",
-  "السماعات": "headphones",
-  "الجرابات ووسائل الحماية": "cases-protection",
-  "الشواحن والكابلات": "chargers-cables",
-  "الساعات الذكية": "smart-watches",
-  "إكسسوارات أخرى": "accessories"
+  "تيشيرتات وملابس علوية": "tops",
+  "T-shirts & Tops": "tops",
+  "بناطيل": "pants",
+  "Pants": "pants",
+  "فساتين وبدل": "dresses-suits",
+  "Dresses & Suits": "dresses-suits",
+  "أحذية": "shoes",
+  "Shoes": "shoes",
+  "شنط": "bags",
+  "Bags": "bags",
+  "إكسسوارات": "accessories",
+  "Accessories": "accessories",
 };
 
 export function resolveCategoryId(categoryName: string): string | null {
-  if (!categoryName) return "phones";
+  if (!categoryName) return "tops";
   return CATEGORY_ID_MAP[categoryName] || null;
-}
-
-export function normalizeCondition(condition: any): "جديد" | "كسر زيرو" | "مستعمل" {
-  if (!condition) return "جديد";
-  const str = String(condition).trim().toLowerCase();
-  if (str.includes("كسر") || str.includes("like")) return "كسر زيرو";
-  if (str.includes("مستعمل") || str.includes("used") || str.includes("pre-owned")) return "مستعمل";
-  return "جديد";
 }
 
 function formatProduct(r: any): Product | null {
@@ -800,7 +1321,11 @@ function formatProduct(r: any): Product | null {
   if (Array.isArray(r.images)) {
     images = r.images;
   } else if (typeof r.images === "string") {
-    try { images = JSON.parse(r.images); } catch (e) { images = []; }
+    try {
+      images = JSON.parse(r.images);
+    } catch {
+      images = [];
+    }
   }
   if (!Array.isArray(images) || images.length === 0) {
     images = r.image ? [r.image] : [];
@@ -810,10 +1335,14 @@ function formatProduct(r: any): Product | null {
   if (Array.isArray(r.colors)) {
     rawColors = r.colors;
   } else if (typeof r.colors === "string") {
-    try { rawColors = JSON.parse(r.colors); } catch (e) { rawColors = []; }
+    try {
+      rawColors = JSON.parse(r.colors);
+    } catch {
+      rawColors = [];
+    }
   }
 
-  // Normalize colors so both front-end and admin panel have unified properties
+  // Normalize colors (kept optional — empty array when product has no color variants)
   const colors = rawColors.map((c: any) => {
     const id = c.color_id || c.id || "black";
     const name = c.color_name || c.name_ar || c.name || "أسود";
@@ -827,7 +1356,7 @@ function formatProduct(r: any): Product | null {
       color_name: name,
       hex,
       hex_code: hex,
-      quantity
+      quantity,
     };
   });
 
@@ -835,31 +1364,53 @@ function formatProduct(r: any): Product | null {
   if (Array.isArray(r.variants)) {
     variants = r.variants;
   } else if (typeof r.variants === "string") {
-    try { variants = JSON.parse(r.variants); } catch (e) { variants = []; }
+    try {
+      variants = JSON.parse(r.variants);
+    } catch {
+      variants = [];
+    }
   }
 
   let specifications: any = {};
   if (typeof r.specifications === "object" && r.specifications !== null) {
     specifications = r.specifications;
   } else if (typeof r.specifications === "string") {
-    try { specifications = JSON.parse(r.specifications); } catch (e) { specifications = {}; }
+    try {
+      specifications = JSON.parse(r.specifications);
+    } catch {
+      specifications = {};
+    }
   }
 
-  const brandFormatted = formatBrandWithEnglish(r.brand || "");
-  const conditionNormalized = normalizeCondition(r.condition);
+  const sizes: string[] = Array.isArray(r.sizes)
+    ? r.sizes
+    : Array.isArray(specifications?.sizes)
+    ? specifications.sizes
+    : [];
 
+  const brandFormatted = formatBrandWithEnglish(r.brand || "");
   const priceNum = Number(r.price);
-  const oldPriceNum = r.old_price ? Number(r.old_price) : (r.original_price ? Number(r.original_price) : null);
+  const oldPriceNum = r.old_price
+    ? Number(r.old_price)
+    : r.original_price
+    ? Number(r.original_price)
+    : null;
 
   const totalColorQty = colors.reduce((sum, c) => sum + (Number(c.quantity) || 0), 0);
-  const qty = totalColorQty > 0 ? totalColorQty : (r.quantity !== undefined ? Number(r.quantity) : 10);
+  const qty =
+    totalColorQty > 0
+      ? totalColorQty
+      : r.quantity !== undefined
+      ? Number(r.quantity)
+      : specifications?.quantity !== undefined
+      ? Number(specifications.quantity)
+      : 10;
 
   return {
     ...r,
-    cat: r.cat || r.category || "الموبايلات",
-    category: r.cat || r.category || "الموبايلات",
+    cat: r.cat || r.category || "تيشيرتات وملابس علوية",
+    category: r.cat || r.category || "تيشيرتات وملابس علوية",
     brand: brandFormatted,
-    condition: conditionNormalized,
     price: priceNum,
     old_price: oldPriceNum,
     original_price: oldPriceNum,
@@ -868,11 +1419,12 @@ function formatProduct(r: any): Product | null {
     reviews: r.reviews ? Number(r.reviews) : 0,
     in_stock: r.in_stock === 1 || r.in_stock === true,
     is_featured: r.is_featured === 1 || r.is_featured === true,
-    image: images[0] || r.image || "/img/mobile-concept-01.png",
+    image: images[0] || r.image || "/img/placeholder.png",
     images: images.slice(0, 10),
+    sizes,
     colors,
     variants,
-    specifications
+    specifications,
   };
 }
 
@@ -882,14 +1434,18 @@ function formatOrder(r: any): Order | null {
   if (Array.isArray(r.items)) {
     items = r.items;
   } else if (typeof r.items === "string") {
-    try { items = JSON.parse(r.items); } catch (e) { items = []; }
+    try {
+      items = JSON.parse(r.items);
+    } catch {
+      items = [];
+    }
   }
   return {
     ...r,
     subtotal: Number(r.subtotal),
     shipping: Number(r.shipping),
     total: Number(r.total),
-    items
+    items,
   };
 }
 
@@ -904,7 +1460,6 @@ export async function getAllProducts(): Promise<Product[]> {
     return (rows || []).map(formatProduct) as Product[];
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const rows = db.prepare("SELECT * FROM products ORDER BY created_at DESC").all();
   return rows.map(formatProduct) as Product[];
@@ -917,14 +1472,13 @@ export async function getProductById(id: string): Promise<Product | null> {
     return rows && rows.length > 0 ? formatProduct(rows[0]) : null;
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const row = db.prepare("SELECT * FROM products WHERE id = ?").get(id);
   return formatProduct(row);
 }
 
 export async function createProduct(prod: any): Promise<Product | null> {
-  const id = prod.id || "mob-" + Date.now();
+  const id = prod.id || "item-" + Date.now();
 
   const name = (prod.name || "").trim();
   if (!name) {
@@ -948,18 +1502,19 @@ export async function createProduct(prod: any): Promise<Product | null> {
     }
   }
 
-  const catName = prod.cat || prod.category || "الموبايلات";
+  const catName = prod.cat || prod.category || "تيشيرتات وملابس علوية";
   const catId = resolveCategoryId(catName);
-  const brandName = formatBrandWithEnglish(prod.brand || "سامسونج (Samsung)");
+  const brandName = formatBrandWithEnglish(prod.brand || "أوتفيت ستوديو (Outfit Studio)");
   const brandId = resolveBrandId(prod.brand || prod.brand_id || "");
-  const condition = normalizeCondition(prod.condition);
 
   let imagesList = Array.isArray(prod.images)
     ? prod.images.filter(Boolean).slice(0, 10)
-    : (prod.image ? [prod.image] : []);
+    : prod.image
+    ? [prod.image]
+    : [];
 
   if (imagesList.length === 0 && prod.image) imagesList = [prod.image];
-  if (imagesList.length === 0) imagesList = ["/img/mobile-concept-01.png"];
+  if (imagesList.length === 0) imagesList = ["/img/placeholder.png"];
 
   const mainImage = imagesList[0];
   const desc = prod.description || prod.overview || "";
@@ -968,31 +1523,49 @@ export async function createProduct(prod: any): Promise<Product | null> {
   if (Array.isArray(prod.colors)) {
     colorsList = prod.colors;
   } else if (typeof prod.colors === "string") {
-    try { colorsList = JSON.parse(prod.colors); } catch (e) { colorsList = []; }
+    try {
+      colorsList = JSON.parse(prod.colors);
+    } catch {
+      colorsList = [];
+    }
   }
 
   let variantsList: any[] = [];
   if (Array.isArray(prod.variants)) {
     variantsList = prod.variants;
   } else if (typeof prod.variants === "string") {
-    try { variantsList = JSON.parse(prod.variants); } catch (e) { variantsList = []; }
+    try {
+      variantsList = JSON.parse(prod.variants);
+    } catch {
+      variantsList = [];
+    }
   }
 
   let specsObj = prod.specifications || {};
   if (typeof specsObj === "string") {
-    try { specsObj = JSON.parse(specsObj); } catch (e) { specsObj = {}; }
+    try {
+      specsObj = JSON.parse(specsObj);
+    } catch {
+      specsObj = {};
+    }
   }
 
-  // Random rating and reviews algorithm for newly created products:
-  // Reviews count: 20 to 150
-  // Rating score: 4.0 to 5.0 (rounded to 1 decimal place)
+  // Persist optional sizes and standalone quantity inside specifications
+  if (Array.isArray(prod.sizes)) {
+    specsObj = { ...specsObj, sizes: prod.sizes };
+  }
+  if (prod.quantity !== undefined) {
+    specsObj = { ...specsObj, quantity: Number(prod.quantity) };
+  }
+
   const randomReviews = Math.floor(Math.random() * (150 - 20 + 1)) + 20;
   const randomRating = Math.round((4.0 + Math.random() * 0.95) * 10) / 10;
 
   const generatedRating = prod.rating && Number(prod.rating) > 0 ? Number(prod.rating) : randomRating;
   const generatedReviews = prod.reviews && Number(prod.reviews) > 0 ? Number(prod.reviews) : randomReviews;
 
-  const badgeText = prod.badge_text !== undefined ? (prod.badge_text ? String(prod.badge_text).trim() : null) : null;
+  const badgeText =
+    prod.badge_text !== undefined ? (prod.badge_text ? String(prod.badge_text).trim() : null) : null;
 
   const newProduct = {
     id,
@@ -1013,12 +1586,12 @@ export async function createProduct(prod: any): Promise<Product | null> {
     images: imagesList,
     description: desc,
     overview: prod.overview || desc,
-    condition,
+    condition: "جديد",
     specifications: specsObj,
     colors: colorsList,
     variants: variantsList,
     in_stock: prod.in_stock !== undefined ? (prod.in_stock ? 1 : 0) : 1,
-    is_featured: prod.is_featured ? 1 : 0
+    is_featured: prod.is_featured ? 1 : 0,
   };
 
   const saveToSqlite = () => {
@@ -1038,15 +1611,30 @@ export async function createProduct(prod: any): Promise<Product | null> {
     `);
 
     stmt.run(
-      id, name, newProduct.sub, catName, catId || "",
-      newProduct.subcategory, brandId || "", brandName,
-      price, oldPrice,
-      newProduct.rating, newProduct.reviews, newProduct.tag,
+      id,
+      name,
+      newProduct.sub,
+      catName,
+      catId || "",
+      newProduct.subcategory,
+      brandId || "",
+      brandName,
+      price,
+      oldPrice,
+      newProduct.rating,
+      newProduct.reviews,
+      newProduct.tag,
       newProduct.badge_text,
-      mainImage, JSON.stringify(imagesList),
-      newProduct.overview, desc, condition,
-      JSON.stringify(specsObj), JSON.stringify(colorsList), JSON.stringify(variantsList),
-      newProduct.in_stock, newProduct.is_featured
+      mainImage,
+      JSON.stringify(imagesList),
+      newProduct.overview,
+      desc,
+      newProduct.condition,
+      JSON.stringify(specsObj),
+      JSON.stringify(colorsList),
+      JSON.stringify(variantsList),
+      newProduct.in_stock,
+      newProduct.is_featured
     );
 
     const colorStmt = db.prepare(`
@@ -1055,7 +1643,13 @@ export async function createProduct(prod: any): Promise<Product | null> {
     `);
     for (const c of colorsList) {
       if (c.color_id || c.id) {
-        colorStmt.run(id, c.color_id || c.id, c.color_name || c.name_ar || c.name || "", c.hex_code || c.hex || "#111827", c.quantity || 0);
+        colorStmt.run(
+          id,
+          c.color_id || c.id,
+          c.color_name || c.name_ar || c.name || "",
+          c.hex_code || c.hex || "#111827",
+          c.quantity || 0
+        );
       }
     }
   };
@@ -1071,7 +1665,7 @@ export async function createProduct(prod: any): Promise<Product | null> {
       ) VALUES (
         ${id}, ${name}, ${newProduct.sub}, ${catName}, ${catId}, ${newProduct.subcategory}, ${brandId}, ${brandName},
         ${price}, ${oldPrice}, ${newProduct.rating}, ${newProduct.reviews}, ${newProduct.tag}, ${newProduct.badge_text}, ${mainImage}, ${JSON.stringify(imagesList)}::jsonb,
-        ${newProduct.overview}, ${desc}, ${condition}, ${JSON.stringify(specsObj)}::jsonb, ${JSON.stringify(colorsList)}::jsonb, ${JSON.stringify(variantsList)}::jsonb,
+        ${newProduct.overview}, ${desc}, ${newProduct.condition}, ${JSON.stringify(specsObj)}::jsonb, ${JSON.stringify(colorsList)}::jsonb, ${JSON.stringify(variantsList)}::jsonb,
         ${newProduct.in_stock}, ${Boolean(newProduct.is_featured)}
       )
       RETURNING *
@@ -1136,29 +1730,35 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
     }
   }
 
-  const catName = prod.cat !== undefined ? prod.cat : (prod.category !== undefined ? prod.category : existing.cat);
+  const catName = prod.cat !== undefined ? prod.cat : prod.category !== undefined ? prod.category : existing.cat;
   const catId = resolveCategoryId(catName);
   const brandName = prod.brand !== undefined ? formatBrandWithEnglish(prod.brand) : existing.brand;
-  const brandId = resolveBrandId(brandName);
-  const condition = prod.condition !== undefined ? normalizeCondition(prod.condition) : existing.condition;
+  const brandId = resolveBrandId(brandName || "");
 
-  let imagesList = prod.images !== undefined
-    ? (Array.isArray(prod.images) ? prod.images.filter(Boolean).slice(0, 10) : [prod.image].filter(Boolean))
-    : (existing.images || [existing.image]);
+  let imagesList =
+    prod.images !== undefined
+      ? Array.isArray(prod.images)
+        ? prod.images.filter(Boolean).slice(0, 10)
+        : [prod.image].filter(Boolean)
+      : existing.images || [existing.image];
 
   if (imagesList.length === 0) {
-    imagesList = [prod.image || existing.image || "/img/mobile-concept-01.png"];
+    imagesList = [prod.image || existing.image || "/img/placeholder.png"];
   }
 
   const mainImage = imagesList[0] || prod.image || existing.image;
-  const desc = prod.description !== undefined ? prod.description : (existing.description || "");
+  const desc = prod.description !== undefined ? prod.description : existing.description || "";
 
   let colorsList = existing.colors || [];
   if (prod.colors !== undefined) {
     if (Array.isArray(prod.colors)) {
       colorsList = prod.colors;
     } else if (typeof prod.colors === "string") {
-      try { colorsList = JSON.parse(prod.colors); } catch (e) { colorsList = []; }
+      try {
+        colorsList = JSON.parse(prod.colors);
+      } catch {
+        colorsList = [];
+      }
     }
   }
 
@@ -1167,13 +1767,28 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
     if (Array.isArray(prod.variants)) {
       variantsList = prod.variants;
     } else if (typeof prod.variants === "string") {
-      try { variantsList = JSON.parse(prod.variants); } catch (e) { variantsList = []; }
+      try {
+        variantsList = JSON.parse(prod.variants);
+      } catch {
+        variantsList = [];
+      }
     }
   }
 
-  let specsObj = prod.specifications !== undefined ? prod.specifications : (existing.specifications || {});
+  let specsObj = prod.specifications !== undefined ? prod.specifications : existing.specifications || {};
   if (typeof specsObj === "string") {
-    try { specsObj = JSON.parse(specsObj); } catch (e) { specsObj = {}; }
+    try {
+      specsObj = JSON.parse(specsObj);
+    } catch {
+      specsObj = {};
+    }
+  }
+
+  if (Array.isArray(prod.sizes)) {
+    specsObj = { ...specsObj, sizes: prod.sizes };
+  }
+  if (prod.quantity !== undefined) {
+    specsObj = { ...specsObj, quantity: Number(prod.quantity) };
   }
 
   const updateData = {
@@ -1187,17 +1802,22 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
     price,
     old_price: oldPrice,
     tag: prod.tag !== undefined ? prod.tag : existing.tag,
-    badge_text: prod.badge_text !== undefined ? (prod.badge_text ? String(prod.badge_text).trim() : null) : (existing.badge_text || null),
+    badge_text:
+      prod.badge_text !== undefined
+        ? prod.badge_text
+          ? String(prod.badge_text).trim()
+          : null
+        : existing.badge_text || null,
     image: mainImage,
     images: imagesList,
     description: desc,
-    overview: prod.overview !== undefined ? prod.overview : (existing.overview || desc),
-    condition,
+    overview: prod.overview !== undefined ? prod.overview : existing.overview || desc,
+    condition: "جديد",
     specifications: specsObj,
     colors: colorsList,
     variants: variantsList,
-    in_stock: prod.in_stock !== undefined ? (prod.in_stock ? 1 : 0) : (existing.in_stock ? 1 : 0),
-    is_featured: prod.is_featured !== undefined ? (prod.is_featured ? 1 : 0) : (existing.is_featured ? 1 : 0)
+    in_stock: prod.in_stock !== undefined ? (prod.in_stock ? 1 : 0) : existing.in_stock ? 1 : 0,
+    is_featured: prod.is_featured !== undefined ? (prod.is_featured ? 1 : 0) : existing.is_featured ? 1 : 0,
   };
 
   const updateSqlite = () => {
@@ -1212,12 +1832,27 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
     `);
 
     stmt.run(
-      name, updateData.sub, catName, catId || "", updateData.subcategory, brandId || "", brandName,
-      price, oldPrice, updateData.tag, updateData.badge_text,
-      mainImage, JSON.stringify(imagesList),
-      updateData.overview, desc, condition,
-      JSON.stringify(specsObj), JSON.stringify(colorsList), JSON.stringify(variantsList),
-      updateData.in_stock, updateData.is_featured,
+      name,
+      updateData.sub,
+      catName,
+      catId || "",
+      updateData.subcategory,
+      brandId || "",
+      brandName,
+      price,
+      oldPrice,
+      updateData.tag,
+      updateData.badge_text,
+      mainImage,
+      JSON.stringify(imagesList),
+      updateData.overview,
+      desc,
+      updateData.condition,
+      JSON.stringify(specsObj),
+      JSON.stringify(colorsList),
+      JSON.stringify(variantsList),
+      updateData.in_stock,
+      updateData.is_featured,
       id
     );
 
@@ -1228,7 +1863,13 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
     `);
     for (const c of colorsList) {
       if (c.color_id || c.id) {
-        colorStmt.run(id, c.color_id || c.id, c.color_name || c.name_ar || c.name || "", c.hex_code || c.hex || "#111827", c.quantity || 0);
+        colorStmt.run(
+          id,
+          c.color_id || c.id,
+          c.color_name || c.name_ar || c.name || "",
+          c.hex_code || c.hex || "#111827",
+          c.quantity || 0
+        );
       }
     }
   };
@@ -1252,7 +1893,7 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
         images = ${JSON.stringify(imagesList)}::jsonb,
         overview = ${updateData.overview},
         description = ${desc},
-        condition = ${condition},
+        condition = ${updateData.condition},
         specifications = ${JSON.stringify(specsObj)}::jsonb,
         colors = ${JSON.stringify(colorsList)}::jsonb,
         variants = ${JSON.stringify(variantsList)}::jsonb,
@@ -1262,24 +1903,22 @@ export async function updateProduct(id: string, prod: any): Promise<Product | nu
       RETURNING *
     `;
 
-    if (colorsList.length > 0) {
-      try {
-        await sql`DELETE FROM product_colors WHERE product_id = ${id}`;
-        for (const c of colorsList) {
-          const cId = c.color_id || c.id || "black";
-          const cName = c.color_name || c.name_ar || c.name || "أسود";
-          const cHex = c.hex_code || c.hex || "#111827";
-          const cQty = Number(c.quantity || 0);
-          await sql`
-            INSERT INTO product_colors (product_id, color_id, color_name, hex_code, quantity)
-            VALUES (${id}, ${cId}, ${cName}, ${cHex}, ${cQty})
-            ON CONFLICT (product_id, color_id) DO UPDATE
-            SET color_name = EXCLUDED.color_name, hex_code = EXCLUDED.hex_code, quantity = EXCLUDED.quantity
-          `;
-        }
-      } catch (cErr) {
-        console.warn("[Neon] Could not sync product_colors:", cErr);
+    try {
+      await sql`DELETE FROM product_colors WHERE product_id = ${id}`;
+      for (const c of colorsList) {
+        const cId = c.color_id || c.id || "black";
+        const cName = c.color_name || c.name_ar || c.name || "أسود";
+        const cHex = c.hex_code || c.hex || "#111827";
+        const cQty = Number(c.quantity || 0);
+        await sql`
+          INSERT INTO product_colors (product_id, color_id, color_name, hex_code, quantity)
+          VALUES (${id}, ${cId}, ${cName}, ${cHex}, ${cQty})
+          ON CONFLICT (product_id, color_id) DO UPDATE
+          SET color_name = EXCLUDED.color_name, hex_code = EXCLUDED.hex_code, quantity = EXCLUDED.quantity
+        `;
       }
+    } catch (cErr) {
+      console.warn("[Neon] Could not sync product_colors:", cErr);
     }
 
     return rows && rows.length > 0 ? formatProduct(rows[0]) : null;
@@ -1294,12 +1933,14 @@ export async function deleteProduct(id: string): Promise<boolean> {
   if (!existing) return false;
 
   try {
-    const images = Array.isArray(existing.images) ? existing.images : (existing.image ? [existing.image] : []);
+    const images = Array.isArray(existing.images) ? existing.images : existing.image ? [existing.image] : [];
     for (const imgUrl of images) {
       if (typeof imgUrl === "string" && (imgUrl.startsWith("/uploads/") || imgUrl.includes("/uploads/"))) {
         const filename = path.basename(imgUrl.split("?")[0]);
         const filePath = path.join(process.cwd(), "public", "uploads", filename);
-        try { await fs.unlink(filePath); } catch (e) {}
+        try {
+          await fs.unlink(filePath);
+        } catch {}
       }
     }
   } catch (err) {
@@ -1312,7 +1953,7 @@ export async function deleteProduct(id: string): Promise<boolean> {
       await sql`DELETE FROM product_colors WHERE product_id = ${id}`;
       await sql`DELETE FROM product_variants WHERE product_id = ${id}`;
       await sql`UPDATE order_items SET product_id = NULL WHERE product_id = ${id}`;
-    } catch (e) {}
+    } catch {}
     const rows = await sql`DELETE FROM products WHERE id = ${id} RETURNING id`;
     return rows.length > 0;
   }
@@ -1321,7 +1962,7 @@ export async function deleteProduct(id: string): Promise<boolean> {
   try {
     db.prepare("DELETE FROM product_colors WHERE product_id = ?").run(id);
     db.prepare("UPDATE order_items SET product_id = NULL WHERE product_id = ?").run(id);
-  } catch (e) {}
+  } catch {}
 
   const stmt = db.prepare("DELETE FROM products WHERE id = ?");
   const result = stmt.run(id);
@@ -1343,7 +1984,12 @@ export async function getAllCategories(): Promise<Category[]> {
   return db.prepare("SELECT * FROM categories ORDER BY sort_order ASC").all() as Category[];
 }
 
-export async function createCategory(cat: { id: string; name: string; parent_id?: string | null; sort_order?: number }): Promise<Category> {
+export async function createCategory(cat: {
+  id: string;
+  name: string;
+  parent_id?: string | null;
+  sort_order?: number;
+}): Promise<Category> {
   const sort = cat.sort_order || 0;
   if (await isNeonConfigured()) {
     const sql = await getNeonSql();
@@ -1357,7 +2003,10 @@ export async function createCategory(cat: { id: string; name: string; parent_id?
 
   const db = getSqliteDb();
   db.prepare("INSERT INTO categories (id, name, parent_id, sort_order, is_active) VALUES (?, ?, ?, ?, 1)").run(
-    cat.id, cat.name, cat.parent_id || null, sort
+    cat.id,
+    cat.name,
+    cat.parent_id || null,
+    sort
   );
   return db.prepare("SELECT * FROM categories WHERE id = ?").get(cat.id) as Category;
 }
@@ -1385,7 +2034,11 @@ export async function getAllBrands(): Promise<Brand[]> {
   return db.prepare("SELECT * FROM brands ORDER BY name ASC").all() as Brand[];
 }
 
-export async function createBrand(brand: { id: string; name: string; category_id?: string | null }): Promise<Brand> {
+export async function createBrand(brand: {
+  id: string;
+  name: string;
+  category_id?: string | null;
+}): Promise<Brand> {
   if (await isNeonConfigured()) {
     const sql = await getNeonSql();
     const rows = await sql`
@@ -1398,7 +2051,9 @@ export async function createBrand(brand: { id: string; name: string; category_id
 
   const db = getSqliteDb();
   db.prepare("INSERT INTO brands (id, name, category_id) VALUES (?, ?, ?)").run(
-    brand.id, brand.name, brand.category_id || null
+    brand.id,
+    brand.name,
+    brand.category_id || null
   );
   return db.prepare("SELECT * FROM brands WHERE id = ?").get(brand.id) as Brand;
 }
@@ -1435,7 +2090,7 @@ export async function updateColorQuantity(productId: string, colorId: string, qu
   const prod = await getProductById(productId);
   if (!prod) return false;
 
-  const updatedColors = (prod.colors || []).map(c => {
+  const updatedColors = (prod.colors || []).map((c) => {
     if (c.color_id === colorId) {
       return { ...c, quantity };
     }
@@ -1453,13 +2108,17 @@ export async function updateColorQuantity(productId: string, colorId: string, qu
 export async function createOrder(data: any): Promise<Order | null> {
   const year = new Date().getFullYear();
   const randNum = Math.floor(10000 + Math.random() * 90000);
-  const orderRef = `MOB-${year}-${randNum}`;
+  const orderRef = `OUT-${year}-${randNum}`;
 
   let itemsList = [];
   if (Array.isArray(data.items)) {
     itemsList = data.items;
   } else if (typeof data.items === "string") {
-    try { itemsList = JSON.parse(data.items); } catch (e) { itemsList = []; }
+    try {
+      itemsList = JSON.parse(data.items);
+    } catch {
+      itemsList = [];
+    }
   }
 
   if (await isNeonConfigured()) {
@@ -1477,7 +2136,6 @@ export async function createOrder(data: any): Promise<Order | null> {
     return rows && rows.length > 0 ? formatOrder(rows[0]) : null;
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const stmt = db.prepare(`
     INSERT INTO orders (
@@ -1512,7 +2170,6 @@ export async function getAllOrders(): Promise<Order[]> {
     return (rows || []).map(formatOrder) as Order[];
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const rows = db.prepare("SELECT * FROM orders ORDER BY created_at DESC").all();
   return rows.map(formatOrder) as Order[];
@@ -1525,7 +2182,6 @@ export async function getOrderByRef(orderRef: string): Promise<Order | null> {
     return rows && rows.length > 0 ? formatOrder(rows[0]) : null;
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const row = db.prepare("SELECT * FROM orders WHERE order_ref = ?").get(orderRef);
   return formatOrder(row);
@@ -1538,7 +2194,6 @@ export async function updateOrderStatus(orderRef: string, status: string): Promi
     return rows.length > 0;
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const stmt = db.prepare("UPDATE orders SET status = ? WHERE order_ref = ?");
   const res = stmt.run(status, orderRef);
@@ -1553,11 +2208,7 @@ export async function verifyAdmin(username: string, password: string): Promise<b
   const adminPassword = await getEnvVar("ADMIN_PASSWORD");
   const adminUsername = (await getEnvVar("ADMIN_USERNAME")) || "admin";
 
-  if (
-    adminPassword &&
-    password === adminPassword &&
-    username === adminUsername
-  ) {
+  if (adminPassword && password === adminPassword && username === adminUsername) {
     return true;
   }
 
@@ -1569,19 +2220,18 @@ export async function verifyAdmin(username: string, password: string): Promise<b
     if (row.password_hash === password) return true;
     try {
       return bcrypt.compareSync(password, row.password_hash);
-    } catch (e) {
+    } catch {
       return false;
     }
   }
 
-  // SQLite Fallback
   const db = getSqliteDb();
   const row = db.prepare("SELECT * FROM admins WHERE username = ?").get(username) as any;
   if (!row) return false;
   if (row.password_hash === password) return true;
   try {
     return bcrypt.compareSync(password, row.password_hash);
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -1602,15 +2252,18 @@ export async function getStoreSettings(): Promise<StoreSettings> {
         memorySettings = {
           ...DEFAULT_STORE_SETTINGS,
           ...parsed,
-          shipping_cities: (Array.isArray(parsed.shipping_cities) && parsed.shipping_cities.length > 0)
-            ? parsed.shipping_cities
-            : (parsed.shipping_cities ?? DEFAULT_STORE_SETTINGS.shipping_cities),
-          hero_slides: (Array.isArray(parsed.hero_slides) && parsed.hero_slides.length > 0)
-            ? parsed.hero_slides
-            : (parsed.hero_slides ?? DEFAULT_STORE_SETTINGS.hero_slides),
-          phone_countries: (Array.isArray(parsed.phone_countries) && parsed.phone_countries.length > 0)
-            ? parsed.phone_countries
-            : (parsed.phone_countries ?? DEFAULT_STORE_SETTINGS.phone_countries)
+          shipping_cities:
+            Array.isArray(parsed.shipping_cities) && parsed.shipping_cities.length > 0
+              ? parsed.shipping_cities
+              : parsed.shipping_cities ?? DEFAULT_STORE_SETTINGS.shipping_cities,
+          hero_slides:
+            Array.isArray(parsed.hero_slides) && parsed.hero_slides.length > 0
+              ? parsed.hero_slides
+              : parsed.hero_slides ?? DEFAULT_STORE_SETTINGS.hero_slides,
+          phone_countries:
+            Array.isArray(parsed.phone_countries) && parsed.phone_countries.length > 0
+              ? parsed.phone_countries
+              : parsed.phone_countries ?? DEFAULT_STORE_SETTINGS.phone_countries,
         };
         return memorySettings;
       } else {
@@ -1626,7 +2279,6 @@ export async function getStoreSettings(): Promise<StoreSettings> {
     }
   }
 
-  // 2. Try SQLite
   try {
     const db = getSqliteDb();
     const row = db.prepare("SELECT settings FROM store_settings WHERE id = 'default'").get() as any;
@@ -1637,9 +2289,10 @@ export async function getStoreSettings(): Promise<StoreSettings> {
         ...parsed,
         shipping_cities: parsed.shipping_cities || DEFAULT_STORE_SETTINGS.shipping_cities,
         hero_slides: parsed.hero_slides || DEFAULT_STORE_SETTINGS.hero_slides,
-        phone_countries: (Array.isArray(parsed.phone_countries) && parsed.phone_countries.length > 0)
-          ? parsed.phone_countries
-          : DEFAULT_STORE_SETTINGS.phone_countries
+        phone_countries:
+          Array.isArray(parsed.phone_countries) && parsed.phone_countries.length > 0
+            ? parsed.phone_countries
+            : DEFAULT_STORE_SETTINGS.phone_countries,
       };
       return memorySettings;
     }
@@ -1655,7 +2308,7 @@ export async function updateStoreSettings(newSettings: Partial<StoreSettings>): 
   const merged: StoreSettings = {
     ...current,
     ...newSettings,
-    updated_at: new Date().toISOString()
+    updated_at: new Date().toISOString(),
   };
   memorySettings = merged;
 
@@ -1673,7 +2326,6 @@ export async function updateStoreSettings(newSettings: Partial<StoreSettings>): 
     }
   }
 
-  // 2. Try SQLite
   try {
     const db = getSqliteDb();
     const stmt = db.prepare(`

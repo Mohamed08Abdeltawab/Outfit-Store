@@ -28,8 +28,8 @@ export async function GET() {
 export async function PUT(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json(
         { success: false, error: "غير مصرح لك بتحديث إعدادات المتجر. يرجى تسجيل الدخول أولاً." },
         { status: 401 }

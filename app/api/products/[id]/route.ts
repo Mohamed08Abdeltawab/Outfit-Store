@@ -18,13 +18,16 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
 export async function PUT(req: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
-      return NextResponse.json({ success: false, error: "غير مصرح لك بتعديل هذا المنتج. يرجى تسجيل الدخول أولاً." }, { status: 401 });
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
+      return NextResponse.json(
+        { success: false, error: "غير مصرح لك بتعديل هذا المنتج. يرجى تسجيل الدخول أولاً." },
+        { status: 401 }
+      );
     }
 
     const { id } = await context.params;
-    const body = await req.json();
+    const body = (await req.json()) as Record<string, any>;
 
     if (body.price !== undefined) {
       const price = parseFloat(body.price);
@@ -39,10 +42,16 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       if (rawOldPrice !== null && rawOldPrice !== "") {
         const oldPrice = parseFloat(rawOldPrice);
         if (isNaN(oldPrice) || oldPrice < 0) {
-          return NextResponse.json({ success: false, error: "السعر قبل الخصم لا يمكن أن يكون رقمًا سالبًا." }, { status: 400 });
+          return NextResponse.json(
+            { success: false, error: "السعر قبل الخصم لا يمكن أن يكون رقمًا سالبًا." },
+            { status: 400 }
+          );
         }
         if (body.price && oldPrice <= body.price) {
-          return NextResponse.json({ success: false, error: "السعر قبل الخصم يجب أن يكون أكبر من سعر البيع الحالي." }, { status: 400 });
+          return NextResponse.json(
+            { success: false, error: "السعر قبل الخصم يجب أن يكون أكبر من سعر البيع الحالي." },
+            { status: 400 }
+          );
         }
         body.old_price = oldPrice;
         body.original_price = oldPrice;
@@ -70,15 +79,21 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 export async function DELETE(req: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
-      return NextResponse.json({ success: false, error: "غير مصرح لك بحذف المنتجات. يرجى تسجيل الدخول أولاً." }, { status: 401 });
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
+      return NextResponse.json(
+        { success: false, error: "غير مصرح لك بحذف المنتجات. يرجى تسجيل الدخول أولاً." },
+        { status: 401 }
+      );
     }
 
     const { id } = await context.params;
     const success = await deleteProduct(id);
     if (!success) {
-      return NextResponse.json({ success: false, error: "تعذر حذف المنتج أو المنتج غير موجود في قاعدة البيانات" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "تعذر حذف المنتج أو المنتج غير موجود في قاعدة البيانات" },
+        { status: 400 }
+      );
     }
     return NextResponse.json({ success: true, message: "تم حذف المنتج بنجاح" });
   } catch (err: any) {

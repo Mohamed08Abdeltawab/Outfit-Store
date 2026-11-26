@@ -1,7 +1,7 @@
 {
   "name": "mobile-store",
   "version": "1.0.0",
-  "description": "Mobile Store - Premium Mobile, Tablet & Electronics E-Commerce Platform",
+  "description": "Outfit Store - Fashion, Clothing, Shoes, Bags & Accessories E-Commerce Platform",
   "main": "server.js",
   "scripts": {
     "dev": "vite dev",
@@ -18,17 +18,18 @@
     "lint": "next lint"
   },
   "keywords": [
-    "mobile",
-    "phones",
-    "tablets",
-    "electronics",
+    "fashion",
+    "clothing",
+    "shoes",
+    "bags",
+    "accessories",
     "ecommerce",
     "egypt",
     "nextjs",
     "neon",
     "postgres"
   ],
-  "author": "Mobile Store",
+  "author": "Outfit Store",
   "license": "MIT",
   "dependencies": {
     "@base-ui/react": "^1.9.0",

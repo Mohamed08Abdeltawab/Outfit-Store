@@ -3,63 +3,48 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { useCart } from "../context/CartContext";
-import { PREDEFINED_COLORS, Product, ProductCondition } from "@/lib/types";
+import {
+  PREDEFINED_COLORS,
+  Product,
+  CLOTHING_SIZES,
+  SHOE_SIZES,
+  FASHION_CATEGORIES,
+} from "@/lib/types";
 import StoreSettingsTab from "./components/StoreSettingsTab";
 import { WhatsAppIcon } from "../components/icons/SocialIcons";
 
-const CATEGORIES = [
-  "الموبايلات",
-  "التابلت",
-  "السماعات",
-  "الجرابات ووسائل الحماية",
-  "الشواحن والكابلات",
-  "الساعات الذكية",
-  "إكسسوارات أخرى"
-];
+const CATEGORIES = FASHION_CATEGORIES.map((c) => c.name);
 
 export const BRAND_OPTIONS = [
-  { id: "samsung", name_ar: "سامسونج", name_en: "Samsung", display: "سامسونج (Samsung)" },
-  { id: "apple", name_ar: "آبل", name_en: "Apple", display: "آبل (Apple)" },
-  { id: "xiaomi", name_ar: "شاومي", name_en: "Xiaomi", display: "شاومي (Xiaomi)" },
-  { id: "oppo", name_ar: "أوبو", name_en: "OPPO", display: "أوبو (OPPO)" },
-  { id: "realme", name_ar: "ريلمي", name_en: "Realme", display: "ريلمي (Realme)" },
-  { id: "vivo", name_ar: "فيفو", name_en: "Vivo", display: "فيفو (Vivo)" },
-  { id: "honor", name_ar: "هونر", name_en: "Honor", display: "هونر (Honor)" },
-  { id: "infinix", name_ar: "إنفينيكس", name_en: "Infinix", display: "إنفينيكس (Infinix)" },
-  { id: "tecno", name_ar: "تكنو", name_en: "Tecno", display: "تكنو (Tecno)" },
-  { id: "huawei", name_ar: "هواوي", name_en: "Huawei", display: "هواوي (Huawei)" },
-  { id: "anker", name_ar: "أنكر", name_en: "Anker", display: "أنكر (Anker)" },
-  { id: "joyroom", name_ar: "جويروم", name_en: "Joyroom", display: "جويروم (Joyroom)" },
-  { id: "baseus", name_ar: "بيسوس", name_en: "Baseus", display: "بيسوس (Baseus)" },
-  { id: "sony", name_ar: "سوني", name_en: "Sony", display: "سوني (Sony)" },
-  { id: "other", name_ar: "ماركة أخرى", name_en: "Other", display: "أخرى (Other)" }
+  { id: "zara", name_ar: "زارا", name_en: "Zara", display: "زارا (Zara)" },
+  { id: "hm", name_ar: "إتش آند إم", name_en: "H&M", display: "إتش آند إم (H&M)" },
+  { id: "pullbear", name_ar: "بول آند بير", name_en: "Pull&Bear", display: "بول آند بير (Pull&Bear)" },
+  { id: "bershka", name_ar: "بيرشكا", name_en: "Bershka", display: "بيرشكا (Bershka)" },
+  { id: "lcwaikiki", name_ar: "إل سي وايكيكي", name_en: "LC Waikiki", display: "إل سي وايكيكي (LC Waikiki)" },
+  { id: "defacto", name_ar: "ديفاكتو", name_en: "Defacto", display: "ديفاكتو (Defacto)" },
+  { id: "nike", name_ar: "نايك", name_en: "Nike", display: "نايك (Nike)" },
+  { id: "adidas", name_ar: "أديداس", name_en: "Adidas", display: "أديداس (Adidas)" },
+  { id: "polo", name_ar: "بولو", name_en: "Polo", display: "بولو (Polo)" },
+  { id: "mango", name_ar: "مانجو", name_en: "Mango", display: "مانجو (Mango)" },
+  { id: "massimo", name_ar: "ماسيمو دوتي", name_en: "Massimo Dutti", display: "ماسيمو دوتي (Massimo Dutti)" },
+  { id: "outfit-studio", name_ar: "أوتفيت ستوديو", name_en: "Outfit Studio", display: "أوتفيت ستوديو (Outfit Studio)" },
+  { id: "other", name_ar: "أخرى", name_en: "Other", display: "أخرى (Other)" },
 ];
 
 export function getBrandDisplay(brand: string | undefined): string {
-  if (!brand) return "سامسونج (Samsung)";
+  if (!brand) return "أوتفيت ستوديو (Outfit Studio)";
   const trimmed = brand.trim();
   if (trimmed.includes("(") && trimmed.includes(")")) return trimmed;
-  const match = BRAND_OPTIONS.find(b =>
-    b.id.toLowerCase() === trimmed.toLowerCase() ||
-    b.name_en.toLowerCase() === trimmed.toLowerCase() ||
-    b.name_ar === trimmed ||
-    b.name_ar.replace(/[أإآ]/g, "ا") === trimmed.replace(/[أإآ]/g, "ا")
+  const match = BRAND_OPTIONS.find(
+    (b) =>
+      b.id.toLowerCase() === trimmed.toLowerCase() ||
+      b.name_en.toLowerCase() === trimmed.toLowerCase() ||
+      b.name_ar === trimmed ||
+      b.name_ar.replace(/[أإآ]/g, "ا") === trimmed.replace(/[أإآ]/g, "ا")
   );
   return match ? match.display : trimmed;
 }
-
-export const WARRANTY_OPTIONS = [
-  "14 يوم",
-  "شهر",
-  "شهرين",
-  "3 شهور",
-  "6 شهور",
-  "سنة",
-  "سنتين",
-  "ضمان آخر"
-] as const;
 
 export const BADGE_OPTIONS = [
   "بدون شارة إضافية",
@@ -70,13 +55,20 @@ export const BADGE_OPTIONS = [
   "عرض خاص 🎁",
   "كمية محدودة ⏳",
   "خصم مميز 💥",
-  "كتابة شارة مخصصة..."
+  "كتابة شارة مخصصة...",
 ] as const;
 
-export const CONDITION_OPTIONS: ProductCondition[] = ["جديد", "كسر زيرو", "مستعمل"];
+const FIT_OPTIONS = ["", "Regular Fit", "Oversized Fit", "Slim Fit", "Relaxed Fit", "Tailored Fit", "Tapered Fit"];
+const GENDER_OPTIONS = ["للجنسين (Unisex)", "رجالي", "حريمي"];
+const SEASON_OPTIONS = ["طوال العام", "ربيع وصيف", "خريف وشتاء", "صيفي", "شتوي"];
 
-const STORAGE_OPTIONS = ["32GB", "64GB", "128GB", "256GB", "512GB", "1TB"];
-const RAM_OPTIONS = ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB", "24GB"];
+function getSuggestedSizesForCategory(categoryName: string): string[] {
+  const cat = FASHION_CATEGORIES.find((c) => c.name === categoryName);
+  if (!cat) return [];
+  if (cat.sizeType === "clothing") return ["S", "M", "L", "XL"];
+  if (cat.sizeType === "shoes") return ["40", "41", "42", "43", "44"];
+  return [];
+}
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -85,8 +77,6 @@ export default function AdminDashboardPage() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
-  const [categoriesList, setCategoriesList] = useState<any[]>([]);
-  const [brandsList, setBrandsList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [showProductModal, setShowProductModal] = useState(false);
@@ -99,41 +89,34 @@ export default function AdminDashboardPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [priceError, setPriceError] = useState("");
 
-  // Product Form State (Default Values for Mobile Products as per Requirement 6)
   const initialFormState = {
     name: "",
-    category: "الموبايلات",
-    brand: "سامسونج (Samsung)",
+    sub: "",
+    category: "تيشيرتات وملابس علوية",
+    brand: "أوتفيت ستوديو (Outfit Studio)",
     price: "",
     original_price: "",
     quantity: 10,
-    condition: "جديد" as ProductCondition,
     badge_choice: "بدون شارة إضافية",
     custom_badge: "",
     description: "",
     is_featured: false,
     is_published: true,
     images: [] as string[],
-    // Specs defaults: 128GB Storage, 8GB RAM, 4G LTE Network
-    ram: "8GB",
-    storage: "128GB",
-    network: "4G LTE",
-    warranty_duration: "سنة",
-    custom_warranty: "",
-    battery_health: "100%",
-    screen_condition: "أصلية 100% بدون أي خدوش",
-    frame_condition: "ممتاز كأنه جديد",
-    back_condition: "سليم بدون أي علامات",
-    repaired: false,
-    box_available: true,
-    charger_available: true,
-    charging_power: "65W",
-    connector_type: "Type-C",
-    connection_type: "بلوتوث 5.3",
-    compatibility: "iOS / Android",
-    colors: [
-      { id: "black", name_ar: "أسود", hex: "#111827", quantity: 5 }
-    ]
+    sizes: ["S", "M", "L", "XL"] as string[],
+    material: "",
+    fit: "Regular Fit",
+    gender: "للجنسين (Unisex)",
+    season: "طوال العام",
+    dimensions: "",
+    care: "",
+    warranty: "استبدال واسترجاع خلال 14 يوم",
+    colors: [{ id: "black", name_ar: "أسود", hex: "#111827", quantity: 5 }] as {
+      id: string;
+      name_ar: string;
+      hex: string;
+      quantity: number;
+    }[],
   };
 
   const [form, setForm] = useState(initialFormState);
@@ -146,12 +129,7 @@ export default function AdminDashboardPage() {
   async function loadData() {
     setLoading(true);
     try {
-      const [pRes, oRes, cRes, bRes] = await Promise.all([
-        fetch("/api/products"),
-        fetch("/api/orders"),
-        fetch("/api/categories"),
-        fetch("/api/brands")
-      ]);
+      const [pRes, oRes] = await Promise.all([fetch("/api/products"), fetch("/api/orders")]);
 
       if (oRes.status === 401) {
         setIsAdmin(false);
@@ -162,13 +140,9 @@ export default function AdminDashboardPage() {
       setIsAdmin(true);
       const pData: any = await pRes.json();
       const oData: any = await oRes.json();
-      const cData: any = await cRes.json();
-      const bData: any = await bRes.json();
 
       if (pData.success) setProducts(pData.products || []);
       if (oData.success) setOrders(oData.orders || []);
-      if (cData.success) setCategoriesList(cData.categories || []);
-      if (bData.success) setBrandsList(bData.brands || []);
     } catch (err) {
       console.error("Admin loadData error:", err);
     } finally {
@@ -183,13 +157,12 @@ export default function AdminDashboardPage() {
   async function handleLogout() {
     await fetch("/api/admin/logout", { method: "POST" });
     if (typeof window !== "undefined") {
-      localStorage.removeItem("mobile_admin_hint");
+      localStorage.removeItem("outfit_admin_hint");
     }
     setIsAdmin(false);
     router.push("/admin/login");
   }
 
-  // Handle Multi-Image Upload (Up to 10 images)
   async function handleMultipleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
@@ -212,27 +185,24 @@ export default function AdminDashboardPage() {
     setUploadError("");
 
     const formData = new FormData();
-    filesToUpload.forEach(f => formData.append("files", f));
+    filesToUpload.forEach((f) => formData.append("files", f));
 
     try {
       const res = await fetch("/api/upload", {
         method: "POST",
-        body: formData
+        body: formData,
       });
       const data: any = await res.json();
       if (data.success && Array.isArray(data.urls)) {
-        setForm(prev => {
+        setForm((prev) => {
           const combined = [...prev.images, ...data.urls].slice(0, 10);
-          return {
-            ...prev,
-            images: combined
-          };
+          return { ...prev, images: combined };
         });
         notify(`تم رفع وتخزين ${data.urls.length} صور بنجاح ✓`);
       } else {
         setUploadError(data.error || "فشل رفع الصور، يرجى المحاولة مرة أخرى");
       }
-    } catch (err: any) {
+    } catch {
       setUploadError("حدث خطأ أثناء الاتصال بالخادم لرفع الصور");
     } finally {
       setUploadingImage(false);
@@ -247,9 +217,9 @@ export default function AdminDashboardPage() {
       alert("لقد وصلت للحد الأقصى المسموح به (10 صور)");
       return;
     }
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      images: [...prev.images, url].slice(0, 10)
+      images: [...prev.images, url].slice(0, 10),
     }));
     setManualImageUrl("");
     notify("تمت إضافة رابط الصورة بنجاح ✓");
@@ -257,14 +227,11 @@ export default function AdminDashboardPage() {
 
   function handleSetAsCover(idx: number) {
     if (idx === 0) return;
-    setForm(prev => {
+    setForm((prev) => {
       const imgs = [...prev.images];
       const [chosen] = imgs.splice(idx, 1);
       imgs.unshift(chosen);
-      return {
-        ...prev,
-        images: imgs
-      };
+      return { ...prev, images: imgs };
     });
     notify("تم تعيين الصورة كغلاف رئيسي للمنتج");
   }
@@ -273,16 +240,16 @@ export default function AdminDashboardPage() {
     const targetUrl = form.images[idx];
     if (!targetUrl) return;
 
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      images: prev.images.filter((_, i) => i !== idx)
+      images: prev.images.filter((_, i) => i !== idx),
     }));
 
     try {
       await fetch("/api/upload", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: targetUrl })
+        body: JSON.stringify({ url: targetUrl }),
       });
       notify("تم حذف ملف الصورة بنجاح");
     } catch (err) {
@@ -290,36 +257,54 @@ export default function AdminDashboardPage() {
     }
   }
 
-  // Toggle or add color in form
-  function handleToggleColor(colorObj: typeof PREDEFINED_COLORS[0]) {
-    setForm(prev => {
-      const exists = prev.colors.some(c => c.id === colorObj.id);
+  function handleToggleSize(sz: string) {
+    setForm((prev) => {
+      const exists = prev.sizes.includes(sz);
+      return {
+        ...prev,
+        sizes: exists ? prev.sizes.filter((s) => s !== sz) : [...prev.sizes, sz],
+      };
+    });
+  }
+
+  function handleToggleColor(colorObj: (typeof PREDEFINED_COLORS)[0]) {
+    setForm((prev) => {
+      const exists = prev.colors.some((c) => c.id === colorObj.id);
       if (exists) {
         return {
           ...prev,
-          colors: prev.colors.filter(c => c.id !== colorObj.id)
+          colors: prev.colors.filter((c) => c.id !== colorObj.id),
         };
       } else {
         return {
           ...prev,
           colors: [
             ...prev.colors,
-            { id: colorObj.id, name_ar: colorObj.name_ar || colorObj.name, hex: colorObj.hex || colorObj.hex_code, quantity: 5 }
-          ]
+            {
+              id: colorObj.id,
+              name_ar: colorObj.name_ar || colorObj.name,
+              hex: colorObj.hex || colorObj.hex_code,
+              quantity: 5,
+            },
+          ],
         };
       }
     });
   }
 
   function handleUpdateColorQty(colorId: string, qty: number) {
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      colors: prev.colors.map(c => c.id === colorId ? { ...c, quantity: Math.max(0, qty) } : c)
+      colors: prev.colors.map((c) => (c.id === colorId ? { ...c, quantity: Math.max(0, qty) } : c)),
     }));
   }
 
   async function handleDeleteProduct(id: string | number, name: string) {
-    if (!confirm(`هل أنت متأكد من حذف المنتج "${name}" نهائياً من قاعدة البيانات؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+    if (
+      !confirm(
+        `هل أنت متأكد من حذف المنتج "${name}" نهائياً من قاعدة البيانات؟ لا يمكن التراجع عن هذا الإجراء.`
+      )
+    ) {
       return;
     }
 
@@ -340,51 +325,30 @@ export default function AdminDashboardPage() {
   function startEdit(p: Product) {
     setEditingProduct(p);
 
-    const initialImages = Array.isArray(p.images) && p.images.length > 0
-      ? p.images
-      : (p.image ? [p.image] : []);
+    const initialImages =
+      Array.isArray(p.images) && p.images.length > 0 ? p.images : p.image ? [p.image] : [];
 
     const specs = p.specifications || {};
 
-    const colorItems = Array.isArray(p.colors) && p.colors.length > 0
-      ? p.colors.map(c => ({
+    const colorItems = Array.isArray(p.colors)
+      ? p.colors.map((c) => ({
           id: c.color_id || c.id || "black",
           name_ar: c.name_ar || c.color_name || c.name || "أسود",
           hex: c.hex || c.hex_code || "#111827",
-          quantity: c.quantity !== undefined ? c.quantity : 5
+          quantity: c.quantity !== undefined ? c.quantity : 5,
         }))
-      : [
-          { id: "black", name_ar: "أسود", hex: "#111827", quantity: Number(p.quantity ?? 5) }
-        ];
+      : [];
 
-    // Normalize condition
-    let normalizedCondition: ProductCondition = "جديد";
-    const rawCond = (p.condition || "").trim().toLowerCase();
-    if (rawCond.includes("كسر") || rawCond.includes("like")) {
-      normalizedCondition = "كسر زيرو";
-    } else if (rawCond.includes("مستعمل") || rawCond.includes("used") || rawCond.includes("pre-owned")) {
-      normalizedCondition = "مستعمل";
-    }
+    const savedSizes = Array.isArray(p.sizes)
+      ? p.sizes
+      : Array.isArray(specs.sizes)
+      ? specs.sizes
+      : [];
 
-    // Determine warranty duration & custom warranty
-    const savedWarranty = (specs.warranty || "").trim();
-    const standardWarranties = ["14 يوم", "شهر", "شهرين", "3 شهور", "6 شهور", "سنة", "سنتين"];
-    let warrantyDuration = "سنة";
-    let customWarranty = "";
-
-    if (standardWarranties.includes(savedWarranty)) {
-      warrantyDuration = savedWarranty;
-      customWarranty = "";
-    } else if (savedWarranty) {
-      warrantyDuration = "ضمان آخر";
-      customWarranty = savedWarranty;
-    }
-
-    // Determine badge choice & custom badge
     const savedBadge = (p.badge_text || "").trim();
     let badgeChoice = "بدون شارة إضافية";
     let customBadge = "";
-    if (savedBadge && savedBadge !== normalizedCondition) {
+    if (savedBadge) {
       if ((BADGE_OPTIONS as readonly string[]).includes(savedBadge)) {
         badgeChoice = savedBadge;
       } else {
@@ -395,36 +359,31 @@ export default function AdminDashboardPage() {
 
     setForm({
       name: p.name,
-      category: p.category || p.cat || "الموبايلات",
-      brand: getBrandDisplay(p.brand || "Samsung"),
+      sub: p.sub || "",
+      category: p.category || p.cat || "تيشيرتات وملابس علوية",
+      brand: getBrandDisplay(p.brand),
       price: String(p.price),
-      original_price: p.original_price ? String(p.original_price) : (p.old_price ? String(p.old_price) : ""),
+      original_price: p.original_price
+        ? String(p.original_price)
+        : p.old_price
+        ? String(p.old_price)
+        : "",
       quantity: Number(p.quantity ?? 10),
-      condition: normalizedCondition,
       badge_choice: badgeChoice,
       custom_badge: customBadge,
       description: p.description || p.overview || "",
       is_featured: !!p.is_featured,
       is_published: p.is_published !== undefined ? !!p.is_published : true,
       images: initialImages,
-      // Specs - use SAVED values, NOT default values!
-      ram: specs.ram ? String(specs.ram) : "8GB",
-      storage: specs.storage ? String(specs.storage) : "128GB",
-      network: specs.network ? String(specs.network) : "4G LTE",
-      warranty_duration: warrantyDuration,
-      custom_warranty: customWarranty,
-      battery_health: specs.battery_health ? String(specs.battery_health) : "100%",
-      screen_condition: specs.screen_condition ? String(specs.screen_condition) : "أصلية 100% بدون أي خدوش",
-      frame_condition: specs.frame_condition ? String(specs.frame_condition) : "ممتاز كأنه جديد",
-      back_condition: specs.back_condition ? String(specs.back_condition) : "سليم بدون أي علامات",
-      repaired: Boolean(specs.repaired),
-      box_available: specs.box_available === false ? false : true,
-      charger_available: specs.charger_available === false ? false : true,
-      charging_power: specs.charging_power ? String(specs.charging_power) : "65W",
-      connector_type: specs.connector_type ? String(specs.connector_type) : "Type-C",
-      connection_type: specs.connection_type ? String(specs.connection_type) : "بلوتوث 5.3",
-      compatibility: specs.compatibility ? String(specs.compatibility) : "iOS / Android",
-      colors: colorItems
+      sizes: savedSizes,
+      material: specs.material ? String(specs.material) : "",
+      fit: specs.fit ? String(specs.fit) : "",
+      gender: specs.gender ? String(specs.gender) : "للجنسين (Unisex)",
+      season: specs.season ? String(specs.season) : "طوال العام",
+      dimensions: specs.dimensions ? String(specs.dimensions) : "",
+      care: specs.care ? String(specs.care) : "",
+      warranty: specs.warranty ? String(specs.warranty) : "استبدال واسترجاع خلال 14 يوم",
+      colors: colorItems,
     });
 
     setPriceError("");
@@ -455,12 +414,6 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    if (!form.brand) {
-      alert("يرجى اختيار البراند / الماركة");
-      return;
-    }
-
-    // Strict price validation
     const numPrice = parseFloat(form.price);
     if (isNaN(numPrice) || numPrice <= 0) {
       setPriceError("السعر يجب أن يكون أكبر من صفر.");
@@ -480,62 +433,37 @@ export default function AdminDashboardPage() {
       }
     }
 
-    if (form.warranty_duration === "ضمان آخر" && !form.custom_warranty.trim()) {
-      alert("يرجى كتابة مدة الضمان المطلوبة أو اختيار مدة جاهزة من القائمة");
-      return;
-    }
-
     if (form.images.length === 0) {
       alert("يرجى إضافة صورة واحدة على الأقل للمنتج (رفع من الجهاز أو إدخال رابط)");
       return;
     }
 
-    // Determine final warranty string
-    const finalWarranty = form.warranty_duration === "ضمان آخر"
-      ? form.custom_warranty.trim()
-      : form.warranty_duration;
-
-    const specifications: any = {
-      warranty: finalWarranty,
-      box_available: form.box_available,
-      charger_available: form.charger_available
+    const specifications: Record<string, any> = {
+      sizes: form.sizes,
+      gender: form.gender,
+      season: form.season,
     };
+    if (form.material.trim()) specifications.material = form.material.trim();
+    if (form.fit.trim()) specifications.fit = form.fit.trim();
+    if (form.dimensions.trim()) specifications.dimensions = form.dimensions.trim();
+    if (form.care.trim()) specifications.care = form.care.trim();
+    if (form.warranty.trim()) specifications.warranty = form.warranty.trim();
 
-    if (form.category === "الموبايلات" || form.category === "التابلت") {
-      specifications.ram = form.ram;
-      specifications.storage = form.storage;
-      specifications.network = form.network;
-      if (form.condition !== "جديد") {
-        specifications.battery_health = form.battery_health;
-        specifications.screen_condition = form.screen_condition;
-        specifications.frame_condition = form.frame_condition;
-        specifications.back_condition = form.back_condition;
-        specifications.repaired = form.repaired;
-      }
-    } else if (form.category === "الشواحن والكابلات") {
-      specifications.charging_power = form.charging_power;
-      specifications.connector_type = form.connector_type;
-    } else if (form.category === "السماعات" || form.category === "الساعات الذكية") {
-      specifications.connection_type = form.connection_type;
-      specifications.compatibility = form.compatibility;
-    }
+    const totalQty =
+      form.colors.length > 0
+        ? form.colors.reduce((sum, c) => sum + (c.quantity || 0), 0)
+        : Number(form.quantity || 0);
 
-    // Total quantity calculated from colors or direct quantity
-    const totalQty = form.colors.length > 0
-      ? form.colors.reduce((sum, c) => sum + (c.quantity || 0), 0)
-      : Number(form.quantity || 10);
-
-    const formattedColors = form.colors.map(c => ({
+    const formattedColors = form.colors.map((c) => ({
       id: c.id,
       color_id: c.id,
       name_ar: c.name_ar,
       color_name: c.name_ar,
       hex: c.hex,
       hex_code: c.hex,
-      quantity: Number(c.quantity || 0)
+      quantity: Number(c.quantity || 0),
     }));
 
-    // Resolve badge_text
     let badgeText: string | null = null;
     if (form.badge_choice === "كتابة شارة مخصصة...") {
       badgeText = form.custom_badge.trim() || null;
@@ -545,6 +473,7 @@ export default function AdminDashboardPage() {
 
     const payload = {
       name: form.name.trim(),
+      sub: form.sub.trim() || [form.material.trim(), form.fit.trim()].filter(Boolean).join(" · "),
       cat: form.category,
       category: form.category,
       brand: form.brand,
@@ -552,14 +481,15 @@ export default function AdminDashboardPage() {
       old_price: numOriginal,
       original_price: numOriginal,
       quantity: totalQty,
-      condition: form.condition,
+      in_stock: totalQty > 0 ? 1 : 0,
       badge_text: badgeText,
       description: form.description,
       is_featured: form.is_featured,
       is_published: form.is_published,
       images: form.images.slice(0, 10),
+      sizes: form.sizes,
       colors: formattedColors,
-      specifications
+      specifications,
     };
 
     setIsSaving(true);
@@ -570,12 +500,16 @@ export default function AdminDashboardPage() {
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       const data: any = await res.json();
       if (data.success) {
-        notify(editingProduct ? "تم تحديث بيانات المنتج بنجاح ✓" : "تمت إضافة المنتج الجديد للكتالوج بنجاح ✓");
+        notify(
+          editingProduct
+            ? "تم تحديث بيانات المنتج بنجاح ✓"
+            : "تمت إضافة المنتج الجديد للكتالوج بنجاح ✓"
+        );
         setShowProductModal(false);
         resetForm();
         loadData();
@@ -594,7 +528,7 @@ export default function AdminDashboardPage() {
       const res = await fetch(`/api/orders/${orderRef}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ status: newStatus }),
       });
       const data: any = await res.json();
       if (data.success) {
@@ -603,40 +537,40 @@ export default function AdminDashboardPage() {
       } else {
         alert(data.error || "فشل تحديث حالة الطلب");
       }
-    } catch (err) {
+    } catch {
       alert("فشل تحديث حالة الطلب");
     }
   }
 
   const totalSales = orders.reduce((sum, o) => sum + (parseFloat(o.total_price || o.total) || 0), 0);
-  const pendingOrders = orders.filter(o => o.status === "قيد المراجعة" || o.status === "pending").length;
+  const pendingOrders = orders.filter((o) => o.status === "قيد المراجعة" || o.status === "pending").length;
+  const activeCatMeta = FASHION_CATEGORIES.find((c) => c.name === form.category);
+  const storeName = settings?.store_name || "Outfit Store";
 
   return (
     <div className="min-h-screen bg-[#0b0f0d] text-white font-sans" dir="rtl">
       {/* Top Navbar */}
       <header className="bg-[#121815] border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4 sticky top-0 z-30 shadow-md">
         <div className="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Logo & Title */}
           <Link
             href="/"
             title="الرجوع إلى المتجر"
             className="flex items-center gap-3 text-white no-underline group transition-opacity hover:opacity-90"
           >
             <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-lime-400/15 border border-lime-400 text-lime-400 grid place-items-center font-black text-sm sm:text-base transition-transform group-hover:scale-105 shadow-inner">
-              📱
+              🛍️
             </div>
             <div>
               <h1 className="text-base sm:text-lg font-black m-0 flex items-center gap-1.5 leading-tight">
                 <span>لوحة تحكم</span>
-                <span className="text-lime-400">فون زون · PhoneZone</span>
+                <span className="text-lime-400">{storeName}</span>
               </h1>
               <span className="text-[11px] text-neutral-400 block mt-0.5">
-                نظام إدارة المتجر والمخزون والطلبات المعتمد · اضغط للرجوع للمتجر ↗
+                نظام إدارة الأزياء والمخزون والطلبات · اضغط للرجوع للمتجر ↗
               </span>
             </div>
           </Link>
 
-          {/* Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3 justify-end">
             <Link
               href="/"
@@ -658,7 +592,6 @@ export default function AdminDashboardPage() {
 
       {/* Main Container */}
       <main className="max-w-[1400px] mx-auto p-3 sm:p-6 md:p-8">
-        {/* Flash Notification */}
         {notification && (
           <div className="bg-lime-400/15 border border-lime-400 text-lime-400 px-4 py-3 rounded-xl mb-5 font-bold text-xs sm:text-sm flex items-center gap-2 animate-fadeIn">
             <span>✓</span>
@@ -669,35 +602,45 @@ export default function AdminDashboardPage() {
         {/* Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
           <div className="bg-[#141c18] border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5">
-            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">إجمالي المنتجات المسجلة</span>
+            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">
+              إجمالي المنتجات المسجلة
+            </span>
             <div className="text-lg sm:text-2xl md:text-3xl font-black text-white mt-1">
-              {products.length} <small className="text-xs sm:text-sm text-lime-400 font-bold">جهاز / إكسسوار</small>
+              {products.length}{" "}
+              <small className="text-xs sm:text-sm text-lime-400 font-bold">قطعة / منتج</small>
             </div>
           </div>
 
           <div className="bg-[#141c18] border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5">
-            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">إجمالي طلبات الشراء</span>
+            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">
+              إجمالي طلبات الشراء
+            </span>
             <div className="text-lg sm:text-2xl md:text-3xl font-black text-white mt-1">
               {orders.length} <small className="text-xs sm:text-sm text-sky-400 font-bold">طلب</small>
             </div>
           </div>
 
           <div className="bg-[#141c18] border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5">
-            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">طلبات بانتظار التأكيد</span>
+            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">
+              طلبات بانتظار التأكيد
+            </span>
             <div className="text-lg sm:text-2xl md:text-3xl font-black text-amber-400 mt-1">
-              {pendingOrders} <small className="text-xs sm:text-sm text-neutral-300 font-bold">طلب معلق</small>
+              {pendingOrders}{" "}
+              <small className="text-xs sm:text-sm text-neutral-300 font-bold">طلب معلق</small>
             </div>
           </div>
 
           <div className="bg-[#141c18] border border-white/10 rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-5">
-            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">حجم المبيعات الإجمالي</span>
+            <span className="text-[11px] sm:text-xs text-neutral-400 block font-medium">
+              حجم المبيعات الإجمالي
+            </span>
             <div className="text-lg sm:text-2xl md:text-3xl font-black text-lime-400 mt-1">
               {formatPrice(totalSales)}
             </div>
           </div>
         </div>
 
-        {/* Tab Navigation: Products & Orders Only (Tabs for categories and brands removed as requested) */}
+        {/* Tab Navigation */}
         <div className="flex gap-2 sm:gap-3 mb-6 border-b border-white/10 pb-3 sm:pb-4 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab("products")}
@@ -707,7 +650,7 @@ export default function AdminDashboardPage() {
                 : "bg-white/10 text-white hover:bg-white/15"
             }`}
           >
-            📱 إدارة المنتجات والمخزون ({products.length})
+            👗 إدارة المنتجات والمخزون ({products.length})
           </button>
 
           <button
@@ -740,9 +683,9 @@ export default function AdminDashboardPage() {
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
               <div>
-                <h2 className="text-xl font-black text-white">كتالوج المنتجات</h2>
+                <h2 className="text-xl font-black text-white">كتالوج الأزياء والمنتجات</h2>
                 <p className="text-xs text-neutral-400 mt-1">
-                  تحكم بجميع أجهزة الموبايل، التابلت، الشواحن والإكسسوارات مع دعم كامل لحالات الأجهزة (جديد / كسر زيرو / مستعمل).
+                  إدارة التيشيرتات، البناطيل، الفساتين والبدل، الأحذية، الشنط والإكسسوارات مع المقاسات والألوان والمخزون.
                 </p>
               </div>
 
@@ -762,9 +705,9 @@ export default function AdminDashboardPage() {
               <div className="py-20 text-center text-neutral-400">جاري تحميل كتالوج المنتجات...</div>
             ) : products.length === 0 ? (
               <div className="bg-[#141c18] border border-white/10 rounded-2xl p-12 text-center">
-                <span className="text-4xl block mb-3">📱</span>
+                <span className="text-4xl block mb-3">🛍️</span>
                 <h3 className="text-lg font-bold text-white mb-2">لا توجد منتجات مسجلة حالياً</h3>
-                <p className="text-sm text-neutral-400 mb-6">ابدأ بإضافة أول هاتف أو إكسسوار في المتجر</p>
+                <p className="text-sm text-neutral-400 mb-6">ابدأ بإضافة أول قطعة أزياء أو إكسسوار في المتجر</p>
                 <button
                   onClick={() => {
                     resetForm();
@@ -783,7 +726,7 @@ export default function AdminDashboardPage() {
                       <tr className="border-b border-white/10 bg-white/5 text-neutral-400 text-xs">
                         <th className="p-4">المنتج</th>
                         <th className="p-4">القسم / البراند</th>
-                        <th className="p-4">الحالة</th>
+                        <th className="p-4">المقاسات</th>
                         <th className="p-4">السعر</th>
                         <th className="p-4">المخزون الكلي</th>
                         <th className="p-4">الألوان المتوفرة</th>
@@ -791,11 +734,19 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
-                      {products.map(p => {
-                        const coverImg = Array.isArray(p.images) && p.images[0] ? p.images[0] : (p.image || "/img/mobile-concept-01.png");
+                      {products.map((p) => {
+                        const coverImg =
+                          Array.isArray(p.images) && p.images[0]
+                            ? p.images[0]
+                            : p.image || "/img/placeholder.png";
+                        const prodSizes =
+                          Array.isArray(p.sizes) && p.sizes.length > 0
+                            ? p.sizes
+                            : Array.isArray(p.specifications?.sizes)
+                            ? p.specifications.sizes
+                            : [];
                         return (
                           <tr key={p.id} className="hover:bg-white/[0.02] transition-colors">
-                            {/* Product Info */}
                             <td className="p-4">
                               <div className="flex items-center gap-3">
                                 <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/10 overflow-hidden relative shrink-0 flex items-center justify-center p-1">
@@ -804,52 +755,54 @@ export default function AdminDashboardPage() {
                                     alt={p.name}
                                     className="w-full h-full object-contain"
                                     onError={(e) => {
-                                      (e.target as HTMLImageElement).src = "/img/mobile-concept-01.png";
+                                      (e.target as HTMLImageElement).src = "/img/placeholder.png";
                                     }}
                                   />
                                 </div>
                                 <div>
                                   <h4 className="font-bold text-white text-sm line-clamp-1">{p.name}</h4>
                                   <div className="text-[11px] text-neutral-400 mt-0.5 flex items-center gap-2">
-                                    {p.specifications?.storage && <span>{p.specifications.storage}</span>}
-                                    {p.specifications?.ram && <span>· {p.specifications.ram} رام</span>}
+                                    {p.specifications?.material && <span>{p.specifications.material}</span>}
+                                    {p.specifications?.gender && <span>· {p.specifications.gender}</span>}
                                   </div>
                                 </div>
                               </div>
                             </td>
 
-                            {/* Category & Brand (Brand displayed with Arabic and English in parentheses) */}
                             <td className="p-4">
                               <div className="text-xs text-white font-semibold">{p.category || p.cat}</div>
-                              <div className="text-[11px] text-neutral-400 font-medium">{getBrandDisplay(p.brand)}</div>
+                              <div className="text-[11px] text-neutral-400 font-medium">
+                                {getBrandDisplay(p.brand)}
+                              </div>
                             </td>
 
-                            {/* Condition Badge */}
                             <td className="p-4">
-                              <span
-                                className={`text-[10px] font-black px-2.5 py-1 rounded-full ${
-                                  p.condition === "جديد"
-                                    ? "bg-lime-400/15 text-lime-400 border border-lime-400/30"
-                                    : p.condition === "كسر زيرو"
-                                    ? "bg-sky-400/15 text-sky-400 border border-sky-400/30"
-                                    : "bg-amber-400/15 text-amber-400 border border-amber-400/30"
-                                }`}
-                              >
-                                {p.condition}
-                              </span>
-                            </td>
-
-                            {/* Price */}
-                            <td className="p-4 font-bold text-white">
-                              <div>{formatPrice(p.price)}</div>
-                              {(p.original_price || p.old_price) && (Number(p.original_price || p.old_price) > p.price) && (
-                                <div className="text-[11px] text-neutral-500 line-through">
-                                  {formatPrice(p.original_price || p.old_price)}
+                              {prodSizes.length > 0 ? (
+                                <div className="flex flex-wrap gap-1 max-w-[160px]">
+                                  {prodSizes.map((sz) => (
+                                    <span
+                                      key={sz}
+                                      className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-lime-300"
+                                    >
+                                      {sz}
+                                    </span>
+                                  ))}
                                 </div>
+                              ) : (
+                                <span className="text-[11px] text-neutral-500">بدون مقاس</span>
                               )}
                             </td>
 
-                            {/* Stock */}
+                            <td className="p-4 font-bold text-white">
+                              <div>{formatPrice(p.price)}</div>
+                              {(p.original_price || p.old_price) &&
+                                Number(p.original_price || p.old_price) > p.price && (
+                                  <div className="text-[11px] text-neutral-500 line-through">
+                                    {formatPrice(p.original_price || p.old_price)}
+                                  </div>
+                                )}
+                            </td>
+
                             <td className="p-4">
                               <span
                                 className={`text-xs font-bold ${
@@ -864,14 +817,15 @@ export default function AdminDashboardPage() {
                               </span>
                             </td>
 
-                            {/* Colors */}
                             <td className="p-4">
                               <div className="flex items-center gap-1.5 flex-wrap max-w-[150px]">
                                 {Array.isArray(p.colors) && p.colors.length > 0 ? (
                                   p.colors.map((c, cIdx) => (
                                     <span
                                       key={c.id || c.color_id || cIdx}
-                                      title={`${c.name_ar || c.color_name || c.name || ""} (${c.quantity || 0} قطعة)`}
+                                      title={`${c.name_ar || c.color_name || c.name || ""} (${
+                                        c.quantity || 0
+                                      } قطعة)`}
                                       className="w-4 h-4 rounded-full border border-white/20 inline-block"
                                       style={{ backgroundColor: c.hex || c.hex_code || "#000" }}
                                     />
@@ -882,7 +836,6 @@ export default function AdminDashboardPage() {
                               </div>
                             </td>
 
-                            {/* Actions */}
                             <td className="p-4">
                               <div className="flex items-center gap-2">
                                 <button
@@ -931,6 +884,7 @@ export default function AdminDashboardPage() {
             ) : (
               <div className="space-y-4">
                 {orders.map((order: any) => {
+                  const refCode = order.order_ref || order.order_reference || order.id;
                   const items = Array.isArray(order.items)
                     ? order.items
                     : typeof order.items === "string"
@@ -940,7 +894,7 @@ export default function AdminDashboardPage() {
                   const cleanPhone = (order.customer_phone || "").replace(/\D/g, "");
                   const intlPhone = cleanPhone.startsWith("0") ? `2${cleanPhone}` : cleanPhone;
                   const waUrl = `https://wa.me/${intlPhone}?text=${encodeURIComponent(
-                    `مرحباً ${order.customer_name}، نتواصل معك بخصوص طلبك رقم #${order.order_reference} من متجر فون زون.`
+                    `مرحباً ${order.customer_name}، نتواصل معك بخصوص طلبك رقم #${refCode} من متجر ${storeName}.`
                   )}`;
 
                   return (
@@ -949,17 +903,16 @@ export default function AdminDashboardPage() {
                       className="bg-[#141c18] border border-white/10 rounded-2xl p-4 sm:p-6 shadow-xl"
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4 mb-4">
-                        {/* Order Summary */}
                         <div>
                           <div className="flex items-center gap-3">
                             <span className="font-mono text-lime-400 font-extrabold text-base">
-                              #{order.order_reference}
+                              #{refCode}
                             </span>
                             <span
                               className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 order.status === "تم التسليم"
                                   ? "bg-lime-400/15 text-lime-400 border border-lime-400/30"
-                                  : order.status === "تم الشحن"
+                                  : order.status === "جاري الشحن" || order.status === "تم الشحن"
                                   ? "bg-sky-400/15 text-sky-400 border border-sky-400/30"
                                   : order.status === "تم التأكيد"
                                   ? "bg-indigo-400/15 text-indigo-400 border border-indigo-400/30"
@@ -974,7 +927,9 @@ export default function AdminDashboardPage() {
 
                           <div className="text-xs text-neutral-400 mt-1">
                             العميل: <strong className="text-white">{order.customer_name}</strong> · هاتف:{" "}
-                            <span dir="ltr" className="font-mono text-neutral-300">{order.customer_phone}</span>
+                            <span dir="ltr" className="font-mono text-neutral-300">
+                              {order.customer_phone}
+                            </span>
                             {order.governorate && ` · محافظة: ${order.governorate}`}
                           </div>
                           {order.address && (
@@ -984,7 +939,6 @@ export default function AdminDashboardPage() {
                           )}
                         </div>
 
-                        {/* Order Actions */}
                         <div className="flex items-center gap-3">
                           <a
                             href={waUrl}
@@ -998,19 +952,18 @@ export default function AdminDashboardPage() {
 
                           <select
                             value={order.status}
-                            onChange={(e) => handleUpdateOrderStatus(order.order_reference, e.target.value)}
+                            onChange={(e) => handleUpdateOrderStatus(refCode, e.target.value)}
                             className="bg-black/50 border border-white/20 rounded-xl px-3 py-2 text-xs text-white font-bold cursor-pointer focus:outline-none focus:border-lime-400"
                           >
                             <option value="قيد المراجعة">قيد المراجعة</option>
                             <option value="تم التأكيد">تم التأكيد</option>
-                            <option value="تم الشحن">تم الشحن</option>
+                            <option value="جاري الشحن">جاري الشحن</option>
                             <option value="تم التسليم">تم التسليم</option>
                             <option value="ملغي">ملغي</option>
                           </select>
                         </div>
                       </div>
 
-                      {/* Items List */}
                       <div className="space-y-2">
                         <div className="text-xs font-bold text-neutral-400">المنتجات المطلوبة:</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -1021,25 +974,29 @@ export default function AdminDashboardPage() {
                             >
                               <div className="w-10 h-10 rounded-lg bg-black/50 border border-white/10 relative overflow-hidden shrink-0 flex items-center justify-center p-1">
                                 <img
-                                  src={item.image || "/img/mobile-concept-01.png"}
+                                  src={item.image || "/img/placeholder.png"}
                                   alt={item.name}
                                   className="w-full h-full object-contain"
                                   onError={(e) => {
-                                    (e.target as HTMLImageElement).src = "/img/mobile-concept-01.png";
+                                    (e.target as HTMLImageElement).src = "/img/placeholder.png";
                                   }}
                                 />
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="text-xs font-bold text-white truncate">{item.name}</div>
-                                <div className="text-[11px] text-neutral-400 flex items-center gap-2 mt-0.5">
-                                  <span>{item.quantity} × {formatPrice(item.price)}</span>
-                                  {item.selectedColor && (
-                                    <span className="flex items-center gap-1">
-                                      <span
-                                        className="w-2.5 h-2.5 rounded-full inline-block"
-                                        style={{ backgroundColor: item.selectedColor.hex }}
-                                      />
-                                      <span>{item.selectedColor.name_ar}</span>
+                                <div className="text-[11px] text-neutral-400 flex items-center gap-2 mt-0.5 flex-wrap">
+                                  <span>
+                                    {item.qty || item.quantity || 1} × {formatPrice(item.price)}
+                                  </span>
+                                  {(item.variant || item.size || item.color) && (
+                                    <span className="text-lime-300">
+                                      {item.variant ||
+                                        [
+                                          item.size ? `مقاس: ${item.size}` : null,
+                                          item.color ? `لون: ${item.color}` : null,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(" · ")}
                                     </span>
                                   )}
                                 </div>
@@ -1049,10 +1006,16 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      {/* Total */}
                       <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
                         <span className="text-neutral-400">
-                          طريقة الدفع: {order.payment_method === "cod" ? "الدفع عند الاستلام (COD)" : "أونلاين"}
+                          طريقة الدفع:{" "}
+                          {order.payment_method === "cod"
+                            ? "الدفع عند الاستلام (COD)"
+                            : order.payment_method === "vodafone_cash"
+                            ? "فودافون كاش"
+                            : order.payment_method === "instapay"
+                            ? "إنستاباي"
+                            : "أونلاين"}
                         </span>
                         <div className="text-sm font-black text-lime-400">
                           الإجمالي: {formatPrice(parseFloat(order.total_price || order.total) || 0)}
@@ -1075,17 +1038,17 @@ export default function AdminDashboardPage() {
             onSaved={(updated) => {
               setSettings(updated);
               if (typeof window !== "undefined") {
-                sessionStorage.removeItem("mobile_store_bootstrap");
+                sessionStorage.removeItem("outfit_store_bootstrap");
                 try {
-                  localStorage.setItem("mobile_store_settings", JSON.stringify(updated));
+                  localStorage.setItem("outfit_store_settings", JSON.stringify(updated));
                   localStorage.setItem(
-                    "mobile_brand_colors",
+                    "outfit_brand_colors",
                     JSON.stringify({
                       primary: updated.primary_color,
                       secondary: updated.secondary_color,
                     })
                   );
-                } catch (e) {}
+                } catch {}
               }
               setNotification("تم حفظ وتحديث إعدادات المتجر بنجاح ✓");
               setTimeout(() => setNotification(""), 4000);
@@ -1104,14 +1067,13 @@ export default function AdminDashboardPage() {
       {showProductModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
           <div className="bg-[#141c18] border border-white/15 rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-4 sm:p-6 md:p-8 shadow-2xl my-auto text-right">
-            {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
               <div>
                 <h3 className="text-lg sm:text-xl font-black text-white">
                   {editingProduct ? `تعديل المنتج: ${editingProduct.name}` : "إضافة منتج جديد للكتالوج"}
                 </h3>
                 <span className="text-xs text-neutral-400 block mt-0.5">
-                  أدخل بيانات ومواصفات الجهاز بدقة، حدد الألوان والمخزون، وارفع حتى 10 صور عالية الجودة.
+                  أدخل بيانات ومواصفات القطعة، حدد المقاسات والألوان والمخزون، وارفع حتى 10 صور.
                 </span>
               </div>
               <button
@@ -1123,7 +1085,6 @@ export default function AdminDashboardPage() {
               </button>
             </div>
 
-            {/* Modal Form */}
             <form onSubmit={handleSaveProduct} className="space-y-6">
               {/* القسم الأول: البيانات الأساسية */}
               <div className="space-y-4">
@@ -1133,7 +1094,6 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Row 1, Col 1: اسم المنتج بالكامل */}
                   <div>
                     <label className="block text-xs font-bold text-neutral-300 mb-1.5">
                       اسم المنتج بالكامل *
@@ -1141,40 +1101,47 @@ export default function AdminDashboardPage() {
                     <input
                       type="text"
                       required
-                      placeholder="مثال: سامسونج جالاكسي S24 ألترا (Galaxy S24 Ultra 512GB)"
+                      placeholder="مثال: تيشيرت أوفر سايز قطن مصري 100%"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
                     />
                   </div>
 
-                  {/* Row 1, Col 2: القسم الرئيسي */}
                   <div>
                     <label className="block text-xs font-bold text-neutral-300 mb-1.5">
                       القسم الرئيسي *
                     </label>
                     <select
                       value={form.category}
-                      onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      onChange={(e) => {
+                        const nextCat = e.target.value;
+                        setForm((prev) => ({
+                          ...prev,
+                          category: nextCat,
+                          sizes: editingProduct ? prev.sizes : getSuggestedSizesForCategory(nextCat),
+                        }));
+                      }}
                       className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 cursor-pointer font-medium"
                     >
-                      {CATEGORIES.map(c => (
-                        <option key={c} value={c}>{c}</option>
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
                       ))}
                     </select>
                   </div>
 
-                  {/* Row 2, Col 1: البراند / الماركة (معروضة بالعربية والإنجليزية بين قوسين) */}
                   <div>
                     <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                      البراند / الماركة *
+                      البراند / الماركة
                     </label>
                     <select
                       value={form.brand}
                       onChange={(e) => setForm({ ...form, brand: e.target.value })}
                       className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 cursor-pointer font-medium"
                     >
-                      {BRAND_OPTIONS.map(b => (
+                      {BRAND_OPTIONS.map((b) => (
                         <option key={b.id} value={b.display}>
                           {b.display}
                         </option>
@@ -1182,23 +1149,20 @@ export default function AdminDashboardPage() {
                     </select>
                   </div>
 
-                  {/* Row 2, Col 2: حالة الجهاز (بجوار الماركة مباشرة بالخيارات العربية الثلاثة) */}
                   <div>
                     <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                      حالة الجهاز *
+                      وصف مختصر (Subtitle)
                     </label>
-                    <select
-                      value={form.condition}
-                      onChange={(e) => setForm({ ...form, condition: e.target.value as ProductCondition })}
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold cursor-pointer"
-                    >
-                      {CONDITION_OPTIONS.map(c => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
+                    <input
+                      type="text"
+                      placeholder="مثال: قصة مريحة · قطن ثقيل 240 جرام"
+                      value={form.sub}
+                      onChange={(e) => setForm({ ...form, sub: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    />
                   </div>
 
-                  {/* الشارة الترويجية الإضافية (اختياري - تظهر كبادج أخضر أعلى الكارت) */}
+                  {/* الشارة الترويجية */}
                   <div className="sm:col-span-2 bg-white/[0.02] border border-white/10 rounded-xl p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="block text-xs font-bold text-lime-400">
@@ -1208,35 +1172,33 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <select
-                          value={form.badge_choice}
-                          onChange={(e) => setForm({ ...form, badge_choice: e.target.value })}
-                          className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400 font-medium cursor-pointer"
-                        >
-                          {BADGE_OPTIONS.map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
-                      </div>
+                      <select
+                        value={form.badge_choice}
+                        onChange={(e) => setForm({ ...form, badge_choice: e.target.value })}
+                        className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400 font-medium cursor-pointer"
+                      >
+                        {BADGE_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
 
                       {form.badge_choice === "كتابة شارة مخصصة..." && (
-                        <div>
-                          <input
-                            type="text"
-                            placeholder="اكتب نص الشارة المخصصة (مثال: شحن مجاني، كاش باك)"
-                            value={form.custom_badge}
-                            onChange={(e) => setForm({ ...form, custom_badge: e.target.value })}
-                            className="w-full bg-black/50 border border-lime-400/50 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400"
-                          />
-                        </div>
+                        <input
+                          type="text"
+                          placeholder="اكتب نص الشارة المخصصة (مثال: إصدار محدود)"
+                          value={form.custom_badge}
+                          onChange={(e) => setForm({ ...form, custom_badge: e.target.value })}
+                          className="w-full bg-black/50 border border-lime-400/50 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400"
+                        />
                       )}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* القسم الثاني: قسم السعر والخصومات */}
+              {/* القسم الثاني: السعر والخصومات */}
               <div className="space-y-2">
                 <div className="text-xs font-bold text-lime-400 flex items-center gap-2">
                   <span>💰</span>
@@ -1253,7 +1215,7 @@ export default function AdminDashboardPage() {
                       required
                       min="1"
                       step="any"
-                      placeholder="مثال: 58500"
+                      placeholder="مثال: 490"
                       value={form.price}
                       onChange={(e) => {
                         setForm({ ...form, price: e.target.value });
@@ -1271,7 +1233,7 @@ export default function AdminDashboardPage() {
                       type="number"
                       min="0"
                       step="any"
-                      placeholder="مثال: 62000"
+                      placeholder="مثال: 650"
                       value={form.original_price}
                       onChange={(e) => {
                         setForm({ ...form, original_price: e.target.value });
@@ -1289,289 +1251,179 @@ export default function AdminDashboardPage() {
                 )}
               </div>
 
-              {/* تقرير الفحص والضمان للأجهزة (كسر زيرو ومستعمل) */}
-              {(form.condition === "كسر زيرو" || form.condition === "مستعمل") && (
-                <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-4">
-                  <div className="flex items-center gap-2 text-amber-400 font-black text-sm">
-                    <span>⚠️</span>
-                    <span>تقرير الفحص والضمان للأجهزة ({form.condition}):</span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                    <div>
-                      <label className="block text-xs text-neutral-300 mb-1">نسبة البطارية</label>
-                      <input
-                        type="text"
-                        placeholder="مثال: 94%"
-                        value={form.battery_health}
-                        onChange={(e) => setForm({ ...form, battery_health: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs text-neutral-300 mb-1">حالة الشاشة</label>
-                      <input
-                        type="text"
-                        placeholder="أصلية 100% / بدون خدوش"
-                        value={form.screen_condition}
-                        onChange={(e) => setForm({ ...form, screen_condition: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs text-neutral-300 mb-1">حالة الفريم</label>
-                      <input
-                        type="text"
-                        placeholder="نظيف جداً بدون صدمات"
-                        value={form.frame_condition}
-                        onChange={(e) => setForm({ ...form, frame_condition: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs text-neutral-300 mb-1">حالة الظهر</label>
-                      <input
-                        type="text"
-                        placeholder="سليم كلياً بدون علامات"
-                        value={form.back_condition}
-                        onChange={(e) => setForm({ ...form, back_condition: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-4 text-xs font-semibold text-neutral-300 pt-2">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.repaired}
-                        onChange={(e) => setForm({ ...form, repaired: e.target.checked })}
-                        className="rounded accent-lime-400"
-                      />
-                      <span>الجهاز تم صيانته أو فتحه مسبقاً</span>
-                    </label>
-
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.box_available}
-                        onChange={(e) => setForm({ ...form, box_available: e.target.checked })}
-                        className="rounded accent-lime-400"
-                      />
-                      <span>العلبة الأصلية متوفرة</span>
-                    </label>
-
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={form.charger_available}
-                        onChange={(e) => setForm({ ...form, charger_available: e.target.checked })}
-                        className="rounded accent-lime-400"
-                      />
-                      <span>الشاحن الأصلي متوفر</span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              {/* مواصفات الهاردوير والشبكة ونظام الضمان (للموبايلات والتابلت) */}
-              {(form.category === "الموبايلات" || form.category === "التابلت") ? (
-                <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
-                  <div className="text-xs font-bold text-neutral-300">مواصفات الهاردوير والشبكة والضمان:</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                    {/* السعة التخزينية (افتراضي 128GB للموبايل الجديد) */}
-                    <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">السعة التخزينية</label>
-                      <select
-                        value={form.storage}
-                        onChange={(e) => setForm({ ...form, storage: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
-                      >
-                        {STORAGE_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
-
-                    {/* الذاكرة العشوائية RAM (افتراضي 8GB للموبايل الجديد) */}
-                    <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">الذاكرة العشوائية RAM</label>
-                      <select
-                        value={form.ram}
-                        onChange={(e) => setForm({ ...form, ram: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
-                      >
-                        {RAM_OPTIONS.map(r => <option key={r} value={r}>{r}</option>)}
-                      </select>
-                    </div>
-
-                    {/* الشبكة والاتصال (افتراضي 4G LTE للموبايل الجديد) */}
-                    <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">الشبكة والاتصال</label>
-                      <select
-                        value={form.network}
-                        onChange={(e) => setForm({ ...form, network: e.target.value })}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
-                      >
-                        <option value="4G LTE">4G LTE</option>
-                        <option value="5G">5G</option>
-                        <option value="واي فاي فقط (Wi-Fi)">واي فاي فقط (Wi-Fi)</option>
-                      </select>
-                    </div>
-
-                    {/* مدة الضمان (Select واضح بالخيارات الثمانية المطلوبة) */}
-                    <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">مدة الضمان</label>
-                      <select
-                        value={form.warranty_duration}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setForm({
-                            ...form,
-                            warranty_duration: val,
-                            custom_warranty: val === "ضمان آخر" ? form.custom_warranty : ""
-                          });
-                        }}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-bold"
-                      >
-                        {WARRANTY_OPTIONS.map(opt => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* الحقل الإضافي الذي يظهر فقط عند اختيار "ضمان آخر" */}
-                  {form.warranty_duration === "ضمان آخر" && (
-                    <div className="pt-2 animate-fadeIn">
-                      <label className="block text-xs font-bold text-lime-400 mb-1.5">
-                        اكتب مدة الضمان *
-                      </label>
-                      <input
-                        type="text"
-                        required={form.warranty_duration === "ضمان آخر"}
-                        placeholder="مثال: 45 يوم، 4 شهور، 18 شهر"
-                        value={form.custom_warranty}
-                        onChange={(e) => setForm({ ...form, custom_warranty: e.target.value })}
-                        className="w-full bg-black/50 border border-lime-400/50 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400"
-                      />
-                      <span className="text-[10px] text-neutral-400 block mt-1">
-                        سيتم حفظ هذه المدة كنص عربي مخصص يظهر للمشتري في صفحة المنتج وسلة الشراء.
-                      </span>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                /* مواصفات الأقسام الأخرى ونظام الضمان */
-                <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
-                  <div className="text-xs font-bold text-neutral-300">مواصفات القسم والضمان:</div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {form.category === "الشواحن والكابلات" && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-neutral-400 mb-1">قدرة الشحن</label>
-                          <input
-                            type="text"
-                            placeholder="مثال: 65W GaN"
-                            value={form.charging_power}
-                            onChange={(e) => setForm({ ...form, charging_power: e.target.value })}
-                            className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-neutral-400 mb-1">نوع المنفذ</label>
-                          <input
-                            type="text"
-                            placeholder="مثال: Type-C إلى Type-C"
-                            value={form.connector_type}
-                            onChange={(e) => setForm({ ...form, connector_type: e.target.value })}
-                            className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                          />
-                        </div>
-                      </>
-                    )}
-
-                    {(form.category === "السماعات" || form.category === "الساعات الذكية") && (
-                      <>
-                        <div>
-                          <label className="block text-[11px] text-neutral-400 mb-1">طريقة الاتصال</label>
-                          <input
-                            type="text"
-                            placeholder="مثال: بلوتوث 5.3"
-                            value={form.connection_type}
-                            onChange={(e) => setForm({ ...form, connection_type: e.target.value })}
-                            className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] text-neutral-400 mb-1">التوافق</label>
-                          <input
-                            type="text"
-                            placeholder="مثال: iOS / Android"
-                            value={form.compatibility}
-                            onChange={(e) => setForm({ ...form, compatibility: e.target.value })}
-                            className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
-                          />
-                        </div>
-                      </>
-                    )}
-
-                    {/* مدة الضمان للأقسام الأخرى */}
-                    <div>
-                      <label className="block text-[11px] text-neutral-400 mb-1">مدة الضمان</label>
-                      <select
-                        value={form.warranty_duration}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setForm({
-                            ...form,
-                            warranty_duration: val,
-                            custom_warranty: val === "ضمان آخر" ? form.custom_warranty : ""
-                          });
-                        }}
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-bold"
-                      >
-                        {WARRANTY_OPTIONS.map(opt => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {form.warranty_duration === "ضمان آخر" && (
-                    <div className="pt-2 animate-fadeIn">
-                      <label className="block text-xs font-bold text-lime-400 mb-1.5">
-                        اكتب مدة الضمان *
-                      </label>
-                      <input
-                        type="text"
-                        required={form.warranty_duration === "ضمان آخر"}
-                        placeholder="مثال: 45 يوم، 4 شهور، 18 شهر"
-                        value={form.custom_warranty}
-                        onChange={(e) => setForm({ ...form, custom_warranty: e.target.value })}
-                        className="w-full bg-black/50 border border-lime-400/50 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-lime-400"
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* نظام الألوان والمخزون المستقل */}
+              {/* القسم الثالث: المقاسات المتاحة (اختيارية ومرنة حسب القسم) */}
               <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-neutral-300 block">
+                      المقاسات المتوفرة (اختياري — اتركها فارغة للشنط والإكسسوارات بدون مقاس):
+                    </span>
+                    <span className="text-[10px] text-neutral-500">
+                      محدد: {form.sizes.length > 0 ? form.sizes.join(" · ") : "بدون مقاسات محددة (مقاس موحد)"}
+                    </span>
+                  </div>
+                  {form.sizes.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, sizes: [] })}
+                      className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-neutral-300 font-bold cursor-pointer"
+                    >
+                      مسح جميع المقاسات
+                    </button>
+                  )}
+                </div>
+
+                {/* مقاسات الملابس */}
+                {activeCatMeta?.sizeType !== "shoes" && (
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] text-neutral-400 font-bold block">مقاسات الملابس:</span>
+                    <div className="flex flex-wrap gap-2">
+                      {CLOTHING_SIZES.map((sz) => {
+                        const selected = form.sizes.includes(sz);
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => handleToggleSize(sz)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                              selected
+                                ? "bg-lime-400 text-black"
+                                : "bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10"
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* مقاسات الأحذية */}
+                {(activeCatMeta?.sizeType === "shoes" || !activeCatMeta) && (
+                  <div className="space-y-1.5">
+                    <span className="text-[11px] text-neutral-400 font-bold block">مقاسات الأحذية:</span>
+                    <div className="flex flex-wrap gap-2">
+                      {SHOE_SIZES.map((sz) => {
+                        const selected = form.sizes.includes(sz);
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => handleToggleSize(sz)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
+                              selected
+                                ? "bg-lime-400 text-black"
+                                : "bg-white/5 text-neutral-300 border border-white/10 hover:bg-white/10"
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* القسم الرابع: مواصفات القطعة والخامة */}
+              <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
+                <div className="text-xs font-bold text-neutral-300">مواصفات القطعة والخامة (اختياري):</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">الخامة / القماش</label>
+                    <input
+                      type="text"
+                      placeholder="مثال: قطن مصري 100% / جلد طبيعي"
+                      value={form.material}
+                      onChange={(e) => setForm({ ...form, material: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">القصة (Fit)</label>
+                    <select
+                      value={form.fit}
+                      onChange={(e) => setForm({ ...form, fit: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
+                    >
+                      {FIT_OPTIONS.map((f) => (
+                        <option key={f} value={f}>
+                          {f || "غير محدد (شنط / أحذية / إكسسوارات)"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">الفئة</label>
+                    <select
+                      value={form.gender}
+                      onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
+                    >
+                      {GENDER_OPTIONS.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">الموسم</label>
+                    <select
+                      value={form.season}
+                      onChange={(e) => setForm({ ...form, season: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-medium"
+                    >
+                      {SEASON_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">الأبعاد (للشنط والإكسسوارات)</label>
+                    <input
+                      type="text"
+                      placeholder="مثال: 30 × 22 × 12 سم"
+                      value={form.dimensions}
+                      onChange={(e) => setForm({ ...form, dimensions: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] text-neutral-400 mb-1">العناية والغسيل</label>
+                    <input
+                      type="text"
+                      placeholder="مثال: غسيل بارد 30°"
+                      value={form.care}
+                      onChange={(e) => setForm({ ...form, care: e.target.value })}
+                      className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* القسم الخامس: الألوان والمخزون (اختياري) */}
+              <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-neutral-300">
-                    الألوان المتاحة والكميات المستقلة لكل لون:
+                    الألوان المتاحة والكميات (اختياري):
                   </span>
                   <span className="text-[11px] text-lime-400 font-bold">
                     محدد ({form.colors.length}) لون
                   </span>
                 </div>
 
-                {/* Color Buttons */}
                 <div className="flex flex-wrap gap-2">
-                  {PREDEFINED_COLORS.map(c => {
-                    const isSelected = form.colors.some(fc => fc.id === c.id);
+                  {PREDEFINED_COLORS.map((c) => {
+                    const isSelected = form.colors.some((fc) => fc.id === c.id);
                     return (
                       <button
                         type="button"
@@ -1593,10 +1445,9 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
 
-                {/* Quantities per Color */}
-                {form.colors.length > 0 && (
+                {form.colors.length > 0 ? (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                    {form.colors.map(c => (
+                    {form.colors.map((c) => (
                       <div
                         key={c.id}
                         className="bg-black/40 border border-white/10 rounded-lg p-2.5 flex items-center justify-between gap-2"
@@ -1621,21 +1472,31 @@ export default function AdminDashboardPage() {
                       </div>
                     ))}
                   </div>
+                ) : (
+                  <div className="pt-2 flex items-center gap-3">
+                    <label className="text-xs text-neutral-300 font-bold">
+                      المخزون الكلي المتاح (بدون ألوان محددة):
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.quantity}
+                      onChange={(e) => setForm({ ...form, quantity: parseInt(e.target.value) || 0 })}
+                      className="w-24 bg-black/50 border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white text-center font-bold"
+                    />
+                  </div>
                 )}
               </div>
 
-              {/* صور المنتج (حتى 10 صور) */}
+              {/* صور المنتج */}
               <div className="bg-black/30 p-4 rounded-xl border border-white/5 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-neutral-300">
                     صور المنتج (حتى 10 صور) · الصورة الأولى هي الغلاف
                   </span>
-                  <span className="text-[11px] text-neutral-400">
-                    {form.images.length} / 10 صور
-                  </span>
+                  <span className="text-[11px] text-neutral-400">{form.images.length} / 10 صور</span>
                 </div>
 
-                {/* Upload Input */}
                 <div className="flex flex-col sm:flex-row gap-2">
                   <label className="flex-1 cursor-pointer bg-white/5 hover:bg-white/10 border border-dashed border-white/20 rounded-xl p-3 text-center transition-colors">
                     <input
@@ -1647,7 +1508,9 @@ export default function AdminDashboardPage() {
                       className="hidden"
                     />
                     <span className="text-xs text-lime-400 font-bold block">
-                      {uploadingImage ? "جاري رفع الصور وتخزينها..." : "📁 اضغط لاختيار صور من جهازك (متعدد)"}
+                      {uploadingImage
+                        ? "جاري رفع الصور وتخزينها..."
+                        : "📁 اضغط لاختيار صور من جهازك (متعدد)"}
                     </span>
                     <span className="text-[10px] text-neutral-500 block mt-0.5">
                       JPG, PNG, WEBP حتى 5MB للملف الواحد
@@ -1674,7 +1537,6 @@ export default function AdminDashboardPage() {
 
                 {uploadError && <div className="text-xs text-rose-400">{uploadError}</div>}
 
-                {/* Thumbnails */}
                 {form.images.length > 0 && (
                   <div className="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-2">
                     {form.images.map((img, idx) => (
@@ -1689,7 +1551,7 @@ export default function AdminDashboardPage() {
                           alt="Product preview"
                           className="w-full h-full object-contain"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = "/img/mobile-concept-01.png";
+                            (e.target as HTMLImageElement).src = "/img/placeholder.png";
                           }}
                         />
                         {idx === 0 && (
@@ -1698,7 +1560,6 @@ export default function AdminDashboardPage() {
                           </span>
                         )}
 
-                        {/* زر حذف الصورة ثابت دائماً في أقصى الشمال فوق الصورة */}
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1708,13 +1569,20 @@ export default function AdminDashboardPage() {
                           title="حذف الصورة"
                           className="absolute top-1 left-1 z-20 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md transition-transform hover:scale-110 cursor-pointer"
                         >
-                          <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                          <svg
+                            className="w-2.5 h-2.5 sm:w-3 sm:h-3"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="3"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                           </svg>
                         </button>
 
-                        {/* خيار تعيين كغلاف عند الوقوف على الصورة إن لم تكن هي الغلاف */}
                         {idx !== 0 && (
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
                             <button
@@ -1742,7 +1610,7 @@ export default function AdminDashboardPage() {
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="اكتب مواصفات الجهاز بالتفصيل، الكاميرات، الشاشة، المعالج، ونقاط القوة..."
+                  placeholder="اكتب وصف القطعة بالتفصيل، الخامة، القصة، طرق التنسيق ونقاط القوة..."
                   className="w-full bg-black/50 border border-white/15 rounded-xl p-3.5 text-sm text-white focus:outline-none focus:border-lime-400"
                 />
               </div>
@@ -1770,7 +1638,6 @@ export default function AdminDashboardPage() {
                 </label>
               </div>
 
-              {/* Submit Buttons with Double-Submit Prevention */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
                 <button
                   type="button"

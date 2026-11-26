@@ -24,27 +24,29 @@ export default function ProductCard({ product }: { product: Product }) {
     ? Math.round(((Number(product.old_price) - Number(product.price)) / Number(product.old_price)) * 100)
     : 0;
 
-  // Condition Badge styling
-  const conditionColor = product.condition === "كسر زيرو"
-    ? "bg-sky-500/15 text-sky-400 border-sky-400/40"
-    : product.condition === "مستعمل"
-    ? "bg-amber-500/15 text-amber-400 border-amber-400/40"
-    : "bg-emerald-500/15 text-emerald-700 border-emerald-300";
+  const sizes =
+    Array.isArray(product.sizes) && product.sizes.length > 0
+      ? product.sizes
+      : Array.isArray(product.specifications?.sizes)
+      ? product.specifications.sizes
+      : [];
 
-  // Specs pill (e.g. 256GB / 8GB RAM)
-  const specPill = [
-    product.specifications?.storage,
-    product.specifications?.ram ? `${product.specifications.ram} RAM` : null
-  ].filter(Boolean).join(" · ");
+  const sizeSummary =
+    sizes.length > 1
+      ? `مقاسات ${sizes[0]}–${sizes[sizes.length - 1]}`
+      : sizes.length === 1
+      ? `مقاس ${sizes[0]}`
+      : null;
+
+  const specPill = [product.specifications?.material, sizeSummary].filter(Boolean).join(" · ");
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-lime-400/60">
-      
       {/* Product Image Frame */}
       <div className="relative aspect-square w-full overflow-hidden bg-neutral-100/70 p-2 sm:p-4 flex items-center justify-center">
         <Link href={`/product/${product.id}`} prefetch={false} className="block w-full h-full">
           <LazyImage
-            src={product.image || "/img/mobile-concept-01.png"}
+            src={product.image || "/img/placeholder.png"}
             alt={product.name}
             wrapperClassName="w-full h-full flex items-center justify-center bg-transparent"
             className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -53,12 +55,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         {/* Badges */}
         <div className="absolute top-2 right-2 flex flex-col gap-1 z-10 pointer-events-none">
-          {product.condition && (
-            <span className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black border shadow-xs ${conditionColor}`}>
-              {product.condition}
-            </span>
-          )}
-          {product.badge_text && product.badge_text !== product.condition && (
+          {product.badge_text && (
             <Badge className="bg-lime-400 text-black font-extrabold text-[9px] sm:text-[11px] hover:bg-lime-400 px-1.5 sm:px-2.5 py-0.5 shadow-sm border-0">
               {product.badge_text}
             </Badge>
@@ -83,7 +80,13 @@ export default function ProductCard({ product }: { product: Product }) {
           }}
           aria-label={isFav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+          <svg
+            className="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill={isFav ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="2"
+          >
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
         </button>
@@ -133,7 +136,8 @@ export default function ProductCard({ product }: { product: Product }) {
         {/* Meta & Rating */}
         <div className="flex items-center justify-between text-[11px] sm:text-xs text-neutral-500 mb-1 sm:mb-1.5">
           <span className="font-medium truncate max-w-[65%]">
-            {product.brand ? `${product.brand} · ` : ""}{product.cat}
+            {product.brand ? `${product.brand} · ` : ""}
+            {product.cat}
           </span>
           <span className="flex items-center gap-1 font-bold text-amber-500 shrink-0">
             ★ {product.rating} <span className="text-neutral-400 text-[10px] font-normal">({product.reviews})</span>
@@ -149,7 +153,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         {/* Subtitle / Specs */}
         <p className="text-[10px] sm:text-xs text-neutral-500 line-clamp-1 mb-2 sm:mb-3">
-          {specPill ? `${specPill} · ` : ""}{product.sub || product.overview || ""}
+          {specPill ? `${specPill}` : product.sub || product.overview || ""}
         </p>
 
         {/* Color Chips preview if available */}
@@ -172,7 +176,6 @@ export default function ProductCard({ product }: { product: Product }) {
 
         {/* Price & Actions Foot */}
         <div className="mt-auto pt-2 border-t border-neutral-100 flex items-center justify-between gap-1 sm:gap-2">
-          {/* Prices */}
           <div className="flex flex-col min-w-0">
             {Boolean(product.old_price && Number(product.old_price) > Number(product.price)) && (
               <s className="text-[10px] sm:text-[11px] text-neutral-400 line-through truncate">
@@ -184,9 +187,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Action Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Quick WhatsApp order button */}
             <button
               type="button"
               className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white transition-transform active:scale-95 shadow-sm cursor-pointer"
@@ -203,12 +204,11 @@ export default function ProductCard({ product }: { product: Product }) {
               </svg>
             </button>
 
-            {/* Add to Cart button */}
             <button
               type="button"
               className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold transition-all active:scale-95 shadow-sm shadow-lime-400/30 cursor-pointer"
-              aria-label="إضافة إلى السلة"
-              title="إضافة إلى السلة"
+              aria-label="إضافة إلى الحقيبة"
+              title="إضافة إلى الحقيبة"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -222,7 +222,6 @@ export default function ProductCard({ product }: { product: Product }) {
             </button>
           </div>
         </div>
-
       </div>
     </article>
   );

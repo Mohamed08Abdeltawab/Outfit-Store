@@ -1,321 +1,349 @@
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 
-const imgDir = path.join(process.cwd(), "public", "img");
+const fashionDir = path.join(process.cwd(), "public", "img", "fashion");
+fs.mkdirSync(fashionDir, { recursive: true });
 
-const images = {
-  "iphone-16-pro-max.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+const svgTemplates = {
+  "tailored-slim-formal-suit.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="desertTitanium" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#C5A880"/>
-          <stop offset="50%" stop-color="#A88B65"/>
-          <stop offset="100%" stop-color="#8C7350"/>
+        <linearGradient id="navySuit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1E3A5F"/>
+          <stop offset="100%" stop-color="#0F1E36"/>
         </linearGradient>
-        <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#1c1917"/>
-          <stop offset="100%" stop-color="#0c0a09"/>
-        </linearGradient>
-        <radialGradient id="lens" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#3b82f6"/>
-          <stop offset="40%" stop-color="#1d4ed8"/>
-          <stop offset="100%" stop-color="#020617"/>
-        </radialGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.35"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
       </defs>
-      
-      <!-- Ambient Glow -->
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.08" filter="blur(30px)"/>
-      
-      <!-- Phone Body -->
-      <g filter="url(#shadow)">
-        <rect x="110" y="40" width="180" height="320" rx="36" fill="url(#desertTitanium)" stroke="#DFD0BD" stroke-width="3"/>
-        <rect x="116" y="46" width="168" height="308" rx="30" fill="url(#screenGrad)"/>
-        
-        <!-- Screen Content (Subtle tech wallpaper) -->
-        <circle cx="200" cy="180" r="60" fill="#C5A880" opacity="0.15" filter="blur(20px)"/>
-        <circle cx="210" cy="240" r="45" fill="#3b82f6" opacity="0.12" filter="blur(25px)"/>
-        
-        <!-- Dynamic Island -->
-        <rect x="175" y="58" width="50" height="15" rx="7.5" fill="#000000"/>
-        <circle cx="213" cy="65.5" r="3.5" fill="#0f172a"/>
-        
-        <!-- Home Indicator Bar -->
-        <rect x="165" y="342" width="70" height="4" rx="2" fill="#ffffff" opacity="0.6"/>
-        
-        <!-- Camera Island Highlight (Rear outline perspective) -->
-        <rect x="122" y="56" width="60" height="60" rx="16" fill="#A88B65" opacity="0.25"/>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Blazer -->
+        <path d="M270 150 L345 125 L400 185 L455 125 L530 150 L585 380 L525 395 L495 250 L495 450 L305 450 L305 250 L275 395 L215 380 Z" fill="url(#navySuit)"/>
+        <!-- White Dress Shirt & Tie -->
+        <polygon points="348,128 452,128 400,295" fill="#ffffff"/>
+        <polygon points="392,155 408,155 412,265 400,290 388,265" fill="#7F1D1D"/>
+        <!-- Lapels -->
+        <polygon points="345,125 395,285 352,265 330,175" fill="#274975"/>
+        <polygon points="455,125 405,285 448,265 470,175" fill="#274975"/>
+        <!-- Trousers -->
+        <path d="M315 455 L485 455 L505 710 L425 710 L400 545 L375 710 L295 710 Z" fill="#162B47"/>
+        <!-- Buttons -->
+        <circle cx="400" cy="330" r="6" fill="#0A1322"/>
+        <circle cx="400" cy="375" r="6" fill="#0A1322"/>
       </g>
     </svg>
   `,
-  "samsung-s24-ultra.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "premium-cotton-tracksuit.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="titaniumGray" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#4B5563"/>
-          <stop offset="50%" stop-color="#374151"/>
-          <stop offset="100%" stop-color="#1F2937"/>
+        <linearGradient id="grayFleece" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9CA3AF"/>
+          <stop offset="100%" stop-color="#6B7280"/>
         </linearGradient>
-        <linearGradient id="s24Screen" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#0f172a"/>
-          <stop offset="100%" stop-color="#020617"/>
-        </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.35"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.16"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#38BDF8" opacity="0.08" filter="blur(30px)"/>
-      
-      <!-- Phone Body (Boxy Sharp Corners) -->
-      <g filter="url(#shadow)">
-        <rect x="105" y="42" width="190" height="316" rx="8" fill="url(#titaniumGray)" stroke="#9CA3AF" stroke-width="2"/>
-        <rect x="110" y="47" width="180" height="306" rx="4" fill="url(#s24Screen)"/>
-        
-        <!-- Punch Hole Camera -->
-        <circle cx="200" cy="62" r="4.5" fill="#000000" stroke="#334155" stroke-width="1"/>
-        
-        <!-- AI Geometric Accent on Screen -->
-        <polygon points="200,160 230,190 200,220 170,190" fill="none" stroke="#38BDF8" stroke-width="1.5" opacity="0.6"/>
-        <polygon points="200,172 218,190 200,208 182,190" fill="#38BDF8" opacity="0.15"/>
-        <text x="200" y="250" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="10" font-weight="bold" letter-spacing="2">GALAXY AI</text>
-        
-        <!-- S-Pen Hint at Bottom -->
-        <rect x="116" y="348" width="12" height="3" rx="1.5" fill="#9CA3AF"/>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Sweatshirt -->
+        <path d="M265 145 L350 120 Q400 145 450 120 L535 145 L595 360 L535 380 L495 240 L495 430 L305 430 L305 240 L265 380 L205 360 Z" fill="url(#grayFleece)"/>
+        <rect x="305" y="410" width="190" height="22" rx="6" fill="#4B5563"/>
+        <!-- Half Zip -->
+        <line x1="400" y1="138" x2="400" y2="235" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+        <!-- Joggers -->
+        <path d="M315 445 L485 445 L505 695 L430 695 L400 540 L370 695 L295 695 Z" fill="#6B7280"/>
+        <rect x="315" y="445" width="170" height="22" rx="6" fill="#4B5563"/>
+        <line x1="392" y1="467" x2="386" y2="510" stroke="#F9FAFB" stroke-width="4" stroke-linecap="round"/>
+        <line x1="408" y1="467" x2="414" y2="510" stroke="#F9FAFB" stroke-width="4" stroke-linecap="round"/>
       </g>
     </svg>
   `,
-  "ipad-pro-m4.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "urban-leather-sneakers.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="spaceBlack" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#262626"/>
-          <stop offset="100%" stop-color="#0a0a0a"/>
+        <linearGradient id="whiteLeather" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="100%" stop-color="#E5E7EB"/>
         </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.35"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity="0.16"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.06" filter="blur(30px)"/>
-      
-      <g filter="url(#shadow)">
-        <rect x="70" y="60" width="260" height="280" rx="28" fill="url(#spaceBlack)" stroke="#404040" stroke-width="2.5"/>
-        <rect x="80" y="70" width="240" height="260" rx="20" fill="#000000"/>
-        
-        <!-- Wallpaper Waves -->
-        <path d="M 80,260 Q 150,150 200,220 T 320,180 L 320,330 L 80,330 Z" fill="#84cc16" opacity="0.15"/>
-        <path d="M 80,280 Q 170,180 230,240 T 320,200 L 320,330 L 80,330 Z" fill="#3b82f6" opacity="0.2"/>
-        
-        <!-- Front Camera in landscape edge -->
-        <circle cx="200" cy="75" r="3" fill="#1e293b"/>
-        
-        <!-- M4 Chip Symbol in center -->
-        <rect x="180" y="180" width="40" height="40" rx="8" fill="#171717" stroke="#A3E635" stroke-width="1.5"/>
-        <text x="200" y="205" text-anchor="middle" fill="#A3E635" font-family="sans-serif" font-size="14" font-weight="900">M4</text>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Sole -->
+        <path d="M135 505 Q135 545 180 548 L630 548 Q665 545 660 505 Z" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="3"/>
+        <!-- Upper -->
+        <path d="M150 505 L165 340 Q200 320 260 360 L375 280 L470 360 Q575 395 645 450 Q665 480 655 505 Z" fill="url(#whiteLeather)" stroke="#D1D5DB" stroke-width="2"/>
+        <!-- Heel tab -->
+        <path d="M162 342 Q195 328 222 342 L205 390 L158 390 Z" fill="#1F2937"/>
+        <!-- Laces -->
+        <line x1="365" y1="305" x2="415" y2="335" stroke="#D1D5DB" stroke-width="7" stroke-linecap="round"/>
+        <line x1="395" y1="330" x2="445" y2="360" stroke="#D1D5DB" stroke-width="7" stroke-linecap="round"/>
+        <line x1="425" y1="355" x2="475" y2="385" stroke="#D1D5DB" stroke-width="7" stroke-linecap="round"/>
       </g>
     </svg>
   `,
-  "airpods-pro-2.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "suede-casual-loafers.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="whiteGloss" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="85%" stop-color="#f1f5f9"/>
-          <stop offset="100%" stop-color="#e2e8f0"/>
+        <linearGradient id="camelSuede" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#D4B082"/>
+          <stop offset="100%" stop-color="#A67C52"/>
         </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.25"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity="0.18"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.08" filter="blur(30px)"/>
-      
-      <!-- Charging Case -->
-      <g filter="url(#shadow)">
-        <rect x="110" y="110" width="180" height="150" rx="45" fill="url(#whiteGloss)" stroke="#cbd5e1" stroke-width="1.5"/>
-        <!-- Lid Line -->
-        <line x1="111" y1="160" x2="289" y2="160" stroke="#cbd5e1" stroke-width="1"/>
-        
-        <!-- Status LED -->
-        <circle cx="200" cy="180" r="3.5" fill="#22c55e"/>
-        
-        <!-- Earbuds Stems sticking out subtly or beside -->
-        <!-- Right Earbud -->
-        <path d="M 285,100 C 285,80 310,75 320,95 C 330,115 315,130 305,140 L 310,190 C 310,195 300,195 300,190 Z" fill="url(#whiteGloss)" stroke="#cbd5e1" stroke-width="1"/>
-        <!-- Silicone Tip -->
-        <ellipse cx="280" cy="100" rx="12" ry="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-        
-        <!-- Left Earbud -->
-        <path d="M 115,100 C 115,80 90,75 80,95 C 70,115 85,130 95,140 L 90,190 C 90,195 100,195 100,190 Z" fill="url(#whiteGloss)" stroke="#cbd5e1" stroke-width="1"/>
-        <!-- Silicone Tip -->
-        <ellipse cx="120" cy="100" rx="12" ry="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-        
-        <!-- USB-C Port Base -->
-        <rect x="185" y="258" width="30" height="4" rx="2" fill="#94a3b8"/>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Sole -->
+        <path d="M145 500 L650 505 Q665 535 625 540 L155 535 Z" fill="#3F2E21"/>
+        <!-- Loafer Body -->
+        <path d="M155 500 L165 375 Q225 355 290 385 Q375 315 470 365 Q595 405 645 465 Q655 488 648 505 Z" fill="url(#camelSuede)"/>
+        <!-- Penny Strap -->
+        <rect x="345" y="365" width="95" height="32" rx="12" transform="rotate(-12 390 380)" fill="#8C6239"/>
+        <!-- Stitching -->
+        <path d="M445 395 Q540 415 615 468" fill="none" stroke="#6F4E37" stroke-width="3" stroke-dasharray="6 5"/>
       </g>
     </svg>
   `,
-  "sony-wh1000xm5.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "oxford-formal-leather-shoes.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="headband" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#27272a"/>
-          <stop offset="100%" stop-color="#18181b"/>
+        <linearGradient id="blackLeather" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#374151"/>
+          <stop offset="45%" stop-color="#111827"/>
+          <stop offset="100%" stop-color="#030712"/>
         </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.35"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity="0.2"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.08" filter="blur(30px)"/>
-      
-      <g filter="url(#shadow)">
-        <!-- Headband Arc -->
-        <path d="M 120,220 C 110,90 290,90 280,220" fill="none" stroke="url(#headband)" stroke-width="18" stroke-linecap="round"/>
-        <path d="M 140,180 C 135,110 265,110 260,180" fill="none" stroke="#3f3f46" stroke-width="6" stroke-linecap="round"/>
-        
-        <!-- Left Earcup -->
-        <g transform="translate(90, 190) rotate(10)">
-          <ellipse cx="25" cy="40" rx="30" ry="46" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
-          <ellipse cx="25" cy="40" rx="22" ry="36" fill="#27272a"/>
-          <circle cx="35" cy="40" r="2.5" fill="#A3E635"/> <!-- Mic -->
-        </g>
-        
-        <!-- Right Earcup -->
-        <g transform="translate(260, 190) rotate(-10)">
-          <ellipse cx="25" cy="40" rx="30" ry="46" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
-          <ellipse cx="25" cy="40" rx="22" ry="36" fill="#27272a"/>
-          <circle cx="15" cy="40" r="2.5" fill="#A3E635"/> <!-- Mic -->
-        </g>
-        
-        <text x="200" y="290" text-anchor="middle" fill="#A3E635" font-family="sans-serif" font-size="12" font-weight="bold" letter-spacing="1">Hi-Res Audio · ANC</text>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Heel & Sole -->
+        <path d="M145 500 L265 500 L265 552 L145 552 Z" fill="#1F2937"/>
+        <path d="M265 505 L665 505 Q675 528 635 532 L265 528 Z" fill="#1F2937"/>
+        <!-- Upper -->
+        <path d="M150 500 L165 360 Q220 355 280 390 L375 335 L495 395 Q615 425 665 480 Q670 500 660 505 Z" fill="url(#blackLeather)"/>
+        <!-- Cap Toe Seam -->
+        <path d="M515 412 Q535 460 535 505" fill="none" stroke="#4B5563" stroke-width="2.5"/>
+        <!-- Laces -->
+        <line x1="375" y1="355" x2="415" y2="375" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round"/>
+        <line x1="398" y1="368" x2="438" y2="388" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round"/>
       </g>
     </svg>
   `,
-  "apple-watch-ultra-2.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "chelsea-leather-boots.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="ultraTitanium" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#E5E7EB"/>
+        <linearGradient id="brownBoot" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8B5A2B"/>
+          <stop offset="100%" stop-color="#4A2C11"/>
+        </linearGradient>
+        <filter id="sh"><feDropShadow dx="0" dy="20" stdDeviation="16" flood-opacity="0.2"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Pull Tab -->
+        <path d="M210 190 L235 160 L255 190 Z" fill="#2D1B0B"/>
+        <!-- Lug Sole -->
+        <path d="M190 540 L315 540 L315 595 L190 595 Z" fill="#111827"/>
+        <path d="M315 545 L625 545 Q645 572 605 578 L315 575 Z" fill="#111827"/>
+        <!-- Boot Shaft & Vamp -->
+        <path d="M210 195 L385 195 L395 405 Q525 435 615 495 Q635 522 622 545 L195 545 Z" fill="url(#brownBoot)"/>
+        <!-- Elastic Side Gore -->
+        <path d="M265 245 Q305 240 345 255 L340 420 Q300 430 265 415 Z" fill="#1F2937"/>
+      </g>
+    </svg>
+  `,
+  "structured-leather-handbag.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <linearGradient id="bagBlack" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#27272A"/>
+          <stop offset="100%" stop-color="#09090B"/>
+        </linearGradient>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Top Handles -->
+        <path d="M300 295 C300 175 500 175 500 295" fill="none" stroke="#18181B" stroke-width="24" stroke-linecap="round"/>
+        <!-- Bag Body -->
+        <path d="M200 300 L600 300 L635 615 Q635 640 605 640 L195 640 Q165 640 165 615 Z" fill="url(#bagBlack)"/>
+        <!-- Flap / Seam -->
+        <path d="M200 300 L600 300 L585 410 Q400 440 215 410 Z" fill="#18181B"/>
+        <!-- Gold Clasp -->
+        <rect x="372" y="395" width="56" height="44" rx="8" fill="#D4AF37"/>
+        <circle cx="400" cy="417" r="7" fill="#111827"/>
+      </g>
+    </svg>
+  `,
+  "quilted-shoulder-bag.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Chain Strap -->
+        <path d="M230 345 C230 140 570 140 570 345" fill="none" stroke="#D4AF37" stroke-width="12" stroke-dasharray="14 8" stroke-linecap="round"/>
+        <!-- Bag Body -->
+        <rect x="180" y="340" width="440" height="280" rx="28" fill="#18181B"/>
+        <!-- Quilted Grid -->
+        <path d="M210 380 L590 580 M290 350 L590 500 M200 460 L480 610 M590 380 L210 580 M510 350 L210 500 M600 460 L320 610" stroke="#27272A" stroke-width="3"/>
+        <!-- Flap -->
+        <path d="M180 340 L620 340 L620 475 Q400 520 180 475 Z" fill="#111827" stroke="#27272A" stroke-width="2"/>
+        <!-- Gold Lock -->
+        <rect x="378" y="472" width="44" height="32" rx="6" fill="#D4AF37"/>
+      </g>
+    </svg>
+  `,
+  "minimalist-travel-backpack.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <linearGradient id="packDark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#374151"/>
+          <stop offset="100%" stop-color="#111827"/>
+        </linearGradient>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Top Loop -->
+        <path d="M355 165 C355 115 445 115 445 165" fill="none" stroke="#1F2937" stroke-width="20" stroke-linecap="round"/>
+        <!-- Main Pack -->
+        <rect x="225" y="165" width="350" height="480" rx="65" fill="url(#packDark)"/>
+        <!-- Front Pocket -->
+        <rect x="255" y="385" width="290" height="220" rx="30" fill="#1F2937" stroke="#4B5563" stroke-width="2"/>
+        <!-- Zippers -->
+        <line x1="275" y1="405" x2="525" y2="405" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round"/>
+        <rect x="392" y="397" width="16" height="24" rx="4" fill="#D1D5DB"/>
+      </g>
+    </svg>
+  `,
+  "compact-crossbody-bag.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Strap -->
+        <path d="M270 300 C270 135 530 135 530 300" fill="none" stroke="#111827" stroke-width="22" stroke-linecap="round"/>
+        <!-- Bag -->
+        <rect x="245" y="290" width="310" height="350" rx="34" fill="#1F2937"/>
+        <!-- Front Zip Pocket -->
+        <rect x="268" y="425" width="264" height="185" rx="22" fill="#111827"/>
+        <line x1="285" y1="445" x2="515" y2="445" stroke="#A3E635" stroke-width="4" stroke-linecap="round"/>
+        <rect x="392" y="438" width="16" height="22" rx="4" fill="#A3E635"/>
+      </g>
+    </svg>
+  `,
+  "cotton-baseball-cap.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#27272A"/>
+          <stop offset="100%" stop-color="#09090B"/>
+        </linearGradient>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Crown -->
+        <path d="M195 455 C195 235 545 235 545 455 Z" fill="url(#capGrad)"/>
+        <!-- Button -->
+        <circle cx="370" cy="272" r="10" fill="#3F3F46"/>
+        <!-- Seam Lines -->
+        <path d="M370 282 Q335 365 320 455" fill="none" stroke="#3F3F46" stroke-width="2.5"/>
+        <path d="M370 282 Q420 365 445 455" fill="none" stroke="#3F3F46" stroke-width="2.5"/>
+        <!-- Brim -->
+        <path d="M365 445 Q555 430 665 495 Q555 530 355 475 Z" fill="#18181B"/>
+      </g>
+    </svg>
+  `,
+  "italian-leather-belt.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <linearGradient id="beltLeather" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3F2E21"/>
+          <stop offset="100%" stop-color="#1C140E"/>
+        </linearGradient>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
+      </defs>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Coiled Leather Strap -->
+        <ellipse cx="410" cy="400" rx="220" ry="165" fill="none" stroke="url(#beltLeather)" stroke-width="58"/>
+        <ellipse cx="400" cy="400" rx="170" ry="125" fill="none" stroke="#2D2016" stroke-width="32"/>
+        <!-- Metal Buckle -->
+        <rect x="145" y="345" width="95" height="110" rx="14" fill="none" stroke="#D1D5DB" stroke-width="16"/>
+        <line x1="160" y1="400" x2="225" y2="400" stroke="#9CA3AF" stroke-width="10" stroke-linecap="round"/>
+      </g>
+    </svg>
+  `,
+  "minimalist-analog-watch.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+      <defs>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F3F4F6"/>
           <stop offset="50%" stop-color="#D1D5DB"/>
           <stop offset="100%" stop-color="#9CA3AF"/>
         </linearGradient>
-        <linearGradient id="oceanBand" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#F97316"/>
-          <stop offset="100%" stop-color="#EA580C"/>
-        </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.35"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#F97316" opacity="0.08" filter="blur(30px)"/>
-      
-      <!-- Top Strap -->
-      <path d="M 155,40 L 245,40 L 240,110 L 160,110 Z" fill="url(#oceanBand)"/>
-      <!-- Bottom Strap -->
-      <path d="M 160,290 L 240,290 L 245,360 L 155,360 Z" fill="url(#oceanBand)"/>
-      
-      <!-- Watch Case -->
-      <g filter="url(#shadow)">
-        <!-- Titanium Body (49mm Cushion Shape) -->
-        <rect x="135" y="105" width="130" height="190" rx="36" fill="url(#ultraTitanium)" stroke="#FFFFFF" stroke-width="2"/>
-        
-        <!-- Screen Bezel -->
-        <rect x="145" y="115" width="110" height="170" rx="26" fill="#000000"/>
-        
-        <!-- Digital Crown (Right) -->
-        <rect x="264" y="145" width="12" height="40" rx="4" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
-        <rect x="266" y="150" width="8" height="30" rx="2" fill="#F97316"/>
-        
-        <!-- Orange Action Button (Left) -->
-        <rect x="125" y="155" width="11" height="45" rx="3" fill="#F97316" stroke="#C2410C" stroke-width="1"/>
-        
-        <!-- Wayfinder Watch Face -->
-        <circle cx="200" cy="200" r="50" fill="none" stroke="#F97316" stroke-width="2"/>
-        <text x="200" y="185" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="24" font-weight="900">10:09</text>
-        <text x="200" y="205" text-anchor="middle" fill="#A3E635" font-family="sans-serif" font-size="10" font-weight="bold">3000 NITS</text>
-        <text x="200" y="225" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-size="10" font-weight="bold">DEPTH 40M</text>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Bracelet Top & Bottom -->
+        <rect x="335" y="100" width="130" height="170" rx="14" fill="url(#steel)"/>
+        <rect x="335" y="530" width="130" height="170" rx="14" fill="url(#steel)"/>
+        <!-- Case & Crown -->
+        <rect x="545" y="382" width="22" height="36" rx="6" fill="#9CA3AF"/>
+        <circle cx="400" cy="400" r="155" fill="url(#steel)" stroke="#6B7280" stroke-width="4"/>
+        <!-- Dial -->
+        <circle cx="400" cy="400" r="132" fill="#111827"/>
+        <!-- Hour Markers -->
+        <line x1="400" y1="285" x2="400" y2="305" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"/>
+        <line x1="400" y1="495" x2="400" y2="515" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"/>
+        <line x1="285" y1="400" x2="305" y2="400" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"/>
+        <line x1="495" y1="400" x2="515" y2="400" stroke="#D4AF37" stroke-width="6" stroke-linecap="round"/>
+        <!-- Hands -->
+        <line x1="400" y1="400" x2="400" y2="315" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+        <line x1="400" y1="400" x2="465" y2="435" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="400" cy="400" r="9" fill="#D4AF37"/>
       </g>
     </svg>
   `,
-  "anker-charger.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  "polarized-uv-sunglasses.png": `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
       <defs>
-        <linearGradient id="chargerBody" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#27272a"/>
-          <stop offset="100%" stop-color="#09090b"/>
+        <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#374151"/>
+          <stop offset="100%" stop-color="#030712"/>
         </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.3"/>
-        </filter>
+        <filter id="sh"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-opacity="0.18"/></filter>
       </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.08" filter="blur(30px)"/>
-      
-      <!-- Charger Block -->
-      <g filter="url(#shadow)">
-        <rect x="120" y="90" width="160" height="220" rx="24" fill="url(#chargerBody)" stroke="#3f3f46" stroke-width="2"/>
-        
-        <!-- Brand -->
-        <text x="200" y="135" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="900" letter-spacing="1">ANKER</text>
-        <text x="200" y="152" text-anchor="middle" fill="#A3E635" font-family="sans-serif" font-size="10" font-weight="bold">PRIME · 65W GaN</text>
-        
-        <!-- Port 1 (USB-C 1) -->
-        <rect x="160" y="175" width="80" height="22" rx="11" fill="#18181b" stroke="#38BDF8" stroke-width="1.5"/>
-        <text x="200" y="190" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-size="9" font-weight="bold">IQ3 · 65W</text>
-        
-        <!-- Port 2 (USB-C 2) -->
-        <rect x="160" y="210" width="80" height="22" rx="11" fill="#18181b" stroke="#38BDF8" stroke-width="1.5"/>
-        <text x="200" y="225" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-size="9" font-weight="bold">IQ3 · 65W</text>
-        
-        <!-- Port 3 (USB-A) -->
-        <rect x="165" y="245" width="70" height="24" rx="4" fill="#18181b" stroke="#A3E635" stroke-width="1.5"/>
-        <rect x="175" y="253" width="50" height="6" fill="#A3E635"/>
+      <rect width="800" height="800" fill="#f5f5f5"/>
+      <g filter="url(#sh)">
+        <!-- Left & Right Frame -->
+        <rect x="125" y="305" width="235" height="175" rx="45" fill="#111827"/>
+        <rect x="440" y="305" width="235" height="175" rx="45" fill="#111827"/>
+        <!-- Bridge -->
+        <path d="M355 345 Q400 325 445 345" fill="none" stroke="#111827" stroke-width="22" stroke-linecap="round"/>
+        <!-- Lenses -->
+        <rect x="145" y="325" width="195" height="135" rx="32" fill="url(#lensGrad)"/>
+        <rect x="460" y="325" width="195" height="135" rx="32" fill="url(#lensGrad)"/>
+        <!-- Reflections -->
+        <line x1="175" y1="355" x2="225" y2="405" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="10" stroke-linecap="round"/>
+        <line x1="490" y1="355" x2="540" y2="405" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="10" stroke-linecap="round"/>
       </g>
     </svg>
   `,
-  "magsafe-case.svg": `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
-      <defs>
-        <linearGradient id="clearCase" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4"/>
-          <stop offset="100%" stop-color="#f8fafc" stop-opacity="0.1"/>
-        </linearGradient>
-        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="15" stdDeviation="15" flood-opacity="0.2"/>
-        </filter>
-      </defs>
-      
-      <circle cx="200" cy="200" r="140" fill="#A3E635" opacity="0.08" filter="blur(30px)"/>
-      
-      <g filter="url(#shadow)">
-        <!-- Case Outer Rim -->
-        <rect x="115" y="45" width="170" height="310" rx="34" fill="url(#clearCase)" stroke="#cbd5e1" stroke-width="4"/>
-        
-        <!-- Camera Bumper -->
-        <rect x="125" y="55" width="65" height="65" rx="16" fill="#ffffff" fill-opacity="0.5" stroke="#94a3b8" stroke-width="2"/>
-        
-        <!-- MagSafe Magnetic Ring -->
-        <circle cx="200" cy="200" r="45" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 3" opacity="0.9"/>
-        <circle cx="200" cy="200" r="44" fill="none" stroke="#e2e8f0" stroke-width="2"/>
-        <line x1="200" y1="248" x2="200" y2="275" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
-        
-        <text x="200" y="204" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="11" font-weight="extrabold">MagSafe</text>
-      </g>
-    </svg>
-  `
 };
 
-for (const [name, content] of Object.entries(images)) {
-  const filePath = path.join(imgDir, name);
-  fs.writeFileSync(filePath, content.trim(), "utf8");
-  // Also write .png copy so any .png path also succeeds
-  const pngPath = path.join(imgDir, name.replace(".svg", ".png"));
-  fs.writeFileSync(pngPath, content.trim(), "utf8");
+async function run() {
+  for (const [filename, svg] of Object.entries(svgTemplates)) {
+    const outPath = path.join(fashionDir, filename);
+    await sharp(Buffer.from(svg.trim())).resize(800, 800).png({ quality: 92 }).toFile(outPath);
+    console.log("Generated:", filename);
+  }
+  console.log("All fashion studio assets generated successfully!");
 }
 
-console.log("Generated SVG and PNG assets successfully!");
+run();

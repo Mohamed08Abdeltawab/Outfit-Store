@@ -53,7 +53,7 @@ export default function MobileBottomNav() {
         type="button"
         className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer"
         onClick={() => setIsSearchOpen(true)}
-        aria-label="بحث عن هاتف"
+        aria-label="بحث عن منتج"
       >
         <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8"></circle>

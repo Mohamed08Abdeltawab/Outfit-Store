@@ -6,8 +6,8 @@ import { uploadImageToStorage, deleteImageFromStorage } from "../../../lib/r2";
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json({ success: false, error: "غير مصرح لك برفع الصور" }, { status: 401 });
     }
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       const ext = allowedExts.includes(rawExt.toLowerCase()) ? rawExt.toLowerCase() : ".png";
 
       const cleanBase = path.basename(file.name, rawExt).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 25);
-      const filename = `mob-${Date.now()}-${i}-${cleanBase || "img"}${ext}`;
+      const filename = `outfit-${Date.now()}-${i}-${cleanBase || "img"}${ext}`;
 
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
@@ -53,12 +53,12 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    if (!token || token.value !== "mobile_authorized_session") {
+    const token = cookieStore.get("outfit_admin_token");
+    if (!token || token.value !== "outfit_authorized_session") {
       return NextResponse.json({ success: false, error: "غير مصرح لك بحذف الصور" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = (await req.json()) as { url?: string };
     const url = body?.url;
 
     if (!url || typeof url !== "string") {

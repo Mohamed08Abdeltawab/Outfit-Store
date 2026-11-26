@@ -2,7 +2,7 @@
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
-import { useCart, GOVERNORATES } from "../../context/CartContext";
+import { useCart } from "../../context/CartContext";
 import ProductCard from "../../components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,29 +22,26 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     isWishlisted,
     toggleWishlist,
     formatPrice,
-    activeGovernorates,
   } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string>("");
+  const [selectedSize, setSelectedSize] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
-  const [selectedGov, setSelectedGov] = useState(GOVERNORATES[0]);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
-    // Try finding in products from context
-    const found = products.find(p => p.id === productId);
+    const found = products.find((p) => p.id === productId);
     if (found) {
       setProduct(found);
       setLoading(false);
     } else {
-      // Fetch from API
       fetch(`/api/products/${productId}`)
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data: any) => {
           if (data.success && data.product) {
             setProduct(data.product);
           } else {
@@ -56,9 +53,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     }
   }, [productId, products]);
 
-  // Robust image extraction helper
   const images = (() => {
-    if (!product) return ["/img/iphone-16-pro-max.png"];
+    if (!product) return ["/img/placeholder.png"];
     let list: string[] = [];
 
     if (Array.isArray(product.images)) {
@@ -74,8 +70,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     }
 
     list = list
-      .filter(item => typeof item === "string" && item.trim().length > 0)
-      .map(item => item.trim());
+      .filter((item) => typeof item === "string" && item.trim().length > 0)
+      .map((item) => item.trim());
 
     if (product.image && typeof product.image === "string" && product.image.trim()) {
       const trimmed = product.image.trim();
@@ -85,28 +81,25 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     }
 
     list = Array.from(new Set(list));
-    return list.length > 0 ? list : ["/img/iphone-16-pro-max.png"];
+    return list.length > 0 ? list : ["/img/placeholder.png"];
   })();
 
-  // Reset or clamp image index
   useEffect(() => {
     if (activeImgIndex >= images.length) {
       setActiveImgIndex(0);
     }
   }, [images.length, activeImgIndex]);
 
-  // Image flipping functions
   const handleNextImage = () => {
     if (images.length <= 1) return;
-    setActiveImgIndex(prev => (prev + 1) % images.length);
+    setActiveImgIndex((prev) => (prev + 1) % images.length);
   };
 
   const handlePrevImage = () => {
     if (images.length <= 1) return;
-    setActiveImgIndex(prev => (prev - 1 + images.length) % images.length);
+    setActiveImgIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  // Keyboard navigation
   useEffect(() => {
     if (images.length <= 1 && !isLightboxOpen) return;
 
@@ -116,10 +109,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       if (e.key === "Escape" && isLightboxOpen) {
         setIsLightboxOpen(false);
       } else if (e.key === "ArrowLeft") {
-        // In Arabic RTL, left arrow moves to next image
         handleNextImage();
       } else if (e.key === "ArrowRight") {
-        // In Arabic RTL, right arrow moves to previous image
         handlePrevImage();
       }
     };
@@ -128,7 +119,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [images.length, isLightboxOpen]);
 
-  // Touch Swipe Handlers for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
     if (images.length <= 1) return;
     setTouchStartX(e.touches[0].clientX);
@@ -152,8 +142,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   if (loading) {
     return (
       <div className="py-28 text-center space-y-3">
-        <div className="text-4xl animate-bounce">📱</div>
-        <h3 className="font-bold text-lg text-neutral-800">جاري تحميل مواصفات الجهاز...</h3>
+        <div className="text-4xl animate-bounce">🛍️</div>
+        <h3 className="font-bold text-lg text-neutral-800">جاري تحميل تفاصيل القطعة...</h3>
       </div>
     );
   }
@@ -161,12 +151,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   if (!product) {
     return (
       <div className="py-28 text-center max-w-md mx-auto px-4 space-y-4">
-        <h2 className="text-2xl font-black text-neutral-900">الجهاز غير موجود أو تم حذفه</h2>
+        <h2 className="text-2xl font-black text-neutral-900">المنتج غير موجود أو تم حذفه</h2>
         <p className="text-xs text-neutral-500">قد يكون الرابط خاطئاً أو تم تعديل معرف المنتج</p>
         <Button asChild className="bg-lime-400 hover:bg-lime-500 text-black font-extrabold rounded-full px-6">
-          <Link href="/shop">
-            العودة لكتالوج الأجهزة
-          </Link>
+          <Link href="/shop">العودة لكتالوج المتجر</Link>
         </Button>
       </div>
     );
@@ -180,27 +168,49 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const colors = (product.colors || []).map((c: any) => ({
     ...c,
     color_name: c.color_name || c.name_ar || c.name || "لون",
-    hex_code: c.hex_code || c.hex || "#111827"
+    hex_code: c.hex_code || c.hex || "#111827",
   }));
-  const currentColor = selectedColor || (colors[0] ? (colors[0].color_name || colors[0].name_ar || colors[0].name) : "");
+  const currentColor =
+    selectedColor || (colors[0] ? colors[0].color_name || colors[0].name_ar || colors[0].name : "");
 
-  // Related products
+  const sizes =
+    Array.isArray(product.sizes) && product.sizes.length > 0
+      ? product.sizes
+      : Array.isArray(product.specifications?.sizes)
+      ? product.specifications.sizes
+      : [];
+  const currentSize = selectedSize || (sizes.length > 0 ? sizes[0] : "");
+
   const relatedProducts = products
-    .filter(p => p.id !== product.id && (p.category_id === product.category_id || p.brand_id === product.brand_id))
+    .filter(
+      (p) =>
+        p.id !== product.id &&
+        (p.category_id === product.category_id || p.cat === product.cat || p.brand_id === product.brand_id)
+    )
     .slice(0, 4);
 
-  const isUsedOrLikeNew = product.condition === "كسر زيرو" || product.condition === "مستعمل";
+  const specs = product.specifications || {};
 
   return (
     <div className="pb-24">
       {/* Breadcrumbs */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
-        <nav className="flex items-center gap-2 text-xs font-semibold text-neutral-400 flex-wrap" aria-label="مسار التنقل">
-          <Link href="/" className="hover:text-emerald-700 transition-colors">الرئيسية</Link>
+        <nav
+          className="flex items-center gap-2 text-xs font-semibold text-neutral-400 flex-wrap"
+          aria-label="مسار التنقل"
+        >
+          <Link href="/" className="hover:text-emerald-700 transition-colors">
+            الرئيسية
+          </Link>
           <span>/</span>
-          <Link href="/shop" className="hover:text-emerald-700 transition-colors">المتجر</Link>
+          <Link href="/shop" className="hover:text-emerald-700 transition-colors">
+            المتجر
+          </Link>
           <span>/</span>
-          <Link href={`/shop?category=${encodeURIComponent(product.category_id || product.cat)}`} className="hover:text-emerald-700 transition-colors">
+          <Link
+            href={`/shop?category=${encodeURIComponent(product.category_id || product.cat || "")}`}
+            className="hover:text-emerald-700 transition-colors"
+          >
             {product.cat}
           </Link>
           <span>/</span>
@@ -212,7 +222,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       <section className="pt-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            
             {/* Gallery Column */}
             <div className="lg:col-span-6 space-y-4">
               <div
@@ -222,21 +231,21 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               >
                 <img
                   key={activeImgIndex}
-                  src={images[activeImgIndex] || product.image || "/img/mobile-concept-01.png"}
+                  src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
                   alt={product.name}
                   className="max-h-full max-w-full object-contain transition-all duration-300 hover:scale-105 animate-in fade-in zoom-in-95 cursor-zoom-in"
                   onClick={() => setIsLightboxOpen(true)}
                   title="انقر لتكبير ومعاينة الصورة كاملة"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = "/img/mobile-concept-01.png";
+                    (e.target as HTMLImageElement).src = "/img/placeholder.png";
                   }}
                 />
 
                 {/* Badges */}
                 <div className="absolute top-4 right-4 flex flex-col gap-1.5 z-10 pointer-events-none">
-                  {product.condition && (
+                  {product.badge_text && (
                     <Badge className="bg-lime-400 text-black font-extrabold text-xs hover:bg-lime-400 shadow-xs border-0">
-                      {product.condition}
+                      {product.badge_text}
                     </Badge>
                   )}
                   {discount > 0 && (
@@ -246,7 +255,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   )}
                 </div>
 
-                {/* Top Action Buttons (Wishlist + Zoom Lightbox) */}
+                {/* Top Action Buttons */}
                 <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
                   <button
                     type="button"
@@ -261,7 +270,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     aria-label="المفضلة"
                     title={isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}
                   >
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill={isFav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+                    <svg
+                      className="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill={isFav ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
                   </button>
@@ -282,7 +297,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </button>
                 </div>
 
-                {/* Navigation arrows if multiple images */}
                 {images.length > 1 && (
                   <>
                     <button
@@ -292,7 +306,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       aria-label="الصورة السابقة"
                       title="الصورة السابقة"
                     >
-                      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        className="w-6 h-6"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <polyline points="9 18 15 12 9 6"></polyline>
                       </svg>
                     </button>
@@ -304,12 +326,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       aria-label="الصورة التالية"
                       title="الصورة التالية"
                     >
-                      <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        className="w-6 h-6"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <polyline points="15 18 9 12 15 6"></polyline>
                       </svg>
                     </button>
 
-                    {/* Counter Pill */}
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900/85 hover:bg-neutral-900 text-white backdrop-blur-md text-xs font-bold shadow-lg transition-all border border-white/10">
                       <span className="text-[11px] tracking-wider select-none px-1">
                         صورة {activeImgIndex + 1} من {images.length}
@@ -319,7 +348,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 )}
               </div>
 
-              {/* Thumbnails Strip */}
               {images.length > 1 && (
                 <div className="flex items-center gap-3 overflow-x-auto py-2 px-1 scrollbar-thin">
                   {images.map((imgUrl, idx) => (
@@ -335,7 +363,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       aria-label={`عرض صورة ${idx + 1}`}
                     >
                       <LazyImage
-                        src={imgUrl || "/img/mobile-concept-01.png"}
+                        src={imgUrl || "/img/placeholder.png"}
                         alt={`${product.name} - ${idx + 1}`}
                         wrapperClassName="w-full h-full flex items-center justify-center bg-transparent"
                         className="w-full h-full object-contain"
@@ -348,8 +376,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
             {/* Details & Purchase Column */}
             <div className="lg:col-span-6 space-y-6">
-              
-              {/* Category, Brand, Stock */}
               <div className="flex items-center gap-2 flex-wrap">
                 {product.brand && (
                   <Badge variant="outline" className="text-xs font-bold text-neutral-800 border-neutral-200 bg-neutral-100">
@@ -359,25 +385,26 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <Badge variant="outline" className="text-xs font-bold text-neutral-800 border-neutral-200 bg-neutral-100">
                   {product.cat}
                 </Badge>
+                {specs.gender && (
+                  <Badge variant="outline" className="text-xs font-bold text-emerald-800 border-emerald-200 bg-emerald-50">
+                    {specs.gender}
+                  </Badge>
+                )}
                 <span className="text-xs text-emerald-700 font-extrabold flex items-center gap-1 mr-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                   متوفر بالمخزن وجاهز للشحن الفوري
                 </span>
               </div>
 
-              {/* Title & Sub */}
               <div>
                 <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 leading-tight">
                   {product.name}
                 </h1>
                 {product.sub && (
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-                    {product.sub}
-                  </p>
+                  <p className="text-xs sm:text-sm text-neutral-500 mt-1">{product.sub}</p>
                 )}
               </div>
 
-              {/* Rating */}
               <div className="flex items-center gap-2 text-xs text-neutral-600">
                 <span className="text-amber-500 font-bold tracking-wider text-sm">★★★★★</span>
                 <span className="font-extrabold text-neutral-900">{product.rating} / 5.0</span>
@@ -387,23 +414,45 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               {/* Price Box */}
               <div className="p-4 rounded-2xl bg-neutral-100/80 border border-neutral-200 space-y-1">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-3xl font-black text-neutral-900">
-                    {formatPrice(product.price)}
-                  </span>
+                  <span className="text-3xl font-black text-neutral-900">{formatPrice(product.price)}</span>
                   {Boolean(product.old_price && Number(product.old_price) > Number(product.price)) && (
-                    <s className="text-sm text-neutral-400 line-through">
-                      {formatPrice(product.old_price)}
-                    </s>
+                    <s className="text-sm text-neutral-400 line-through">{formatPrice(product.old_price)}</s>
                   )}
                 </div>
                 {discount > 0 && (
                   <div className="text-xs font-bold text-emerald-800">
-                    🎉 وفرت اليوم {formatPrice(Number(product.old_price) - Number(product.price))} مع معاينة وفحص مجاني قبل الدفع!
+                    🎉 وفرت اليوم {formatPrice(Number(product.old_price) - Number(product.price))} مع معاينة مجانية قبل الدفع!
                   </div>
                 )}
               </div>
 
-              {/* Color Selector with stock */}
+              {/* Optional Size Selector */}
+              {sizes.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-neutral-800">
+                    {product.category_id === "shoes" ? "مقاس الحذاء:" : "المقاس المتاح:"}{" "}
+                    <strong className="text-emerald-800">{currentSize}</strong>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {sizes.map((sz: string) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setSelectedSize(sz)}
+                        className={`min-w-[44px] px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition-all cursor-pointer ${
+                          currentSize === sz
+                            ? "border-lime-500 bg-lime-400 text-black shadow-xs"
+                            : "border-neutral-200 hover:border-neutral-400 text-neutral-700 bg-white"
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Optional Color Selector */}
               {colors.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-xs font-bold text-neutral-800">
@@ -435,62 +484,24 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Condition Inspection Report (Highlighted for Used / Like-New devices) */}
-              {isUsedOrLikeNew && (
-                <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-sky-950 flex items-center gap-1.5">
-                      <span>💎</span>
-                      <span>تقرير الفحص الفني المعتمد (حالة الجهاز: {product.condition})</span>
-                    </span>
-                    <span className="text-[10px] font-bold text-sky-700 bg-white px-2 py-0.5 rounded-full border border-sky-200">
-                      مفحوص ومضمون
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    {product.specifications?.battery_health && (
-                      <div className="p-2 rounded-xl bg-white border border-sky-100">
-                        <span className="text-[11px] text-neutral-400 block">صحة البطارية:</span>
-                        <strong className="text-emerald-700 font-black">{product.specifications.battery_health}</strong>
-                      </div>
-                    )}
-                    {product.specifications?.screen_condition && (
-                      <div className="p-2 rounded-xl bg-white border border-sky-100">
-                        <span className="text-[11px] text-neutral-400 block">حالة الشاشة:</span>
-                        <strong className="text-neutral-900 font-bold">{product.specifications.screen_condition}</strong>
-                      </div>
-                    )}
-                    {product.specifications?.frame_condition && (
-                      <div className="p-2 rounded-xl bg-white border border-sky-100">
-                        <span className="text-[11px] text-neutral-400 block">حالة الفريم والشاسيه:</span>
-                        <strong className="text-neutral-900 font-bold">{product.specifications.frame_condition}</strong>
-                      </div>
-                    )}
-                    {product.specifications?.repair_history && (
-                      <div className="p-2 rounded-xl bg-white border border-sky-100">
-                        <span className="text-[11px] text-neutral-400 block">حالة الصيانة والفتح:</span>
-                        <strong className="text-emerald-800 font-bold">{product.specifications.repair_history}</strong>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
               {/* Trust Box */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/60 text-xs text-emerald-950">
                 <div className="flex items-start gap-2.5">
                   <span className="text-base">🔍</span>
                   <div>
-                    <strong className="block font-bold">معاينة وفحص قبل الدفع:</strong>
-                    <span className="text-[11px] text-emerald-800">افتح العلبة وافحص السيريال والشاشة والبطارية أمام المندوب.</span>
+                    <strong className="block font-bold">معاينة كاملة قبل الدفع:</strong>
+                    <span className="text-[11px] text-emerald-800">
+                      افتح الشحنة وتأكد من الخامة والمقاس واللون وجودة التقفيل أمام المندوب.
+                    </span>
                   </div>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="text-base">🛡️</span>
+                  <span className="text-base">🔄</span>
                   <div>
-                    <strong className="block font-bold">ضمان معتمد:</strong>
-                    <span className="text-[11px] text-emerald-800">{product.specifications?.warranty || "ضمان محلي شامل مع استبدال فوري ضد عيوب الصناعة."}</span>
+                    <strong className="block font-bold">استبدال واسترجاع مرن:</strong>
+                    <span className="text-[11px] text-emerald-800">
+                      {specs.warranty || "إمكانية استبدال المقاس أو الاسترجاع خلال 14 يوماً بكل سهولة."}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -499,7 +510,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
                 <div className="flex flex-col">
                   <span className="text-xs font-bold text-neutral-800">الكمية المطلوبة:</span>
-                  <span className="text-[11px] text-neutral-500">حدد عدد الأجهزة التي تود حجزها</span>
+                  <span className="text-[11px] text-neutral-500">حدد عدد القطع التي تود طلبها</span>
                 </div>
                 <div className="flex items-center gap-3 bg-white border border-neutral-200 rounded-xl px-2 py-1 shadow-xs">
                   <button
@@ -529,19 +540,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="space-y-3 pt-2">
                 <Button
                   className="w-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-12 rounded-2xl text-base shadow-lg shadow-lime-400/25 transition-transform active:scale-[0.99] gap-2 cursor-pointer"
-                  onClick={() => addToCart(product, quantity, currentColor ? `لون: ${currentColor}` : "", currentColor)}
+                  onClick={() => addToCart(product, quantity, "", currentColor, currentSize)}
                 >
                   <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>أضف إلى السلة للمعاينة والشراء ({quantity})</span>
+                  <span>أضف إلى الحقيبة للمعاينة والشراء ({quantity})</span>
                 </Button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Button
                     className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold h-11 rounded-xl gap-2 shadow-sm cursor-pointer"
-                    onClick={() => sendDirectWhatsApp(product)}
+                    onClick={() => sendDirectWhatsApp(product, currentSize, currentColor)}
                   >
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                       <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"></path>
@@ -554,8 +565,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     onClick={() =>
                       openCheckoutWithProduct(product, {
                         qty: quantity,
-                        variant: currentColor ? `لون: ${currentColor}` : "",
                         color: currentColor,
+                        size: currentSize,
                       })
                     }
                   >
@@ -563,42 +574,39 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </Button>
                 </div>
               </div>
-
             </div>
-
           </div>
 
-          {/* Technical Specifications Section */}
+          {/* Fashion Details & Specifications Section */}
           <div className="mt-14 pt-10 border-t border-neutral-200">
             <h2 className="text-xl sm:text-2xl font-black text-neutral-900 mb-6">
-              المواصفات التقنية الكاملة للجهاز
+              تفاصيل ومواصفات القطعة
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { label: "الماركة والتصنيف:", val: `${product.brand || "أصلي"} · ${product.cat}` },
-                { label: "حالة الجهاز:", val: product.condition || "جديد" },
-                product.specifications?.ram ? { label: "الذاكرة العشوائية (RAM):", val: product.specifications.ram } : null,
-                product.specifications?.storage ? { label: "سعة التخزين الداخلية:", val: product.specifications.storage } : null,
-                product.specifications?.network ? { label: "شبكات الاتصال المدعومة:", val: product.specifications.network } : null,
-                product.specifications?.battery_health ? { label: "صحة البطارية:", val: product.specifications.battery_health } : null,
-                product.specifications?.warranty ? { label: "مدة ونوع الضمان:", val: product.specifications.warranty } : null,
-                product.specifications?.charging_power ? { label: "قدرة الشحن:", val: product.specifications.charging_power } : null,
-                product.specifications?.connection_type ? { label: "نوع الاتصال:", val: product.specifications.connection_type } : null,
-                product.specifications?.battery_life ? { label: "عمر البطارية:", val: product.specifications.battery_life } : null,
-                product.specifications?.compatible_device ? { label: "الأجهزة المتوافقة:", val: product.specifications.compatible_device } : null,
-              ].filter(Boolean).map((spec: any, i) => (
-                <div key={i} className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1">
-                  <span className="text-[11px] font-bold text-neutral-400 block">{spec.label}</span>
-                  <span className="text-xs font-bold text-neutral-800 leading-snug block">{spec.val}</span>
-                </div>
-              ))}
+                { label: "الماركة والتصنيف:", val: `${product.brand || "أوتفيت ستوديو"} · ${product.cat}` },
+                specs.material ? { label: "الخامة والنسيج:", val: specs.material } : null,
+                specs.fit ? { label: "القصة والتصميم:", val: specs.fit } : null,
+                specs.gender ? { label: "الفئة المناسبة:", val: specs.gender } : null,
+                specs.season ? { label: "الموسم:", val: specs.season } : null,
+                sizes.length > 0 ? { label: "المقاسات المتوفرة:", val: sizes.join(" · ") } : null,
+                specs.dimensions ? { label: "الأبعاد:", val: specs.dimensions } : null,
+                specs.care ? { label: "العناية والغسيل:", val: specs.care } : null,
+                specs.warranty ? { label: "الاستبدال والضمان:", val: specs.warranty } : null,
+              ]
+                .filter(Boolean)
+                .map((spec: any, i) => (
+                  <div key={i} className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1">
+                    <span className="text-[11px] font-bold text-neutral-400 block">{spec.label}</span>
+                    <span className="text-xs font-bold text-neutral-800 leading-snug block">{spec.val}</span>
+                  </div>
+                ))}
             </div>
 
-            {/* Full Detailed Description */}
             {(product.description || product.overview) && (
               <div className="mt-6 p-6 rounded-3xl bg-neutral-50 border border-neutral-200/80 space-y-2">
-                <h3 className="font-extrabold text-sm sm:text-base text-neutral-900">نظرة عامة وشرح تفصيلي</h3>
+                <h3 className="font-extrabold text-sm sm:text-base text-neutral-900">نظرة عامة ووصف المنتج</h3>
                 <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
                   {product.description || product.overview}
                 </p>
@@ -611,14 +619,21 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <ScrollReveal className="mt-14 pt-10 border-t border-neutral-200">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                  <Badge variant="outline" className="mb-2 text-xs font-bold text-emerald-800 border-emerald-300 bg-emerald-50">
-                    أجهزة قد تعجبك
+                  <Badge
+                    variant="outline"
+                    className="mb-2 text-xs font-bold text-emerald-800 border-emerald-300 bg-emerald-50"
+                  >
+                    قطع قد تعجبك
                   </Badge>
                   <h2 className="text-xl sm:text-2xl font-black text-neutral-900">
-                    أجهزة <span className="text-emerald-700">مشابهة</span> من نفس الفئة
+                    قطع <span className="text-emerald-700">مشابهة</span> من نفس الفئة
                   </h2>
                 </div>
-                <Button asChild variant="outline" className="border-neutral-300 rounded-full h-10 px-5 text-xs font-bold self-start sm:self-auto cursor-pointer">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-neutral-300 rounded-full h-10 px-5 text-xs font-bold self-start sm:self-auto cursor-pointer"
+                >
                   <Link href="/shop" className="flex items-center gap-2">
                     <span>تصفح كل التشكيلات</span>
                     <span>←</span>
@@ -627,13 +642,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-                {relatedProducts.map(p => (
+                {relatedProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
             </ScrollReveal>
           )}
-
         </div>
       </section>
 
@@ -644,7 +658,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           role="dialog"
           aria-modal="true"
         >
-          {/* Top Bar */}
           <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
             <div className="flex items-center gap-3">
               <span className="font-extrabold text-sm sm:text-base">{product.name}</span>
@@ -665,14 +678,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             </button>
           </div>
 
-          {/* Main Lightbox Image View with Large Arrows */}
           <div className="relative flex-1 flex items-center justify-center p-4">
             <img
-              src={images[activeImgIndex] || product.image || "/img/mobile-concept-01.png"}
+              src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
               alt={product.name}
               className="max-h-[75vh] max-w-[90vw] object-contain transition-all duration-300 drop-shadow-2xl"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = "/img/mobile-concept-01.png";
+                (e.target as HTMLImageElement).src = "/img/placeholder.png";
               }}
             />
 
@@ -705,7 +717,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             )}
           </div>
 
-          {/* Bottom Thumbnails Strip in Lightbox */}
           {images.length > 1 && (
             <div className="flex items-center justify-center gap-2 overflow-x-auto py-2 pt-4 border-t border-white/10">
               {images.map((imgUrl, idx) => (

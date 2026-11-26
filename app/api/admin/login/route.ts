@@ -20,12 +20,12 @@ export async function POST(req: Request) {
       req.headers.get("x-forwarded-proto") === "https";
 
     const cookieStore = await cookies();
-    cookieStore.set("mobile_admin_token", "mobile_authorized_session", {
+    cookieStore.set("outfit_admin_token", "outfit_authorized_session", {
       httpOnly: true,
       secure: isHttps,
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-      path: "/"
+      maxAge: 60 * 60 * 24 * 7,
+      path: "/",
     });
 
     return NextResponse.json({ success: true, message: "تم تسجيل الدخول بنجاح" });
@@ -37,10 +37,10 @@ export async function POST(req: Request) {
 export async function GET() {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("mobile_admin_token");
-    const isAuthenticated = token?.value === "mobile_authorized_session";
+    const token = cookieStore.get("outfit_admin_token");
+    const isAuthenticated = token?.value === "outfit_authorized_session";
     return NextResponse.json({ success: true, authenticated: isAuthenticated });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json({ success: false, authenticated: false });
   }
 }
