@@ -7,7 +7,7 @@ import { FASHION_CATEGORIES } from "../../lib/types";
 
 export default function Footer() {
   const { setIsWishlistOpen, settings, isSettingsLoaded } = useCart();
-  const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
+  const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "OUTFIT STORE";
   const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
   const description =

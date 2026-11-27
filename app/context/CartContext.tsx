@@ -639,7 +639,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function sendDirectWhatsApp(product: Product, size?: string, color?: string) {
     if (!product) return;
-    const num = settings.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
+    const num = (settings.whatsapp_number || "201131350988").replace(/\D/g, "") || "201131350988";
     const { variantLabel } = resolveProductDefaults(product, color, size);
     const detailsText = variantLabel ? ` (${variantLabel})` : "";
     const text = `مرحباً، أود الاستفسار وطلب *${product.name}*${detailsText} بسعر *${formatPrice(product.price)}* مع المعاينة قبل الاستلام.`;

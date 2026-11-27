@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { createOrder, getAllOrders } from "../../../lib/db";
+import { createOrder, getAllOrders, getStoreSettings } from "../../../lib/db";
+import { DEFAULT_STORE_SETTINGS } from "../../../lib/types";
 import { cookies } from "next/headers";
-
-const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
 
 export async function GET() {
   try {
@@ -36,10 +35,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const order = await createOrder(body);
+    const [order, settings] = await Promise.all([createOrder(body), getStoreSettings()]);
     if (!order) {
       return NextResponse.json({ success: false, error: "فشل حفظ الطلب" }, { status: 500 });
     }
+
+    const waNumber =
+      (settings?.whatsapp_number || DEFAULT_STORE_SETTINGS.whatsapp_number).replace(/\D/g, "") ||
+      "201131350988";
+    const storeName = settings?.store_name || DEFAULT_STORE_SETTINGS.store_name;
 
     let itemsList = "";
     if (Array.isArray(order.items)) {
@@ -51,7 +55,7 @@ export async function POST(req: Request) {
         .join("\n");
     }
 
-    const waMessage = `*طلب جديد من متجر أوتفيت ستور للأزياء* 🛍️
+    const waMessage = `*طلب جديد من ${storeName}* 🛍️
 *رقم مرجع الطلب:* #${order.order_ref}
 
 👤 *بيانات العميل:*
@@ -70,7 +74,7 @@ ${itemsList}
 
 طريقة الدفع: الدفع عند الاستلام بعد المعاينة`;
 
-    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+    const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`;
 
     return NextResponse.json(
       {

@@ -20,7 +20,7 @@ export default function Navbar() {
   } = useCart();
 
   const pathname = usePathname();
-  const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
+  const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "OUTFIT STORE";
   const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
 

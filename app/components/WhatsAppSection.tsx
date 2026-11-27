@@ -6,7 +6,7 @@ import { useCart } from "../context/CartContext";
 
 export default function WhatsAppSection() {
   const { settings } = useCart();
-  const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
+  const waNumber = settings?.whatsapp_number || "201131350988";
   const phoneNumber = settings?.phone_number || "0106 571 2366";
   const salesHours = settings?.sales_hours || "يومياً من 10:00 صباحاً حتى 11:00 مساءً";
 

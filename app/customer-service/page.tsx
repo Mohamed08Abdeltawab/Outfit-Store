@@ -7,7 +7,7 @@ import { WhatsAppIcon } from "../components/icons/SocialIcons";
 
 export default function CustomerServicePage() {
   const { settings } = useCart();
-  const waNumber = settings?.whatsapp_number || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201131350988";
+  const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "أوتفيت ستور";
   const salesHours = settings?.sales_hours || "يومياً من 10 صباحاً حتى 11 مساءً";
 
