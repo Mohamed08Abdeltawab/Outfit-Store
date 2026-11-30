@@ -160,7 +160,7 @@ export default function Navbar() {
               onClick={() => setIsCartOpen(true)}
               aria-label={`حقيبة التسوق (${totalCartCount})`}
               title="حقيبة التسوق"
-              className="relative flex items-center gap-1.5 h-10 px-2.5 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
+              className="relative hidden md:flex items-center gap-1.5 h-10 px-2.5 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
             >
               <ShoppingBag className="w-[19px] h-[19px] stroke-[1.6]" />
               {totalCartCount > 0 && (
