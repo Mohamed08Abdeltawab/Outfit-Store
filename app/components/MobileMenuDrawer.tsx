@@ -66,7 +66,7 @@ export default function MobileMenuDrawer() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 space-y-6">
           <div className="space-y-1">
             <span className="text-[11px] font-medium text-[#6B6963] block mb-2">
               الأقسام

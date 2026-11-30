@@ -55,7 +55,7 @@ export default function WishlistDrawer() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-4 divide-y divide-[#E7E5DF]">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 divide-y divide-[#E7E5DF]">
           {favProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12 px-4">
               <Heart className="w-10 h-10 text-[#6B6963] stroke-[1.2] mb-4" />
