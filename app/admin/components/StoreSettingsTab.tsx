@@ -1,9 +1,36 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/app/context/CartContext";
-import Image from "next/image";
+import {
+  Palette,
+  Coins,
+  Globe,
+  Truck,
+  CreditCard,
+  Image as ImageIcon,
+  Save,
+  RotateCcw,
+  Check,
+  AlertCircle,
+  Upload,
+  Trash2,
+  Pencil,
+  ChevronUp,
+  ChevronDown,
+  Plus,
+  X,
+  Eye,
+  Tag,
+  Phone,
+  Smartphone,
+  Gift,
+  Banknote,
+  Zap,
+  Printer,
+} from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/app/components/icons/SocialIcons";
+import { useAnimatedPresence, useOverlayBehavior } from "@/app/components/MotionPrimitives";
 import {
   StoreSettings,
   DEFAULT_STORE_SETTINGS,
@@ -12,9 +39,8 @@ import {
   PhoneCountryOption,
   PRESET_PHONE_COUNTRIES,
   formatCurrency,
-  CurrencyCode,
-  CurrencyFormat
 } from "@/lib/types";
+import { ADMIN_CARD_CLASS, ADMIN_INPUT_CLASS } from "./AdminTypes";
 
 interface StoreSettingsTabProps {
   initialSettings?: StoreSettings;
@@ -22,16 +48,28 @@ interface StoreSettingsTabProps {
   showToast?: (msg: string) => void;
 }
 
+type SettingsSubTab = "brand" | "localization" | "social" | "shipping" | "payment" | "theme";
+
+const COLOR_PRESETS = [
+  { name: "أسود أتيليه", hex: "#161615" },
+  { name: "بني كشمير", hex: "#6F5E4D" },
+  { name: "زيتوني داكن", hex: "#3D4F40" },
+  { name: "كحلي كلاسيكي", hex: "#1F2A37" },
+  { name: "عنابي فاخر", hex: "#9E2A2B" },
+  { name: "أخضر زمردي", hex: "#10B981" },
+  { name: "أزرق سماوي", hex: "#0284C7" },
+];
+
 export default function StoreSettingsTab({
   initialSettings,
   onSaved,
-  showToast
+  showToast,
 }: StoreSettingsTabProps) {
   const { updateSettings } = useCart();
   const [settings, setSettings] = useState<StoreSettings>(initialSettings || DEFAULT_STORE_SETTINGS);
   const [savedSettings, setSavedSettings] = useState<StoreSettings>(initialSettings || DEFAULT_STORE_SETTINGS);
-  const [subTab, setSubTab] = useState<"brand" | "localization" | "social" | "shipping" | "payment" | "theme">("brand");
-  
+  const [subTab, setSubTab] = useState<SettingsSubTab>("brand");
+
   const [isSaving, setIsSaving] = useState(false);
   const [notification, setNotification] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -40,41 +78,34 @@ export default function StoreSettingsTab({
   const [uploadingInstapayQR, setUploadingInstapayQR] = useState(false);
   const [uploadingHeroImg, setUploadingHeroImg] = useState(false);
 
-  // New shipping city modal / state
+  // Shipping city modal state
   const [showAddCityModal, setShowAddCityModal] = useState(false);
   const [newCity, setNewCity] = useState<Partial<ShippingCity>>({
     name: "",
     shipping: 60,
     days: "24-48 ساعة",
-    is_active: true
+    is_active: true,
   });
   const [editingCityIndex, setEditingCityIndex] = useState<number | null>(null);
 
-  // New hero slide modal / state
+  // Hero slide modal state
   const [showAddSlideModal, setShowAddSlideModal] = useState(false);
   const [editingSlideIndex, setEditingSlideIndex] = useState<number | null>(null);
   const [slideForm, setSlideForm] = useState<Partial<HeroSlide>>({
     image: "",
     title: "",
     subtitle: "",
-    badge: "جديد وحصري ⚡",
+    badge: "تشكيلة الموسم الجديد",
     button_text: "تصفح الكولكشن",
     button_link: "/shop",
-    is_active: true
+    is_active: true,
   });
 
   const [isLoadingSettings, setIsLoadingSettings] = useState(true);
 
   // Custom phone country state
   const [showAddPhoneCountry, setShowAddPhoneCountry] = useState(false);
-  const [newPhoneCountry, setNewPhoneCountry] = useState<{
-    name: string;
-    dial_code: string;
-    flag: string;
-    placeholder: string;
-    min_digits: number;
-    max_digits: number;
-  }>({
+  const [newPhoneCountry, setNewPhoneCountry] = useState({
     name: "",
     dial_code: "+",
     flag: "🌍",
@@ -83,10 +114,13 @@ export default function StoreSettingsTab({
     max_digits: 12,
   });
 
-  // Track unsaved changes
+  const { shouldRender: renderCityModal, state: cityModalState } = useAnimatedPresence(showAddCityModal, 220);
+  const { shouldRender: renderSlideModal, state: slideModalState } = useAnimatedPresence(showAddSlideModal, 220);
+  useOverlayBehavior(showAddCityModal, () => setShowAddCityModal(false));
+  useOverlayBehavior(showAddSlideModal, () => setShowAddSlideModal(false));
+
   const hasUnsavedChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 
-  // Always fetch fresh settings from database on mount (no-store)
   useEffect(() => {
     let isMounted = true;
     async function fetchFreshSettings() {
@@ -113,24 +147,17 @@ export default function StoreSettingsTab({
     };
   }, []);
 
-  // Flash notification helper
   function notify(type: "success" | "error", text: string) {
     setNotification({ type, text });
     if (showToast) showToast(text);
-    setTimeout(() => {
-      setNotification(null);
-    }, 4000);
+    setTimeout(() => setNotification(null), 4000);
   }
 
-  // Handle generic image upload to /api/upload
   async function handleImageUpload(file: File): Promise<string | null> {
     const formData = new FormData();
     formData.append("file", file);
     try {
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
       const data: any = await res.json();
       if (data.success && (data.url || (data.urls && data.urls[0]))) {
         return data.url || data.urls[0];
@@ -143,15 +170,12 @@ export default function StoreSettingsTab({
     }
   }
 
-  // Save Settings to Backend API
   async function handleSaveSettings() {
-    // Basic validation
     if (!settings.store_name.trim()) {
       notify("error", "اسم المتجر مطلوب.");
       setSubTab("brand");
       return;
     }
-
     if (settings.free_shipping_threshold < 0) {
       notify("error", "حد الشحن المجاني يجب أن يكون رقماً موجباً.");
       setSubTab("shipping");
@@ -183,12 +207,12 @@ export default function StoreSettingsTab({
                 secondary: data.settings.secondary_color,
               })
             );
-          } catch (e) {}
+          } catch {}
         }
         if (typeof updateSettings === "function") {
           updateSettings(data.settings);
         }
-        notify("success", "تم حفظ وتحديث كافة إعدادات المتجر في قاعدة البيانات بنجاح! ✓");
+        notify("success", "تم حفظ وتحديث كافة إعدادات المتجر بنجاح");
         if (onSaved) onSaved(data.settings);
       } else {
         notify("error", data.error || "فشل حفظ التعديلات");
@@ -200,7 +224,6 @@ export default function StoreSettingsTab({
     }
   }
 
-  // Reset to default settings
   function handleResetToDefaults() {
     if (window.confirm("هل أنت متأكد من استعادة كافة الإعدادات إلى القيم الافتراضية للمتجر؟")) {
       setSettings(DEFAULT_STORE_SETTINGS);
@@ -208,7 +231,6 @@ export default function StoreSettingsTab({
     }
   }
 
-  // Shipping city handlers
   function handleSaveCity() {
     if (!newCity.name?.trim()) {
       alert("يرجى إدخال اسم المحافظة أو المدينة");
@@ -221,7 +243,7 @@ export default function StoreSettingsTab({
         name: newCity.name.trim(),
         shipping: Number(newCity.shipping) || 0,
         days: newCity.days?.trim() || "24-48 ساعة",
-        is_active: newCity.is_active ?? true
+        is_active: newCity.is_active ?? true,
       };
     } else {
       currentCities.push({
@@ -229,7 +251,7 @@ export default function StoreSettingsTab({
         name: newCity.name.trim(),
         shipping: Number(newCity.shipping) || 0,
         days: newCity.days?.trim() || "24-48 ساعة",
-        is_active: newCity.is_active ?? true
+        is_active: newCity.is_active ?? true,
       });
     }
     setSettings({ ...settings, shipping_cities: currentCities });
@@ -247,16 +269,15 @@ export default function StoreSettingsTab({
 
   function handleToggleCityActive(index: number) {
     const updated = [...settings.shipping_cities];
-    updated[index].is_active = !updated[index].is_active;
+    updated[index] = { ...updated[index], is_active: !updated[index].is_active };
     setSettings({ ...settings, shipping_cities: updated });
   }
 
   function handleBulkToggleCities(active: boolean) {
-    const updated = settings.shipping_cities.map(c => ({ ...c, is_active: active }));
+    const updated = settings.shipping_cities.map((c) => ({ ...c, is_active: active }));
     setSettings({ ...settings, shipping_cities: updated });
   }
 
-  // Hero slide handlers
   function handleSaveSlide() {
     if (!slideForm.image?.trim()) {
       alert("يرجى رفع أو إدخال رابط صورة للبانر");
@@ -284,7 +305,7 @@ export default function StoreSettingsTab({
         button_text: slideForm.button_text?.trim() || "تصفح الكولكشن",
         button_link: slideForm.button_link?.trim() || "/shop",
         is_active: slideForm.is_active ?? true,
-        sort_order: currentSlides.length + 1
+        sort_order: currentSlides.length + 1,
       });
     }
     setSettings({ ...settings, hero_slides: currentSlides });
@@ -294,10 +315,10 @@ export default function StoreSettingsTab({
       image: "",
       title: "",
       subtitle: "",
-      badge: "جديد وحصري ⚡",
+      badge: "تشكيلة الموسم الجديد",
       button_text: "تصفح الكولكشن",
       button_link: "/shop",
-      is_active: true
+      is_active: true,
     });
   }
 
@@ -315,45 +336,45 @@ export default function StoreSettingsTab({
     const temp = updated[index];
     updated[index] = updated[targetIdx];
     updated[targetIdx] = temp;
-    // update sort_order
-    updated.forEach((s, idx) => { s.sort_order = idx + 1; });
+    updated.forEach((s, idx) => {
+      s.sort_order = idx + 1;
+    });
     setSettings({ ...settings, hero_slides: updated });
   }
 
-  // Color preset options
-  const COLOR_PRESETS = [
-    { name: "أخضر ليموني (الافتراضي)", hex: "#A3E635" },
-    { name: "أخضر زمردي", hex: "#10B981" },
-    { name: "أزرق سماوي", hex: "#0284C7" },
-    { name: "ذهبي ملكي", hex: "#D4AF37" },
-    { name: "بنفسجي كهربائي", hex: "#8B5CF6" },
-    { name: "برتقالي ناري", hex: "#F97316" },
-    { name: "أسود داكن", hex: "#111827" },
+  const SUBTABS: { id: SettingsSubTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: "brand", label: "الهوية والشعار", icon: Palette },
+    { id: "localization", label: "العملة والمنطقة", icon: Coins },
+    { id: "social", label: "التواصل والتسويق", icon: Globe },
+    { id: "shipping", label: "الشحن والمحافظات", icon: Truck },
+    { id: "payment", label: "طرق الدفع", icon: CreditCard },
+    { id: "theme", label: "المظهر وصور الهيرو", icon: ImageIcon },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Top Banner / Sticky Action Bar */}
-      <div className="bg-[#141c18] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-20 z-30 shadow-xl backdrop-blur-md">
+      {/* Top Action Bar */}
+      <div className={`${ADMIN_CARD_CLASS} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-black text-white">إعدادات المتجر وهوية العلامة التجارية</h2>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-lg font-extrabold text-[#161615]">إعدادات المتجر وهوية العلامة التجارية</h2>
             {isLoadingSettings ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-400/20 text-sky-300 border border-sky-400/40 animate-pulse">
-                جاري التحميل من قاعدة البيانات...
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F5F4F0] text-[#6B6963] border border-[#E7E5DF]">
+                جاري التحديث...
               </span>
             ) : hasUnsavedChanges ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40 animate-pulse">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                 تعديلات غير محفوظة
               </span>
             ) : (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-lime-400/15 text-lime-400 border border-lime-400/30">
-                متصل ومحدث مع قاعدة البيانات ✓
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <Check className="w-3 h-3" />
+                متزامن مع قاعدة البيانات
               </span>
             )}
           </div>
-          <p className="text-xs text-neutral-400 mt-1">
-            تحكم بكامل تفاصيل الهوية، الشعار، العملات، أسعار الشحن للمحافظات، بوابات الدفع، والألوان المنعكسة مباشرة على المتجر.
+          <p className="text-xs text-[#6B6963] mt-1">
+            تحكم في الشعار، العملات، أسعار الشحن للمحافظات، بوابات الدفع، وصور الواجهة الرئيسية.
           </p>
         </div>
 
@@ -361,121 +382,59 @@ export default function StoreSettingsTab({
           <button
             type="button"
             onClick={handleResetToDefaults}
-            className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F5F4F0] border border-[#E7E5DF] text-[#161615] text-xs font-bold transition-colors cursor-pointer"
           >
-            استعادة الافتراضي
+            <RotateCcw className="w-3.5 h-3.5 text-[#6B6963]" />
+            <span>استعادة الافتراضي</span>
           </button>
 
           <button
             type="button"
             onClick={handleSaveSettings}
             disabled={isSaving}
-            className="px-5 py-2 rounded-xl bg-lime-400 hover:bg-lime-500 disabled:opacity-50 text-black font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-lime-400/20 flex items-center gap-2 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] disabled:opacity-50 text-white font-bold text-xs sm:text-sm transition-colors shadow-xs cursor-pointer"
           >
-            {isSaving ? (
-              <>
-                <svg className="animate-spin h-4 w-4 text-black" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                </svg>
-                <span>جاري الحفظ...</span>
-              </>
-            ) : (
-              <>
-                <span>💾 حفظ التغييرات</span>
-              </>
-            )}
+            <Save className="w-4 h-4" />
+            <span>{isSaving ? "جاري الحفظ..." : "حفظ التغييرات"}</span>
           </button>
         </div>
       </div>
 
-      {/* Notification Toast */}
+      {/* Inline Notification */}
       {notification && (
         <div
-          className={`p-3.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+          className={`p-3.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 ${
             notification.type === "success"
-              ? "bg-lime-400/15 border border-lime-400/40 text-lime-400"
-              : "bg-rose-500/15 border border-rose-500/40 text-rose-300"
+              ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+              : "bg-red-50 border border-red-200 text-[#9E2A2B]"
           }`}
         >
-          <span>{notification.type === "success" ? "✓" : "⚠"}</span>
+          {notification.type === "success" ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
           <span>{notification.text}</span>
         </div>
       )}
 
       {/* Sub-Tabs Navigation */}
-      <div className="flex gap-1.5 sm:gap-2 border-b border-white/10 pb-2 overflow-x-auto scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setSubTab("brand")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "brand"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>🎨 الهوية والشعار</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab("localization")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "localization"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>💱 العملة والمنطقة</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab("social")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "social"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>🌐 منصات التواصل والتسويق</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab("shipping")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "shipping"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>🚚 الشحن والمحافظات</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab("payment")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "payment"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>💳 طرق الدفع والتحصيل</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSubTab("theme")}
-          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-            subTab === "theme"
-              ? "bg-lime-400/20 text-lime-400 border border-lime-400/40"
-              : "bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent"
-          }`}
-        >
-          <span>🖼️ المظهر وصور الهيرو</span>
-        </button>
+      <div className="flex gap-1.5 border-b border-[#E7E5DF] pb-3 overflow-x-auto scrollbar-none">
+        {SUBTABS.map((t) => {
+          const Icon = t.icon;
+          const active = subTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setSubTab(t.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer inline-flex items-center gap-2 border ${
+                active
+                  ? "bg-[#161615] text-white border-[#161615]"
+                  : "bg-white text-[#6B6963] border-[#E7E5DF] hover:text-[#161615] hover:bg-[#F5F4F0]"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ==================================================================== */}
@@ -484,87 +443,74 @@ export default function StoreSettingsTab({
       {subTab === "brand" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
-            {/* Card: Brand Text Info */}
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="text-lime-400 text-base">🏷️</span>
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+              <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+                <Tag className="w-4 h-4 text-[#6B6963]" />
                 <span>بيانات المتجر والوصف الرئيسي</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    اسم المتجر *
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">اسم المتجر *</label>
                   <input
                     type="text"
                     value={settings.store_name}
                     onChange={(e) => setSettings({ ...settings, store_name: e.target.value })}
-                    placeholder="مثال: OUTFIT STORE"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
+                    placeholder="مثال: OUTFIT"
+                    className={`${ADMIN_INPUT_CLASS} font-bold`}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">يظهر في رأس الموقع، الفوتر، وعناوين الفواتير.</span>
+                  <span className="text-[11px] text-[#6B6963] mt-1 block">يظهر في رأس الموقع، الفوتر، وعناوين الفواتير.</span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    الشعار اللفظي (Slogan / Tagline)
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">الشعار اللفظي (Tagline)</label>
                   <input
                     type="text"
                     value={settings.tagline}
                     onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                    placeholder="مثال: أزياء عصرية · أحذية · شنط وإكسسوارات"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    placeholder="أزياء عصرية · أحذية · إكسسوارات"
+                    className={ADMIN_INPUT_CLASS}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">شعار قصير يعبر عن نشاط المتجر يظهر بجوار اللوجو.</span>
+                  <span className="text-[11px] text-[#6B6963] mt-1 block">عبارة موجزة تعبر عن هوية العلامة التجارية.</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  الوصف العام للمتجر (Store Description / SEO)
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">الوصف العام للمتجر (SEO)</label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={settings.description}
                   onChange={(e) => setSettings({ ...settings, description: e.target.value })}
                   placeholder="اكتب نبذة تعريفية مختصرة عن المتجر..."
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 leading-relaxed"
+                  className={`${ADMIN_INPUT_CLASS} leading-relaxed`}
                 />
-                <span className="text-[10px] text-neutral-500 mt-1 block">
-                  يستخدم في الفوتر السفلي، صفحة من نحن، ومحركات البحث.
-                </span>
+                <span className="text-[11px] text-[#6B6963] mt-1 block">يستخدم في الفوتر السفلي ومحركات البحث.</span>
               </div>
             </div>
 
-            {/* Card: Logo Management */}
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="text-lime-400 text-base">🖼️</span>
+            {/* Logo Management */}
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+              <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+                <ImageIcon className="w-4 h-4 text-[#6B6963]" />
                 <span>شعار المتجر (Logo)</span>
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Main Logo (For Dark Background / Standard Header) */}
+                {/* Main Header Logo */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-white">اللوجو الرئيسي (Header Logo)</label>
-                    <span className="text-[10px] text-lime-400 font-medium">موصى به: 240×60 بكسل PNG/SVG</span>
+                    <label className="text-xs font-bold text-[#161615]">اللوجو الرئيسي (Header Logo)</label>
+                    <span className="text-[10px] text-[#6B6963]">PNG / SVG</span>
                   </div>
 
-                  <div className="border border-dashed border-white/20 rounded-xl p-4 bg-black/40 text-center flex flex-col items-center justify-center min-h-[140px] relative">
+                  <div className="border border-dashed border-[#D6D3CD] rounded-xl p-4 bg-[#F5F4F0] text-center flex flex-col items-center justify-center min-h-[140px]">
                     {settings.logo_url ? (
                       <div className="space-y-3">
-                        <div className="relative h-14 w-44 mx-auto flex items-center justify-center bg-white/5 rounded-lg p-2 border border-white/10">
-                          <img
-                            src={settings.logo_url}
-                            alt="Main Logo Preview"
-                            className="max-h-full max-w-full object-contain"
-                          />
+                        <div className="h-14 w-44 mx-auto flex items-center justify-center bg-white rounded-lg p-2 border border-[#E7E5DF]">
+                          <img src={settings.logo_url} alt="Main Logo" className="max-h-full max-w-full object-contain" />
                         </div>
                         <div className="flex items-center gap-2 justify-center">
-                          <label className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white cursor-pointer transition-colors">
+                          <label className="px-3 py-1 rounded-lg bg-white hover:bg-[#F5F4F0] border border-[#E7E5DF] text-[11px] font-bold text-[#161615] cursor-pointer transition-colors">
                             <span>استبدال الشعار</span>
                             <input
                               type="file"
@@ -583,7 +529,7 @@ export default function StoreSettingsTab({
                           <button
                             type="button"
                             onClick={() => setSettings({ ...settings, logo_url: "" })}
-                            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold transition-colors cursor-pointer"
+                            className="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#9E2A2B] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
                           >
                             حذف
                           </button>
@@ -591,10 +537,8 @@ export default function StoreSettingsTab({
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-neutral-400 flex items-center justify-center mx-auto text-xl">
-                          📁
-                        </div>
-                        <label className="inline-block px-4 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs cursor-pointer transition-all shadow-md">
+                        <Upload className="w-6 h-6 text-[#6B6963] mx-auto" />
+                        <label className="inline-block px-4 py-1.5 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs cursor-pointer transition-colors">
                           {uploadingLogo ? "جاري الرفع..." : "اختر صورة الشعار"}
                           <input
                             type="file"
@@ -611,42 +555,38 @@ export default function StoreSettingsTab({
                             }}
                           />
                         </label>
-                        <span className="text-[10px] text-neutral-500 block">PNG, SVG, WEBP مع خلفية شفافة</span>
+                        <span className="text-[10px] text-[#6B6963] block">يفضل خلفية شفافة بصيغة PNG أو SVG</span>
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <span className="text-[11px] text-neutral-400 block mb-1">أو أدخل رابط مباشر للصورة:</span>
+                    <span className="text-[11px] text-[#6B6963] block mb-1">أو رابط مباشر للصورة:</span>
                     <input
                       type="url"
                       value={settings.logo_url}
                       onChange={(e) => setSettings({ ...settings, logo_url: e.target.value })}
                       placeholder="https://example.com/logo.png"
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400"
+                      className={ADMIN_INPUT_CLASS}
                     />
                   </div>
                 </div>
 
-                {/* Dark / Secondary Logo */}
+                {/* Secondary / Print Logo */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-white">شعار بديل / الفواتير (Dark/Print Logo)</label>
-                    <span className="text-[10px] text-neutral-400">اختياري</span>
+                    <label className="text-xs font-bold text-[#161615]">شعار بديل / الفواتير</label>
+                    <span className="text-[10px] text-[#6B6963]">اختياري</span>
                   </div>
 
-                  <div className="border border-dashed border-white/20 rounded-xl p-4 bg-black/40 text-center flex flex-col items-center justify-center min-h-[140px] relative">
+                  <div className="border border-dashed border-[#D6D3CD] rounded-xl p-4 bg-[#F5F4F0] text-center flex flex-col items-center justify-center min-h-[140px]">
                     {settings.logo_dark_url ? (
                       <div className="space-y-3">
-                        <div className="relative h-14 w-44 mx-auto flex items-center justify-center bg-white rounded-lg p-2 border border-neutral-300">
-                          <img
-                            src={settings.logo_dark_url}
-                            alt="Dark Logo Preview"
-                            className="max-h-full max-w-full object-contain"
-                          />
+                        <div className="h-14 w-44 mx-auto flex items-center justify-center bg-white rounded-lg p-2 border border-[#E7E5DF]">
+                          <img src={settings.logo_dark_url} alt="Print Logo" className="max-h-full max-w-full object-contain" />
                         </div>
                         <div className="flex items-center gap-2 justify-center">
-                          <label className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white cursor-pointer transition-colors">
+                          <label className="px-3 py-1 rounded-lg bg-white hover:bg-[#F5F4F0] border border-[#E7E5DF] text-[11px] font-bold text-[#161615] cursor-pointer transition-colors">
                             <span>استبدال</span>
                             <input
                               type="file"
@@ -665,7 +605,7 @@ export default function StoreSettingsTab({
                           <button
                             type="button"
                             onClick={() => setSettings({ ...settings, logo_dark_url: "" })}
-                            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold transition-colors cursor-pointer"
+                            className="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#9E2A2B] border border-red-200 text-[11px] font-bold transition-colors cursor-pointer"
                           >
                             حذف
                           </button>
@@ -673,11 +613,9 @@ export default function StoreSettingsTab({
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-neutral-400 flex items-center justify-center mx-auto text-xl">
-                          🖨️
-                        </div>
-                        <label className="inline-block px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs cursor-pointer transition-all">
-                          {uploadingDarkLogo ? "جاري الرفع..." : "رفع شعار داكن / خلفية فاتحة"}
+                        <Printer className="w-6 h-6 text-[#6B6963] mx-auto" />
+                        <label className="inline-block px-4 py-1.5 rounded-xl bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] font-bold text-xs cursor-pointer transition-colors">
+                          {uploadingDarkLogo ? "جاري الرفع..." : "رفع شعار بديل"}
                           <input
                             type="file"
                             accept="image/*"
@@ -693,19 +631,19 @@ export default function StoreSettingsTab({
                             }}
                           />
                         </label>
-                        <span className="text-[10px] text-neutral-500 block">يصلح للفواتير المطبوعة أو الخلفيات البيضاء</span>
+                        <span className="text-[10px] text-[#6B6963] block">يصلح للفواتير المطبوعة أو الخلفيات الداكنة</span>
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <span className="text-[11px] text-neutral-400 block mb-1">أو أدخل رابط الشعار البديل:</span>
+                    <span className="text-[11px] text-[#6B6963] block mb-1">أو رابط الشعار البديل:</span>
                     <input
                       type="url"
                       value={settings.logo_dark_url || ""}
                       onChange={(e) => setSettings({ ...settings, logo_dark_url: e.target.value })}
-                      placeholder="https://example.com/logo-dark.png"
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400"
+                      placeholder="https://example.com/logo-alt.png"
+                      className={ADMIN_INPUT_CLASS}
                     />
                   </div>
                 </div>
@@ -713,45 +651,40 @@ export default function StoreSettingsTab({
             </div>
           </div>
 
-          {/* Sidebar / Live Preview Card */}
+          {/* Live Header Preview */}
           <div className="lg:col-span-4 space-y-5">
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 sticky top-40">
-              <span className="text-xs font-bold text-lime-400 block mb-3">👁️ معاينة حية لرأس المتجر (Header Preview)</span>
-              
-              <div className="bg-[#0d1210] border border-white/15 rounded-xl p-4 shadow-inner space-y-3">
+            <div className={`${ADMIN_CARD_CLASS} p-5 sticky top-24`}>
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#161615] mb-3">
+                <Eye className="w-4 h-4 text-[#6B6963]" />
+                <span>معاينة حية لرأس المتجر</span>
+              </div>
+
+              <div className="bg-white border border-[#E7E5DF] rounded-xl p-4 space-y-3">
                 <div className="flex items-center gap-3">
                   {settings.logo_url ? (
-                    <img
-                      src={settings.logo_url}
-                      alt={settings.store_name}
-                      className="h-10 max-w-[130px] object-contain"
-                    />
+                    <img src={settings.logo_url} alt={settings.store_name} className="h-9 max-w-[130px] object-contain" />
                   ) : (
-                    <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-lime-400 text-black shadow-md shadow-lime-400/20 shrink-0 font-black">
-                      🛍️
+                    <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#161615] text-white shrink-0 font-black text-xs">
+                      {(settings.store_name || "O").slice(0, 1).toUpperCase()}
                     </div>
                   )}
 
                   <div className="flex flex-col">
-                    <span className="font-extrabold text-base text-white tracking-wider leading-none">
-                      {settings.store_name}
+                    <span className="font-extrabold text-sm text-[#161615] tracking-wider leading-none">
+                      {settings.store_name || "OUTFIT"}
                     </span>
-                    <span className="text-[9px] font-bold text-neutral-400 tracking-wider mt-1">
-                      {settings.tagline}
-                    </span>
+                    <span className="text-[10px] font-medium text-[#6B6963] mt-1">{settings.tagline}</span>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 text-[11px] text-neutral-400 line-clamp-3">
+                <div className="pt-3 border-t border-[#E7E5DF] text-[11px] text-[#6B6963] line-clamp-3">
                   {settings.description}
                 </div>
               </div>
 
-              <div className="mt-4 p-3 bg-white/5 rounded-xl border border-white/5 text-[11px] text-neutral-300 space-y-1">
-                <div className="font-bold text-white">💡 نصيحة لتحسين مظهر المتجر:</div>
-                <p>
-                  استخدم شعاراً شفافاً بصيغة SVG أو PNG ليتناغم تماماً مع شريط التنقل الزجاجي والوضع الليلي المعتمد في التطبيق.
-                </p>
+              <div className="mt-4 p-3 bg-[#F5F4F0] rounded-xl border border-[#E7E5DF] text-[11px] text-[#6B6963] space-y-1">
+                <div className="font-bold text-[#161615]">نصيحة التصميم:</div>
+                <p>استخدم شعاراً أفقياً واضحاً بخلفية شفافة ليتناغم مع الشريط العلوي الأبيض للواجهة.</p>
               </div>
             </div>
           </div>
@@ -764,210 +697,121 @@ export default function StoreSettingsTab({
       {subTab === "localization" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-5">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="text-lime-400 text-base">💱</span>
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-5`}>
+              <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+                <Coins className="w-4 h-4 text-[#6B6963]" />
                 <span>إعدادات العملة وصيغ العرض</span>
               </h3>
 
-              {/* Currency Selector */}
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-2">
-                  العملة المعتمدة للمتجر (Store Currency) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-2">العملة المعتمدة للمتجر *</label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, currency: "EGP" })}
-                    className={`p-3.5 rounded-xl border text-right transition-all cursor-pointer ${
-                      settings.currency === "EGP"
-                        ? "bg-lime-400/20 border-lime-400 text-white shadow-md shadow-lime-400/10"
-                        : "bg-black/40 border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-black text-sm text-lime-400">🇪🇬 EGP</span>
-                      {settings.currency === "EGP" && <span className="text-lime-400">✓</span>}
-                    </div>
-                    <div className="font-bold text-xs text-white">الجنيه المصري</div>
-                    <div className="text-[10px] text-neutral-400 mt-0.5">العملة الأساسية (ج.م)</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, currency: "USD" })}
-                    className={`p-3.5 rounded-xl border text-right transition-all cursor-pointer ${
-                      settings.currency === "USD"
-                        ? "bg-lime-400/20 border-lime-400 text-white shadow-md shadow-lime-400/10"
-                        : "bg-black/40 border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-black text-sm text-lime-400">🇺🇸 USD</span>
-                      {settings.currency === "USD" && <span className="text-lime-400">✓</span>}
-                    </div>
-                    <div className="font-bold text-xs text-white">الدولار الأمريكي</div>
-                    <div className="text-[10px] text-neutral-400 mt-0.5">United States Dollar ($)</div>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setSettings({ ...settings, currency: "SAR" })}
-                    className={`p-3.5 rounded-xl border text-right transition-all cursor-pointer ${
-                      settings.currency === "SAR"
-                        ? "bg-lime-400/20 border-lime-400 text-white shadow-md shadow-lime-400/10"
-                        : "bg-black/40 border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-black text-sm text-lime-400">🇸🇦 SAR</span>
-                      {settings.currency === "SAR" && <span className="text-lime-400">✓</span>}
-                    </div>
-                    <div className="font-bold text-xs text-white">الريال السعودي</div>
-                    <div className="text-[10px] text-neutral-400 mt-0.5">Saudi Riyal (ر.س)</div>
-                  </button>
+                  {[
+                    { code: "EGP" as const, flag: "🇪🇬", name: "الجنيه المصري", sub: "العملة الأساسية (ج.م)" },
+                    { code: "USD" as const, flag: "🇺🇸", name: "الدولار الأمريكي", sub: "United States Dollar ($)" },
+                    { code: "SAR" as const, flag: "🇸🇦", name: "الريال السعودي", sub: "Saudi Riyal (ر.س)" },
+                  ].map((c) => {
+                    const active = settings.currency === c.code;
+                    return (
+                      <button
+                        key={c.code}
+                        type="button"
+                        onClick={() => setSettings({ ...settings, currency: c.code })}
+                        className={`p-3.5 rounded-xl border text-right transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#F5F4F0] border-[#161615] text-[#161615]"
+                            : "bg-white border-[#E7E5DF] text-[#6B6963] hover:bg-[#F5F4F0]/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-extrabold text-sm text-[#161615]">
+                            {c.flag} {c.code}
+                          </span>
+                          {active && <Check className="w-4 h-4 text-[#161615]" />}
+                        </div>
+                        <div className="font-bold text-xs text-[#161615]">{c.name}</div>
+                        <div className="text-[10px] text-[#6B6963] mt-0.5">{c.sub}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Currency Display Format */}
               <div className="pt-2">
-                <label className="block text-xs font-bold text-neutral-300 mb-2">
-                  طريقة وتنسيق ظهور العملة (Display Format) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-2">طريقة وتنسيق ظهور العملة *</label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label
-                    className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                      settings.currency_format === "symbol_after_arabic"
-                        ? "bg-lime-400/15 border-lime-400 text-white"
-                        : "bg-black/40 border-white/10 text-neutral-300 hover:bg-white/5"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="currency_format"
-                      checked={settings.currency_format === "symbol_after_arabic"}
-                      onChange={() => setSettings({ ...settings, currency_format: "symbol_after_arabic" })}
-                      className="mt-1 accent-lime-400"
-                    />
-                    <div>
-                      <div className="font-bold text-xs text-white">رمز عربي بعد السعر (موصى به)</div>
-                      <div className="text-[11px] text-lime-400 font-bold mt-1">
-                        مثال: {formatCurrency(250, { currency: settings.currency, currency_format: "symbol_after_arabic" })}
-                      </div>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                      settings.currency_format === "symbol_before_english"
-                        ? "bg-lime-400/15 border-lime-400 text-white"
-                        : "bg-black/40 border-white/10 text-neutral-300 hover:bg-white/5"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="currency_format"
-                      checked={settings.currency_format === "symbol_before_english"}
-                      onChange={() => setSettings({ ...settings, currency_format: "symbol_before_english" })}
-                      className="mt-1 accent-lime-400"
-                    />
-                    <div>
-                      <div className="font-bold text-xs text-white">رمز إنجليزي قبل السعر</div>
-                      <div className="text-[11px] text-lime-400 font-bold mt-1">
-                        مثال: {formatCurrency(250, { currency: settings.currency, currency_format: "symbol_before_english" })}
-                      </div>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                      settings.currency_format === "symbol_after_english"
-                        ? "bg-lime-400/15 border-lime-400 text-white"
-                        : "bg-black/40 border-white/10 text-neutral-300 hover:bg-white/5"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="currency_format"
-                      checked={settings.currency_format === "symbol_after_english"}
-                      onChange={() => setSettings({ ...settings, currency_format: "symbol_after_english" })}
-                      className="mt-1 accent-lime-400"
-                    />
-                    <div>
-                      <div className="font-bold text-xs text-white">رمز إنجليزي بعد السعر</div>
-                      <div className="text-[11px] text-lime-400 font-bold mt-1">
-                        مثال: {formatCurrency(250, { currency: settings.currency, currency_format: "symbol_after_english" })}
-                      </div>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${
-                      settings.currency_format === "symbol_before_arabic"
-                        ? "bg-lime-400/15 border-lime-400 text-white"
-                        : "bg-black/40 border-white/10 text-neutral-300 hover:bg-white/5"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="currency_format"
-                      checked={settings.currency_format === "symbol_before_arabic"}
-                      onChange={() => setSettings({ ...settings, currency_format: "symbol_before_arabic" })}
-                      className="mt-1 accent-lime-400"
-                    />
-                    <div>
-                      <div className="font-bold text-xs text-white">رمز عربي قبل السعر</div>
-                      <div className="text-[11px] text-lime-400 font-bold mt-1">
-                        مثال: {formatCurrency(250, { currency: settings.currency, currency_format: "symbol_before_arabic" })}
-                      </div>
-                    </div>
-                  </label>
+                  {[
+                    { fmt: "symbol_after_arabic" as const, title: "رمز عربي بعد السعر (موصى به)" },
+                    { fmt: "symbol_before_english" as const, title: "رمز إنجليزي قبل السعر" },
+                    { fmt: "symbol_after_english" as const, title: "رمز إنجليزي بعد السعر" },
+                    { fmt: "symbol_before_arabic" as const, title: "رمز عربي قبل السعر" },
+                  ].map((item) => {
+                    const checked = settings.currency_format === item.fmt;
+                    return (
+                      <label
+                        key={item.fmt}
+                        className={`p-3.5 rounded-xl border flex items-start gap-3 cursor-pointer transition-colors ${
+                          checked
+                            ? "bg-[#F5F4F0] border-[#161615] text-[#161615]"
+                            : "bg-white border-[#E7E5DF] text-[#6B6963] hover:bg-[#F5F4F0]/50"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="currency_format"
+                          checked={checked}
+                          onChange={() => setSettings({ ...settings, currency_format: item.fmt })}
+                          className="mt-1 accent-[#161615]"
+                        />
+                        <div>
+                          <div className="font-bold text-xs text-[#161615]">{item.title}</div>
+                          <div className="text-[11px] text-[#6B6963] font-bold mt-1">
+                            مثال: {formatCurrency(250, { currency: settings.currency, currency_format: item.fmt })}
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Optional Custom Currency Symbol */}
-              <div className="pt-2 border-t border-white/10">
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  رمز العملة المخصص (اختياري - يترك فارغاً لاستخدام الرمز القياسي للعملة)
+              <div className="pt-3 border-t border-[#E7E5DF]">
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">
+                  رمز العملة المخصص (اختياري)
                 </label>
                 <input
                   type="text"
                   value={settings.custom_currency_symbol || ""}
                   onChange={(e) => setSettings({ ...settings, custom_currency_symbol: e.target.value })}
-                  placeholder="مثال: ج.م أو USD أو ر.س أو $"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-mono"
+                  placeholder="مثال: ج.م أو USD أو ر.س"
+                  className={`${ADMIN_INPUT_CLASS} font-mono`}
                 />
-                <span className="text-[10px] text-neutral-500 mt-1 block">
-                  إذا أردت تخصيص رمز خاص لعملتك يتجاوز الرموز القياسية.
-                </span>
+                <span className="text-[11px] text-[#6B6963] mt-1 block">اتركه فارغاً لاستخدام الرمز القياسي للعملة.</span>
               </div>
             </div>
 
-            {/* Phone Country Codes Configuration */}
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <span className="text-lime-400 text-base">📱</span>
+            {/* Phone Country Codes */}
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-5`}>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E5DF] pb-3">
+                <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-[#6B6963]" />
                   <span>رموز دول الهاتف المسموحة عند الطلب</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowAddPhoneCountry(!showAddPhoneCountry)}
-                  className="px-3 py-1.5 rounded-lg bg-lime-400/15 border border-lime-400/40 text-lime-400 hover:bg-lime-400/25 text-xs font-bold transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] text-xs font-bold transition-colors cursor-pointer"
                 >
                   {showAddPhoneCountry ? "إغلاق" : "+ إضافة دولة مخصصة"}
                 </button>
               </div>
 
-              <p className="text-[11px] text-neutral-400 leading-relaxed">
-                حدّد الدول المسموح للعملاء بإدخال أرقام هواتفهم منها في نافذة إتمام الطلب. عند تفعيل أكثر من دولة، ستظهر قائمة منسدلة (`select`) لاختيار رمز الدولة تلقائياً.
+              <p className="text-xs text-[#6B6963] leading-relaxed">
+                حدّد الدول المسموح للعملاء بإدخال أرقام هواتفهم منها في نافذة إتمام الطلب.
               </p>
 
-              {/* Quick-add Presets */}
               <div>
-                <span className="block text-[11px] font-bold text-neutral-300 mb-2">
-                  إضافة سريعة لدول شائعة:
-                </span>
+                <span className="block text-xs font-bold text-[#161615] mb-2">إضافة سريعة لدول شائعة:</span>
                 <div className="flex flex-wrap gap-2">
                   {PRESET_PHONE_COUNTRIES.map((preset) => {
                     const currentList = settings.phone_countries || DEFAULT_STORE_SETTINGS.phone_countries || [];
@@ -985,73 +829,72 @@ export default function StoreSettingsTab({
                             phone_countries: [...currentList, { ...preset, is_active: true }],
                           });
                         }}
-                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition ${
+                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-colors ${
                           alreadyAdded
-                            ? "bg-white/5 border-white/10 text-neutral-500 cursor-not-allowed"
-                            : "bg-black/40 border-white/15 text-neutral-200 hover:border-lime-400 hover:text-lime-400 cursor-pointer"
+                            ? "bg-[#F5F4F0] border-[#E7E5DF] text-[#6B6963] opacity-60 cursor-not-allowed"
+                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615] cursor-pointer"
                         }`}
                       >
                         <span>{preset.flag}</span>
                         <span>{preset.name}</span>
-                        <span dir="ltr" className="font-mono text-[11px] text-lime-400/90">
+                        <span dir="ltr" className="font-mono text-[11px] text-[#6B6963]">
                           {preset.dial_code}
                         </span>
-                        {alreadyAdded && <span className="text-[10px] text-emerald-400">✓</span>}
+                        {alreadyAdded && <Check className="w-3 h-3 text-emerald-600" />}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Custom Country Form */}
               {showAddPhoneCountry && (
-                <div className="bg-black/40 border border-lime-400/30 rounded-xl p-4 space-y-3">
-                  <div className="text-xs font-bold text-lime-400">إضافة رمز دولة مخصص</div>
+                <div className="bg-[#F5F4F0] border border-[#E7E5DF] rounded-xl p-4 space-y-3">
+                  <div className="text-xs font-extrabold text-[#161615]">إضافة رمز دولة مخصص</div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">اسم الدولة *</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">اسم الدولة *</label>
                       <input
                         type="text"
                         value={newPhoneCountry.name}
                         onChange={(e) => setNewPhoneCountry({ ...newPhoneCountry, name: e.target.value })}
                         placeholder="مثال: العراق"
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                        className={ADMIN_INPUT_CLASS}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">رمز الدولة *</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">رمز الدولة *</label>
                       <input
                         type="text"
                         dir="ltr"
                         value={newPhoneCountry.dial_code}
                         onChange={(e) => setNewPhoneCountry({ ...newPhoneCountry, dial_code: e.target.value })}
                         placeholder="+964"
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-lime-400"
+                        className={`${ADMIN_INPUT_CLASS} font-mono`}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">العلم (Emoji)</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">العلم</label>
                       <input
                         type="text"
                         value={newPhoneCountry.flag}
                         onChange={(e) => setNewPhoneCountry({ ...newPhoneCountry, flag: e.target.value })}
                         placeholder="🇮🇶"
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                        className={ADMIN_INPUT_CLASS}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">مثال للرقم (Placeholder)</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">مثال للرقم</label>
                       <input
                         type="text"
                         dir="ltr"
                         value={newPhoneCountry.placeholder}
                         onChange={(e) => setNewPhoneCountry({ ...newPhoneCountry, placeholder: e.target.value })}
                         placeholder="07701234567"
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-lime-400"
+                        className={`${ADMIN_INPUT_CLASS} font-mono`}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">أقل عدد أرقام</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">أقل عدد أرقام</label>
                       <input
                         type="number"
                         min={5}
@@ -1060,11 +903,11 @@ export default function StoreSettingsTab({
                         onChange={(e) =>
                           setNewPhoneCountry({ ...newPhoneCountry, min_digits: Number(e.target.value) || 8 })
                         }
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                        className={ADMIN_INPUT_CLASS}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-neutral-300 mb-1">أقصى عدد أرقام</label>
+                      <label className="block text-[11px] font-bold text-[#6B6963] mb-1">أقصى عدد أرقام</label>
                       <input
                         type="number"
                         min={5}
@@ -1073,7 +916,7 @@ export default function StoreSettingsTab({
                         onChange={(e) =>
                           setNewPhoneCountry({ ...newPhoneCountry, max_digits: Number(e.target.value) || 12 })
                         }
-                        className="w-full bg-black/50 border border-white/15 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                        className={ADMIN_INPUT_CLASS}
                       />
                     </div>
                   </div>
@@ -1096,10 +939,7 @@ export default function StoreSettingsTab({
                           flag: newPhoneCountry.flag.trim() || "🌍",
                           placeholder: newPhoneCountry.placeholder.trim() || "123456789",
                           min_digits: Math.max(5, Math.min(15, newPhoneCountry.min_digits)),
-                          max_digits: Math.max(
-                            newPhoneCountry.min_digits,
-                            Math.min(15, newPhoneCountry.max_digits)
-                          ),
+                          max_digits: Math.max(newPhoneCountry.min_digits, Math.min(15, newPhoneCountry.max_digits)),
                           is_active: true,
                         };
                         setSettings({ ...settings, phone_countries: [...currentList, item] });
@@ -1113,7 +953,7 @@ export default function StoreSettingsTab({
                         });
                         setShowAddPhoneCountry(false);
                       }}
-                      className="px-4 py-2 rounded-lg bg-lime-400 text-black font-bold text-xs hover:bg-lime-300 transition cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-[#161615] text-white font-bold text-xs hover:bg-[#2d2d2b] transition-colors cursor-pointer"
                     >
                       إضافة للقائمة
                     </button>
@@ -1121,32 +961,29 @@ export default function StoreSettingsTab({
                 </div>
               )}
 
-              {/* Active / Configured Countries List */}
               <div className="space-y-2">
                 {(settings.phone_countries || DEFAULT_STORE_SETTINGS.phone_countries || []).map((country, idx, arr) => (
                   <div
                     key={country.id}
-                    className={`flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border transition ${
-                      country.is_active
-                        ? "bg-black/40 border-white/15"
-                        : "bg-black/20 border-white/5 opacity-60"
+                    className={`flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border transition-opacity ${
+                      country.is_active ? "bg-white border-[#E7E5DF]" : "bg-[#F5F4F0] border-[#E7E5DF] opacity-60"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <span className="text-xl">{country.flag}</span>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-white">{country.name}</span>
-                          <span dir="ltr" className="text-xs font-mono font-bold text-lime-400">
+                          <span className="text-xs font-bold text-[#161615]">{country.name}</span>
+                          <span dir="ltr" className="text-xs font-mono font-bold text-[#6B6963]">
                             {country.dial_code}
                           </span>
                           {idx === 0 && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-lime-400/15 text-lime-400 font-bold">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#161615] text-white font-bold">
                               الافتراضية
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-neutral-400 mt-0.5">
+                        <div className="text-[10px] text-[#6B6963] mt-0.5">
                           مثال: <span dir="ltr" className="font-mono">{country.placeholder}</span> · الطول:{" "}
                           {country.min_digits === country.max_digits
                             ? `${country.min_digits} أرقام`
@@ -1165,8 +1002,7 @@ export default function StoreSettingsTab({
                             updated.unshift(moved);
                             setSettings({ ...settings, phone_countries: updated });
                           }}
-                          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[10px] text-neutral-300 font-bold cursor-pointer"
-                          title="جعلها الخيار الافتراضي الأول"
+                          className="px-2.5 py-1 rounded-lg bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[10px] text-[#161615] font-bold cursor-pointer"
                         >
                           تعيين كافتراضي
                         </button>
@@ -1184,10 +1020,10 @@ export default function StoreSettingsTab({
                           );
                           setSettings({ ...settings, phone_countries: updated });
                         }}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
                           country.is_active
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                            : "bg-neutral-800 text-neutral-400 border border-white/10"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-[#F5F4F0] text-[#6B6963] border-[#E7E5DF]"
                         }`}
                       >
                         {country.is_active ? "مفعلة" : "معطلة"}
@@ -1199,11 +1035,9 @@ export default function StoreSettingsTab({
                             notify("error", "يجب أن تحتوي القائمة على دولة واحدة على الأقل");
                             return;
                           }
-                          const updated = arr.filter((c) => c.id !== country.id);
-                          setSettings({ ...settings, phone_countries: updated });
+                          setSettings({ ...settings, phone_countries: arr.filter((c) => c.id !== country.id) });
                         }}
-                        className="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-[11px] font-bold cursor-pointer"
-                        title="حذف"
+                        className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#9E2A2B] border border-red-200 text-[11px] font-bold cursor-pointer"
                       >
                         حذف
                       </button>
@@ -1214,191 +1048,171 @@ export default function StoreSettingsTab({
             </div>
           </div>
 
-          {/* Price Preview Simulator */}
+          {/* Price Simulator */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 sticky top-40 space-y-4">
-              <span className="text-xs font-bold text-lime-400 block">📊 محاكي عرض الأسعار في الواجهة:</span>
-
-              <div className="bg-black/50 border border-white/10 rounded-xl p-4 space-y-3 text-xs">
-                <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر تيشيرت أو كاب:</span>
-                  <span className="font-black text-white text-sm">{formatCurrency(350, settings)}</span>
+            <div className={`${ADMIN_CARD_CLASS} p-5 sticky top-24 space-y-4`}>
+              <span className="text-xs font-extrabold text-[#161615] block">معاينة عرض الأسعار في الواجهة</span>
+              <div className="bg-[#F5F4F0] border border-[#E7E5DF] rounded-xl p-4 space-y-3 text-xs">
+                <div className="flex justify-between items-center pb-2 border-b border-[#E7E5DF]">
+                  <span className="text-[#6B6963]">سعر تيشيرت أو كاب:</span>
+                  <span className="font-bold text-[#161615] text-sm">{formatCurrency(350, settings)}</span>
                 </div>
-
-                <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر بنطلون أو حذاء:</span>
-                  <span className="font-black text-white text-sm">{formatCurrency(2450, settings)}</span>
+                <div className="flex justify-between items-center pb-2 border-b border-[#E7E5DF]">
+                  <span className="text-[#6B6963]">سعر بنطلون أو حذاء:</span>
+                  <span className="font-bold text-[#161615] text-sm">{formatCurrency(1450, settings)}</span>
                 </div>
-
-                <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-neutral-400">سعر بدلة أو فستان سهرة:</span>
-                  <span className="font-black text-lime-400 text-base">{formatCurrency(54000, settings)}</span>
+                <div className="flex justify-between items-center pb-2 border-b border-[#E7E5DF]">
+                  <span className="text-[#6B6963]">سعر بدلة كاملة:</span>
+                  <span className="font-extrabold text-[#161615] text-base">{formatCurrency(4800, settings)}</span>
                 </div>
-
-                <div className="flex justify-between items-center pt-1 text-emerald-300">
-                  <span className="font-bold">إجمالي سلة الشراء:</span>
-                  <span className="font-black text-lg">{formatCurrency(56800, settings)}</span>
+                <div className="flex justify-between items-center pt-1 text-emerald-700">
+                  <span className="font-bold">إجمالي الطلب:</span>
+                  <span className="font-black text-base">{formatCurrency(6600, settings)}</span>
                 </div>
               </div>
-
-              <div className="text-[11px] text-neutral-400 leading-relaxed">
-                أي تغيير في العملة وتنسيق الرمز سيطبق تلقائياً وبشكل فوري على بطاقات المنتجات، سلة المشتريات، رسائل الواتساب، وصفحة الدفع.
-              </div>
+              <p className="text-[11px] text-[#6B6963] leading-relaxed">
+                أي تغيير في العملة وتنسيق الرمز يُطبق فوراً على بطاقات المنتجات، سلة التسوق، وصفحة الدفع.
+              </p>
             </div>
           </div>
         </div>
       )}
 
       {/* ==================================================================== */}
-      {/* SECTION 3: SOCIAL MEDIA & MARKETING */}
+      {/* SECTION 3: SOCIAL MEDIA & CONTACT */}
       {/* ==================================================================== */}
       {subTab === "social" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-6">
-            {/* Social Media Channels */}
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-5">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="text-lime-400 text-base">🌐</span>
-                <span>روابط وحسابات التواصل الاجتماعي (تظهر في رأس وفوتر الموقع)</span>
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+              <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+                <Globe className="w-4 h-4 text-[#6B6963]" />
+                <span>روابط وحسابات التواصل الاجتماعي</span>
               </h3>
 
               {/* Facebook */}
-              <div className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
+              <div className="bg-[#F5F4F0] border border-[#E7E5DF] rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#1877F2]/20 text-[#1877F2] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-[#1877F2]/15 text-[#1877F2] flex items-center justify-center">
                       <FacebookIcon className="w-4 h-4 fill-current" />
                     </div>
                     <div>
-                      <div className="font-bold text-xs text-white">صفحة فيسبوك (Facebook)</div>
-                      <div className="text-[10px] text-neutral-400">رابط الصفحة الرسمية للمتجر على فيسبوك</div>
+                      <div className="font-bold text-xs text-[#161615]">فيسبوك (Facebook)</div>
+                      <div className="text-[10px] text-[#6B6963]">رابط الصفحة الرسمية على فيسبوك</div>
                     </div>
                   </div>
-
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <span className="text-xs text-neutral-400 font-medium">
-                      {settings.social_facebook_enabled ? "ظاهر في المتجر" : "مخفي"}
+                    <span className="text-xs text-[#6B6963] font-medium">
+                      {settings.social_facebook_enabled ? "ظاهر" : "مخفي"}
                     </span>
                     <input
                       type="checkbox"
                       checked={settings.social_facebook_enabled}
                       onChange={(e) => setSettings({ ...settings, social_facebook_enabled: e.target.checked })}
-                      className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#161615] rounded cursor-pointer"
                     />
                   </label>
                 </div>
-
-                <div>
-                  <input
-                    type="url"
-                    value={settings.social_facebook}
-                    onChange={(e) => setSettings({ ...settings, social_facebook: e.target.value })}
-                    placeholder="https://facebook.com/yourpagelink"
-                    dir="ltr"
-                    className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
-                  />
-                </div>
+                <input
+                  type="url"
+                  value={settings.social_facebook}
+                  onChange={(e) => setSettings({ ...settings, social_facebook: e.target.value })}
+                  placeholder="https://facebook.com/yourpagelink"
+                  dir="ltr"
+                  className={ADMIN_INPUT_CLASS}
+                />
               </div>
 
               {/* Instagram */}
-              <div className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
+              <div className="bg-[#F5F4F0] border border-[#E7E5DF] rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center">
                       <InstagramIcon className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-bold text-xs text-white">إنستجرام (Instagram)</div>
-                      <div className="text-[10px] text-neutral-400">حساب المتجر على منصة إنستجرام للريلز والصور</div>
+                      <div className="font-bold text-xs text-[#161615]">إنستجرام (Instagram)</div>
+                      <div className="text-[10px] text-[#6B6963]">حساب المتجر للريلز والصور</div>
                     </div>
                   </div>
-
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <span className="text-xs text-neutral-400 font-medium">
-                      {settings.social_instagram_enabled ? "ظاهر في المتجر" : "مخفي"}
+                    <span className="text-xs text-[#6B6963] font-medium">
+                      {settings.social_instagram_enabled ? "ظاهر" : "مخفي"}
                     </span>
                     <input
                       type="checkbox"
                       checked={settings.social_instagram_enabled}
                       onChange={(e) => setSettings({ ...settings, social_instagram_enabled: e.target.checked })}
-                      className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#161615] rounded cursor-pointer"
                     />
                   </label>
                 </div>
-
-                <div>
-                  <input
-                    type="url"
-                    value={settings.social_instagram}
-                    onChange={(e) => setSettings({ ...settings, social_instagram: e.target.value })}
-                    placeholder="https://instagram.com/yourhandle"
-                    dir="ltr"
-                    className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
-                  />
-                </div>
+                <input
+                  type="url"
+                  value={settings.social_instagram}
+                  onChange={(e) => setSettings({ ...settings, social_instagram: e.target.value })}
+                  placeholder="https://instagram.com/yourhandle"
+                  dir="ltr"
+                  className={ADMIN_INPUT_CLASS}
+                />
               </div>
 
               {/* TikTok */}
-              <div className="bg-black/40 border border-white/10 rounded-xl p-4 space-y-3">
+              <div className="bg-[#F5F4F0] border border-[#E7E5DF] rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-neutral-900 border border-white/20 text-white flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-[#161615] text-white flex items-center justify-center">
                       <TikTokIcon className="w-4 h-4 fill-current" />
                     </div>
                     <div>
-                      <div className="font-bold text-xs text-white">تيك توك (TikTok)</div>
-                      <div className="text-[10px] text-neutral-400">قناة الفيديوهات وتنسيقات الأزياء على تيك توك</div>
+                      <div className="font-bold text-xs text-[#161615]">تيك توك (TikTok)</div>
+                      <div className="text-[10px] text-[#6B6963]">قناة الفيديوهات وتنسيقات الأزياء</div>
                     </div>
                   </div>
-
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <span className="text-xs text-neutral-400 font-medium">
-                      {settings.social_tiktok_enabled ? "ظاهر في المتجر" : "مخفي"}
+                    <span className="text-xs text-[#6B6963] font-medium">
+                      {settings.social_tiktok_enabled ? "ظاهر" : "مخفي"}
                     </span>
                     <input
                       type="checkbox"
                       checked={settings.social_tiktok_enabled}
                       onChange={(e) => setSettings({ ...settings, social_tiktok_enabled: e.target.checked })}
-                      className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#161615] rounded cursor-pointer"
                     />
                   </label>
                 </div>
-
-                <div>
-                  <input
-                    type="url"
-                    value={settings.social_tiktok}
-                    onChange={(e) => setSettings({ ...settings, social_tiktok: e.target.value })}
-                    placeholder="https://tiktok.com/@youraccount"
-                    dir="ltr"
-                    className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
-                  />
-                </div>
+                <input
+                  type="url"
+                  value={settings.social_tiktok}
+                  onChange={(e) => setSettings({ ...settings, social_tiktok: e.target.value })}
+                  placeholder="https://tiktok.com/@youraccount"
+                  dir="ltr"
+                  className={ADMIN_INPUT_CLASS}
+                />
               </div>
             </div>
 
-            {/* Direct Contact & Location Info */}
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-              <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-                <span className="text-lime-400 text-base">📞</span>
+            {/* Direct Contact */}
+            <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+              <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+                <Phone className="w-4 h-4 text-[#6B6963]" />
                 <span>أرقام التواصل وخدمة العملاء</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-neutral-300">
-                      رقم الواتساب الرسمي (بدون علامة +) *
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <span className="text-xs text-neutral-400 font-medium">
-                        {settings.whatsapp_enabled ? "ظاهر في المتجر" : "مخفي"}
+                    <label className="text-xs font-bold text-[#161615]">رقم الواتساب (بدون +) *</label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <span className="text-[11px] text-[#6B6963]">
+                        {settings.whatsapp_enabled ? "ظاهر" : "مخفي"}
                       </span>
                       <input
                         type="checkbox"
                         checked={settings.whatsapp_enabled}
                         onChange={(e) => setSettings({ ...settings, whatsapp_enabled: e.target.checked })}
-                        className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                        className="w-3.5 h-3.5 accent-[#161615] cursor-pointer"
                       />
                     </label>
                   </div>
@@ -1406,52 +1220,43 @@ export default function StoreSettingsTab({
                     type="text"
                     value={settings.whatsapp_number}
                     onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value })}
-                    placeholder="201131350988"
+                    placeholder="201000000000"
                     dir="ltr"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    className={ADMIN_INPUT_CLASS}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">يستخدم لتوجيه المحادثات وطلبات الشراء الفورية.</span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    هاتف المبيعات والاستفسارات
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">هاتف خدمة العملاء</label>
                   <input
                     type="text"
                     value={settings.phone_number}
                     onChange={(e) => setSettings({ ...settings, phone_number: e.target.value })}
-                    placeholder="0106 571 2366"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    placeholder="0100 000 0000"
+                    className={ADMIN_INPUT_CLASS}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">يظهر في الفوتر وصفحة خدمة العملاء.</span>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    مواعيد وساعات العمل
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">مواعيد وساعات العمل</label>
                   <input
                     type="text"
                     value={settings.sales_hours}
                     onChange={(e) => setSettings({ ...settings, sales_hours: e.target.value })}
                     placeholder="يومياً من 10:00 صباحاً حتى 11:00 مساءً"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    عنوان المقر الرئيسي / المعرض
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">عنوان المتجر / المقر</label>
                   <input
                     type="text"
                     value={settings.address_text}
                     onChange={(e) => setSettings({ ...settings, address_text: e.target.value })}
-                    placeholder="التجمع الخامس، شارع التسعين، القاهرة"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                    placeholder="القاهرة، مصر"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
@@ -1459,28 +1264,28 @@ export default function StoreSettingsTab({
           </div>
 
           <div className="lg:col-span-4 space-y-4">
-            <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 sticky top-40 space-y-4">
-              <span className="text-xs font-bold text-lime-400 block">📱 معاينة أزرار التواصل في الفوتر:</span>
-              <div className="p-4 bg-[#0d1210] rounded-xl border border-white/10 space-y-3">
-                <div className="text-xs text-neutral-300 font-bold">تابعنا وتواصل معنا:</div>
-                <div className="flex items-center gap-3">
+            <div className={`${ADMIN_CARD_CLASS} p-5 sticky top-24 space-y-4`}>
+              <span className="text-xs font-extrabold text-[#161615] block">معاينة روابط الفوتر</span>
+              <div className="p-4 bg-[#F5F4F0] rounded-xl border border-[#E7E5DF] space-y-3">
+                <div className="text-xs text-[#6B6963] font-bold">تابعنا وتواصل معنا:</div>
+                <div className="flex items-center gap-2.5">
                   {settings.social_facebook_enabled && (
-                    <div className="w-8 h-8 rounded-full bg-[#1877F2]/20 border border-[#1877F2]/40 text-[#1877F2] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white border border-[#E7E5DF] text-[#1877F2] flex items-center justify-center">
                       <FacebookIcon className="w-4 h-4 fill-current" />
                     </div>
                   )}
                   {settings.social_instagram_enabled && (
-                    <div className="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white border border-[#E7E5DF] text-rose-600 flex items-center justify-center">
                       <InstagramIcon className="w-4 h-4" />
                     </div>
                   )}
                   {settings.social_tiktok_enabled && (
-                    <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20 text-white flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white border border-[#E7E5DF] text-[#161615] flex items-center justify-center">
                       <TikTokIcon className="w-4 h-4 fill-current" />
                     </div>
                   )}
                   {settings.whatsapp_enabled && (
-                    <div className="w-8 h-8 rounded-full bg-[#25D366]/20 border border-[#25D366]/40 text-[#25D366] flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white border border-[#E7E5DF] text-[#25D366] flex items-center justify-center">
                       <WhatsAppIcon className="w-4 h-4 fill-current" />
                     </div>
                   )}
@@ -1496,29 +1301,27 @@ export default function StoreSettingsTab({
       {/* ==================================================================== */}
       {subTab === "shipping" && (
         <div className="space-y-6">
-          {/* Card: Free Shipping Threshold */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E7E5DF] pb-3">
               <div className="flex items-center gap-2">
-                <span className="text-lime-400 text-lg">🎁</span>
-                <h3 className="text-sm font-extrabold text-white">الشحن المجاني (Free Shipping Promotion)</h3>
+                <Gift className="w-4 h-4 text-[#6B6963]" />
+                <h3 className="text-sm font-extrabold text-[#161615]">الشحن المجاني التلقائي</h3>
               </div>
-
-              <label className="flex items-center gap-2 cursor-pointer bg-black/40 px-3 py-1.5 rounded-xl border border-white/10">
-                <span className="text-xs font-bold text-neutral-300">تفعيل الشحن المجاني التلقائي:</span>
+              <label className="flex items-center gap-2 cursor-pointer bg-[#F5F4F0] px-3 py-1.5 rounded-xl border border-[#E7E5DF]">
+                <span className="text-xs font-bold text-[#161615]">تفعيل الشحن المجاني:</span>
                 <input
                   type="checkbox"
                   checked={settings.free_shipping_enabled}
                   onChange={(e) => setSettings({ ...settings, free_shipping_enabled: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] rounded cursor-pointer"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  الحد الأدنى لقيمة الطلب المؤهلة للشحن المجاني ({settings.currency}) *
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">
+                  الحد الأدنى للشحن المجاني ({settings.currency}) *
                 </label>
                 <input
                   type="number"
@@ -1526,56 +1329,46 @@ export default function StoreSettingsTab({
                   step="50"
                   value={settings.free_shipping_threshold}
                   onChange={(e) => setSettings({ ...settings, free_shipping_threshold: Number(e.target.value) || 0 })}
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
+                  className={`${ADMIN_INPUT_CLASS} font-bold`}
                 />
-                <span className="text-[10px] text-neutral-500 mt-1 block">
-                  إذا وصل إجمالي سلة العميل لهذا المبلغ تصبح مصاريف الشحن 0 تلقائياً.
-                </span>
+                <span className="text-[11px] text-[#6B6963] mt-1 block">عند تجاوز هذا المبلغ تصبح رسوم الشحن 0 تلقائياً.</span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  رسالة الإشعار الترويجي في سلة الشراء
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">رسالة الشحن المجاني في السلة</label>
                 <input
                   type="text"
                   value={settings.free_shipping_message}
                   onChange={(e) => setSettings({ ...settings, free_shipping_message: e.target.value })}
-                  placeholder="شحن مجاني لكافة المحافظات للطلبات الأعلى من 5000 ج.م"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400"
+                  placeholder="شحن مجاني للطلبات الأعلى من الحد المحدد"
+                  className={ADMIN_INPUT_CLASS}
                 />
-                <span className="text-[10px] text-neutral-500 mt-1 block">
-                  تظهر في شريط تقدم الشحن المجاني بأعلى سلة التسوق.
-                </span>
               </div>
             </div>
           </div>
 
-          {/* Card: Governorates & Shipping Rates Dynamic Table */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E7E5DF] pb-4">
               <div>
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <span className="text-lime-400 text-base">🚚</span>
-                  <span>أسعار الشحن حسب المحافظات والمدن ({settings.shipping_cities.length})</span>
+                <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2">
+                  <Truck className="w-4 h-4 text-[#6B6963]" />
+                  <span>أسعار الشحن حسب المحافظات ({settings.shipping_cities.length})</span>
                 </h3>
-                <p className="text-xs text-neutral-400 mt-0.5">
-                  يمكنك إضافة مناطق ومدن جديدة، ضبط تكلفة التوصيل، وتفعيل أو تعطيل الشحن لمنطقة محددة.
-                </p>
+                <p className="text-xs text-[#6B6963] mt-0.5">إدارة المناطق وتكلفة التوصيل ومدة التسليم.</p>
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={() => handleBulkToggleCities(true)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-bold text-neutral-300 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[11px] font-bold text-[#161615] cursor-pointer"
                 >
                   تفعيل الكل
                 </button>
                 <button
                   type="button"
                   onClick={() => handleBulkToggleCities(false)}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-bold text-neutral-300 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[11px] font-bold text-[#161615] cursor-pointer"
                 >
                   تعطيل الكل
                 </button>
@@ -1586,53 +1379,46 @@ export default function StoreSettingsTab({
                     setNewCity({ name: "", shipping: 60, days: "24-48 ساعة", is_active: true });
                     setShowAddCityModal(true);
                   }}
-                  className="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs transition-colors cursor-pointer"
                 >
-                  <span>+</span>
-                  <span>إضافة مدينة / محافظة جديدة</span>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>إضافة محافظة</span>
                 </button>
               </div>
             </div>
 
-            {/* Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-right border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-neutral-400 text-xs">
-                    <th className="py-3 px-3">المحافظة / المدينة</th>
-                    <th className="py-3 px-3">تكلفة الشحن ({settings.currency})</th>
-                    <th className="py-3 px-3">مدة التوصيل التقديرية</th>
-                    <th className="py-3 px-3 text-center">الحالة</th>
-                    <th className="py-3 px-3 text-center">الإجراءات</th>
+                  <tr className="border-b border-[#E7E5DF] text-[#6B6963] text-xs bg-[#F5F4F0]/60">
+                    <th className="py-3 px-3 font-bold">المحافظة / المدينة</th>
+                    <th className="py-3 px-3 font-bold">تكلفة الشحن</th>
+                    <th className="py-3 px-3 font-bold">مدة التوصيل</th>
+                    <th className="py-3 px-3 text-center font-bold">الحالة</th>
+                    <th className="py-3 px-3 text-center font-bold">الإجراءات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 text-xs text-neutral-200">
+                <tbody className="divide-y divide-[#E7E5DF] text-xs">
                   {settings.shipping_cities.map((city, idx) => (
-                    <tr key={city.id || idx} className="hover:bg-white/5 transition-colors">
-                      <td className="py-3 px-3 font-bold text-white">
-                        {city.name}
-                      </td>
-                      <td className="py-3 px-3 font-extrabold text-lime-400">
-                        {formatCurrency(city.shipping, settings)}
-                      </td>
-                      <td className="py-3 px-3 text-neutral-400">
-                        {city.days}
-                      </td>
+                    <tr key={city.id || idx} className="hover:bg-[#F5F4F0]/50 transition-colors">
+                      <td className="py-3 px-3 font-bold text-[#161615]">{city.name}</td>
+                      <td className="py-3 px-3 font-extrabold text-[#161615]">{formatCurrency(city.shipping, settings)}</td>
+                      <td className="py-3 px-3 text-[#6B6963]">{city.days}</td>
                       <td className="py-3 px-3 text-center">
                         <button
                           type="button"
                           onClick={() => handleToggleCityActive(idx)}
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer transition-colors ${
                             city.is_active
-                              ? "bg-lime-400/20 text-lime-400 border border-lime-400/30"
-                              : "bg-white/10 text-neutral-400 border border-white/10"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-[#F5F4F0] text-[#6B6963] border-[#E7E5DF]"
                           }`}
                         >
-                          {city.is_active ? "نشط ومتاح ✓" : "مغلق مؤقتاً ✕"}
+                          {city.is_active ? "نشط" : "معطل"}
                         </button>
                       </td>
                       <td className="py-3 px-3 text-center">
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => {
@@ -1640,18 +1426,18 @@ export default function StoreSettingsTab({
                               setNewCity({ ...city });
                               setShowAddCityModal(true);
                             }}
-                            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] transition-colors cursor-pointer"
                             title="تعديل"
                           >
-                            ✏️
+                            <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteCity(idx)}
-                            className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#9E2A2B] transition-colors cursor-pointer"
                             title="حذف"
                           >
-                            🗑️
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
@@ -1669,81 +1455,74 @@ export default function StoreSettingsTab({
       {/* ==================================================================== */}
       {subTab === "payment" && (
         <div className="space-y-6">
-          {/* Method 1: Cash on Delivery (COD) */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          {/* COD */}
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
               <div className="flex items-center gap-2.5">
-                <span className="text-xl">💵</span>
+                <div className="w-9 h-9 rounded-xl bg-[#F5F4F0] border border-[#E7E5DF] flex items-center justify-center text-[#161615]">
+                  <Banknote className="w-4 h-4" />
+                </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">الدفع عند الاستلام (Cash on Delivery - COD)</h3>
-                  <span className="text-[11px] text-neutral-400">المعاينة والفحص قبل الدفع للمندوب</span>
+                  <h3 className="text-sm font-extrabold text-[#161615]">الدفع عند الاستلام (COD)</h3>
+                  <span className="text-[11px] text-[#6B6963]">المعاينة والفحص قبل الدفع للمندوب</span>
                 </div>
               </div>
-
-              <label className="flex items-center gap-2 cursor-pointer bg-black/40 px-3 py-1.5 rounded-xl border border-white/10">
-                <span className="text-xs font-bold text-neutral-300">
-                  {settings.payment_cod_enabled ? "مفعّل في المتجر" : "معطّل"}
+              <label className="flex items-center gap-2 cursor-pointer bg-[#F5F4F0] px-3 py-1.5 rounded-xl border border-[#E7E5DF]">
+                <span className="text-xs font-bold text-[#161615]">
+                  {settings.payment_cod_enabled ? "مفعّل" : "معطّل"}
                 </span>
                 <input
                   type="checkbox"
                   checked={settings.payment_cod_enabled}
                   onChange={(e) => setSettings({ ...settings, payment_cod_enabled: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] cursor-pointer"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  عنوان طريقة الدفع الظاهر للعميل
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">عنوان طريقة الدفع للعميل</label>
                 <input
                   type="text"
                   value={settings.payment_cod_title}
                   onChange={(e) => setSettings({ ...settings, payment_cod_title: e.target.value })}
-                  placeholder="الدفع عند الاستلام بعد المعاينة والفحص"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
+                  className={`${ADMIN_INPUT_CLASS} font-bold`}
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                  ملاحظات وتعليمات الفحص في صفحة الدفع
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1.5">ملاحظات وتعليمات الفحص</label>
                 <textarea
                   rows={2}
                   value={settings.payment_cod_notes}
                   onChange={(e) => setSettings({ ...settings, payment_cod_notes: e.target.value })}
-                  placeholder="لك كامل الحق في فتح الشحنة ومعاينة الخامة والمقاس..."
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 leading-relaxed"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
             </div>
           </div>
 
-          {/* Method 2: Vodafone Cash (E-Wallet) */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          {/* Vodafone Cash */}
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#E60000] text-white flex items-center justify-center font-bold text-sm">
+                <div className="w-9 h-9 rounded-xl bg-[#E60000] text-white flex items-center justify-center font-extrabold text-sm">
                   V
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">فودافون كاش والمحافظ الإلكترونية (Vodafone Cash)</h3>
-                  <span className="text-[11px] text-neutral-400">التحويل الفوري عبر محافظ الهواتف الذكية</span>
+                  <h3 className="text-sm font-extrabold text-[#161615]">فودافون كاش (Vodafone Cash)</h3>
+                  <span className="text-[11px] text-[#6B6963]">التحويل عبر المحافظ الإلكترونية</span>
                 </div>
               </div>
-
-              <label className="flex items-center gap-2 cursor-pointer bg-black/40 px-3 py-1.5 rounded-xl border border-white/10">
-                <span className="text-xs font-bold text-neutral-300">
-                  {settings.payment_vodafone_cash_enabled ? "مفعّل في المتجر" : "معطّل"}
+              <label className="flex items-center gap-2 cursor-pointer bg-[#F5F4F0] px-3 py-1.5 rounded-xl border border-[#E7E5DF]">
+                <span className="text-xs font-bold text-[#161615]">
+                  {settings.payment_vodafone_cash_enabled ? "مفعّل" : "معطّل"}
                 </span>
                 <input
                   type="checkbox"
                   checked={settings.payment_vodafone_cash_enabled}
                   onChange={(e) => setSettings({ ...settings, payment_vodafone_cash_enabled: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] cursor-pointer"
                 />
               </label>
             </div>
@@ -1751,105 +1530,85 @@ export default function StoreSettingsTab({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
               <div className="md:col-span-8 space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    رقم محفظة فودافون كاش لاستقبال المدفوعات *
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">رقم محفظة فودافون كاش *</label>
                   <input
                     type="text"
                     value={settings.payment_vodafone_cash_number}
                     onChange={(e) => setSettings({ ...settings, payment_vodafone_cash_number: e.target.value })}
-                    placeholder="مثال: 01012345678"
+                    placeholder="01012345678"
                     dir="ltr"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold tracking-widest text-right"
+                    className={`${ADMIN_INPUT_CLASS} font-bold text-right`}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">
-                    يظهر للعميل زر نسخ مباشر لرقم المحفظة عند اختيارها في صفحة الدفع.
-                  </span>
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    تعليمات التحويل وإثبات الدفع للعميل
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">تعليمات التحويل للعميل</label>
                   <textarea
                     rows={2}
                     value={settings.payment_vodafone_cash_instructions}
                     onChange={(e) => setSettings({ ...settings, payment_vodafone_cash_instructions: e.target.value })}
-                    placeholder="قم بالتحويل على رقم المحفظة وأرسل صورة رسالة التأكيد عبر واتساب..."
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 leading-relaxed"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
 
-              {/* QR Code Upload for Vodafone Cash */}
               <div className="md:col-span-4 space-y-2">
-                <label className="block text-xs font-bold text-neutral-300">
-                  كود الاستجابة السريعة (QR Code)
-                </label>
-                <div className="border border-dashed border-white/20 rounded-xl p-3 bg-black/40 text-center flex flex-col items-center justify-center min-h-[120px]">
+                <label className="block text-xs font-bold text-[#161615]">كود الاستجابة السريعة (QR)</label>
+                <div className="border border-dashed border-[#D6D3CD] rounded-xl p-3 bg-[#F5F4F0] text-center flex flex-col items-center justify-center min-h-[120px]">
                   {settings.payment_vodafone_cash_qr ? (
                     <div className="space-y-2">
-                      <img
-                        src={settings.payment_vodafone_cash_qr}
-                        alt="Vodafone Cash QR"
-                        className="w-20 h-20 object-contain rounded-lg mx-auto bg-white p-1"
-                      />
+                      <img src={settings.payment_vodafone_cash_qr} alt="Vodafone QR" className="w-20 h-20 object-contain rounded-lg mx-auto bg-white p-1 border border-[#E7E5DF]" />
                       <button
                         type="button"
                         onClick={() => setSettings({ ...settings, payment_vodafone_cash_qr: "" })}
-                        className="text-[11px] text-rose-400 hover:underline cursor-pointer block mx-auto"
+                        className="text-[11px] font-bold text-[#9E2A2B] hover:underline cursor-pointer block mx-auto"
                       >
                         حذف الكود
                       </button>
                     </div>
                   ) : (
-                    <div>
-                      <label className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold cursor-pointer transition-colors inline-block">
-                        {uploadingVodafoneQR ? "جاري الرفع..." : "رفع صورة QR"}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            setUploadingVodafoneQR(true);
-                            const url = await handleImageUpload(file);
-                            if (url) setSettings({ ...settings, payment_vodafone_cash_qr: url });
-                            setUploadingVodafoneQR(false);
-                          }}
-                        />
-                      </label>
-                      <span className="text-[10px] text-neutral-500 block mt-1">اختياري للمسح السريع</span>
-                    </div>
+                    <label className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] text-[11px] font-bold cursor-pointer inline-block">
+                      {uploadingVodafoneQR ? "جاري الرفع..." : "رفع صورة QR"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadingVodafoneQR(true);
+                          const url = await handleImageUpload(file);
+                          if (url) setSettings({ ...settings, payment_vodafone_cash_qr: url });
+                          setUploadingVodafoneQR(false);
+                        }}
+                      />
+                    </label>
                   )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Method 3: InstaPay */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          {/* InstaPay */}
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#5A287F] text-white flex items-center justify-center font-bold text-sm">
-                  ⚡
+                <div className="w-9 h-9 rounded-xl bg-[#5A287F] text-white flex items-center justify-center">
+                  <Zap className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">إنستاباي والتحويل اللحظي (InstaPay)</h3>
-                  <span className="text-[11px] text-neutral-400">التحويل البنكي اللحظي عبر شبكة المدفوعات اللحظية IPN</span>
+                  <h3 className="text-sm font-extrabold text-[#161615]">إنستاباي والتحويل اللحظي (InstaPay)</h3>
+                  <span className="text-[11px] text-[#6B6963]">التحويل البنكي اللحظي عبر IPN</span>
                 </div>
               </div>
-
-              <label className="flex items-center gap-2 cursor-pointer bg-black/40 px-3 py-1.5 rounded-xl border border-white/10">
-                <span className="text-xs font-bold text-neutral-300">
-                  {settings.payment_instapay_enabled ? "مفعّل في المتجر" : "معطّل"}
+              <label className="flex items-center gap-2 cursor-pointer bg-[#F5F4F0] px-3 py-1.5 rounded-xl border border-[#E7E5DF]">
+                <span className="text-xs font-bold text-[#161615]">
+                  {settings.payment_instapay_enabled ? "مفعّل" : "معطّل"}
                 </span>
                 <input
                   type="checkbox"
                   checked={settings.payment_instapay_enabled}
                   onChange={(e) => setSettings({ ...settings, payment_instapay_enabled: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] cursor-pointer"
                 />
               </label>
             </div>
@@ -1857,77 +1616,58 @@ export default function StoreSettingsTab({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
               <div className="md:col-span-8 space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    معرف إنستاباي (IPA Handle) أو رابط الدفع *
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">معرف إنستاباي (IPA Handle) *</label>
                   <input
                     type="text"
                     value={settings.payment_instapay_handle}
                     onChange={(e) => setSettings({ ...settings, payment_instapay_handle: e.target.value })}
-                    placeholder="مثال: outfitstore@instapay أو https://ipn.eg/..."
+                    placeholder="outfitstore@instapay"
                     dir="ltr"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-lime-400 font-bold text-right"
+                    className={`${ADMIN_INPUT_CLASS} font-bold text-right`}
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">
-                    يمكن للعميل نسخه بضغطة زر واحدة لإتمام التحويل المباشر في تطبيق إنستاباي.
-                  </span>
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1.5">
-                    تعليمات وإشعار التحويل للعميل
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1.5">تعليمات التحويل للعميل</label>
                   <textarea
                     rows={2}
                     value={settings.payment_instapay_instructions}
                     onChange={(e) => setSettings({ ...settings, payment_instapay_instructions: e.target.value })}
-                    placeholder="قم بالتحويل عبر تطبيق إنستاباي واحتفظ بإيصال العملية..."
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-lime-400 leading-relaxed"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
 
-              {/* QR Code Upload for InstaPay */}
               <div className="md:col-span-4 space-y-2">
-                <label className="block text-xs font-bold text-neutral-300">
-                  كود InstaPay QR Code
-                </label>
-                <div className="border border-dashed border-white/20 rounded-xl p-3 bg-black/40 text-center flex flex-col items-center justify-center min-h-[120px]">
+                <label className="block text-xs font-bold text-[#161615]">كود InstaPay QR</label>
+                <div className="border border-dashed border-[#D6D3CD] rounded-xl p-3 bg-[#F5F4F0] text-center flex flex-col items-center justify-center min-h-[120px]">
                   {settings.payment_instapay_qr ? (
                     <div className="space-y-2">
-                      <img
-                        src={settings.payment_instapay_qr}
-                        alt="InstaPay QR"
-                        className="w-20 h-20 object-contain rounded-lg mx-auto bg-white p-1"
-                      />
+                      <img src={settings.payment_instapay_qr} alt="InstaPay QR" className="w-20 h-20 object-contain rounded-lg mx-auto bg-white p-1 border border-[#E7E5DF]" />
                       <button
                         type="button"
                         onClick={() => setSettings({ ...settings, payment_instapay_qr: "" })}
-                        className="text-[11px] text-rose-400 hover:underline cursor-pointer block mx-auto"
+                        className="text-[11px] font-bold text-[#9E2A2B] hover:underline cursor-pointer block mx-auto"
                       >
                         حذف الكود
                       </button>
                     </div>
                   ) : (
-                    <div>
-                      <label className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold cursor-pointer transition-colors inline-block">
-                        {uploadingInstapayQR ? "جاري الرفع..." : "رفع صورة QR"}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            setUploadingInstapayQR(true);
-                            const url = await handleImageUpload(file);
-                            if (url) setSettings({ ...settings, payment_instapay_qr: url });
-                            setUploadingInstapayQR(false);
-                          }}
-                        />
-                      </label>
-                      <span className="text-[10px] text-neutral-500 block mt-1">اختياري للدفع السريع بالباركود</span>
-                    </div>
+                    <label className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] text-[11px] font-bold cursor-pointer inline-block">
+                      {uploadingInstapayQR ? "جاري الرفع..." : "رفع صورة QR"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadingInstapayQR(true);
+                          const url = await handleImageUpload(file);
+                          if (url) setSettings({ ...settings, payment_instapay_qr: url });
+                          setUploadingInstapayQR(false);
+                        }}
+                      />
+                    </label>
                   )}
                 </div>
               </div>
@@ -1937,151 +1677,112 @@ export default function StoreSettingsTab({
       )}
 
       {/* ==================================================================== */}
-      {/* SECTION 6: THEME & VISUAL APPEARANCE */}
+      {/* SECTION 6: THEME & HERO BANNERS */}
       {/* ==================================================================== */}
       {subTab === "theme" && (
         <div className="space-y-6">
-          {/* Card: Colors */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-5">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2 border-b border-white/10 pb-3">
-              <span className="text-lime-400 text-base">🎨</span>
-              <span>الألوان الرئيسية لثيم المتجر (Store Brand Colors)</span>
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-5`}>
+            <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2 border-b border-[#E7E5DF] pb-3">
+              <Palette className="w-4 h-4 text-[#6B6963]" />
+              <span>ألوان هوية المتجر</span>
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Primary Color */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-neutral-300">
-                  اللون الأساسي (Primary Brand Color) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615]">اللون الأساسي (Primary) *</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={settings.primary_color}
                     onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
-                    className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
+                    className="w-11 h-11 rounded-xl border border-[#E7E5DF] cursor-pointer bg-white p-0.5"
                   />
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={settings.primary_color}
-                      onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
-                      placeholder="#A3E635"
-                      dir="ltr"
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-lime-400"
-                    />
-                    <span className="text-[10px] text-neutral-500 mt-0.5 block">
-                      يتحكم في أزرار الشراء، الشارات الترويجية، وألوان التمييز الرئيسية.
-                    </span>
-                  </div>
+                  <input
+                    type="text"
+                    value={settings.primary_color}
+                    onChange={(e) => setSettings({ ...settings, primary_color: e.target.value })}
+                    dir="ltr"
+                    className={`${ADMIN_INPUT_CLASS} font-mono`}
+                  />
                 </div>
-
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] text-neutral-400 font-bold block">نماذج ألوان سريعة:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {COLOR_PRESETS.map((p) => (
-                      <button
-                        key={p.hex}
-                        type="button"
-                        onClick={() => setSettings({ ...settings, primary_color: p.hex })}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-white/10 hover:border-white/30 transition-all flex items-center gap-1.5 cursor-pointer"
-                        style={{ backgroundColor: `${p.hex}22`, color: p.hex }}
-                      >
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.hex }} />
-                        <span>{p.name.split(" ")[0]}</span>
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {COLOR_PRESETS.map((p) => (
+                    <button
+                      key={p.hex}
+                      type="button"
+                      onClick={() => setSettings({ ...settings, primary_color: p.hex })}
+                      className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#F5F4F0] hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: p.hex }} />
+                      <span>{p.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Secondary Color */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-neutral-300">
-                  اللون الثانوي (Secondary Color / Text Accent) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615]">اللون الثانوي (Secondary) *</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={settings.secondary_color}
                     onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
-                    className="w-12 h-12 rounded-xl border border-white/20 cursor-pointer bg-transparent"
+                    className="w-11 h-11 rounded-xl border border-[#E7E5DF] cursor-pointer bg-white p-0.5"
                   />
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={settings.secondary_color}
-                      onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
-                      placeholder="#10B981"
-                      dir="ltr"
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-lime-400"
-                    />
-                    <span className="text-[10px] text-neutral-500 mt-0.5 block">
-                      يتحكم في العناوين الثانوية والتدرجات والرموز الإرشادية.
-                    </span>
-                  </div>
+                  <input
+                    type="text"
+                    value={settings.secondary_color}
+                    onChange={(e) => setSettings({ ...settings, secondary_color: e.target.value })}
+                    dir="ltr"
+                    className={`${ADMIN_INPUT_CLASS} font-mono`}
+                  />
                 </div>
-
-                <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] text-neutral-400 font-bold block">نماذج ألوان سريعة:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {COLOR_PRESETS.map((p) => (
-                      <button
-                        key={p.hex}
-                        type="button"
-                        onClick={() => setSettings({ ...settings, secondary_color: p.hex })}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-white/10 hover:border-white/30 transition-all flex items-center gap-1.5 cursor-pointer"
-                        style={{ backgroundColor: `${p.hex}22`, color: p.hex }}
-                      >
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.hex }} />
-                        <span>{p.name.split(" ")[0]}</span>
-                      </button>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {COLOR_PRESETS.map((p) => (
+                    <button
+                      key={p.hex}
+                      type="button"
+                      onClick={() => setSettings({ ...settings, secondary_color: p.hex })}
+                      className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#F5F4F0] hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: p.hex }} />
+                      <span>{p.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Live Theme Preview Pill */}
-            <div className="p-4 rounded-xl bg-black/50 border border-white/10 flex flex-wrap items-center justify-between gap-4">
-              <span className="text-xs font-bold text-neutral-300">معاينة تأثير الألوان على الأزرار والشارات:</span>
+            <div className="p-4 rounded-xl bg-[#F5F4F0] border border-[#E7E5DF] flex flex-wrap items-center justify-between gap-4">
+              <span className="text-xs font-bold text-[#6B6963]">معاينة الأزرار والشارات:</span>
               <div className="flex items-center gap-3 flex-wrap">
                 <button
                   type="button"
                   style={{ backgroundColor: settings.primary_color }}
-                  className="px-4 py-2 rounded-xl text-black font-extrabold text-xs shadow-md pointer-events-none"
+                  className="px-4 py-2 rounded-xl text-white font-bold text-xs pointer-events-none"
                 >
-                  أضف إلى السلة 🛒
+                  أضف إلى الحقيبة
                 </button>
                 <span
-                  style={{ color: settings.primary_color, borderColor: `${settings.primary_color}55`, backgroundColor: `${settings.primary_color}15` }}
-                  className="px-3 py-1 rounded-full text-xs font-bold border"
+                  style={{ color: settings.secondary_color, borderColor: "#E7E5DF" }}
+                  className="px-3 py-1 rounded-full text-xs font-bold border bg-white"
                 >
                   استبدال مرن 14 يوم
-                </span>
-                <span
-                  style={{ color: settings.secondary_color }}
-                  className="text-xs font-bold"
-                >
-                  رابط ثانوي مخصص ←
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Card: Hero Banners Manager */}
-          <div className="bg-[#141c18] border border-white/10 rounded-2xl p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+          {/* Hero Banners */}
+          <div className={`${ADMIN_CARD_CLASS} p-5 space-y-4`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E7E5DF] pb-4">
               <div>
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <span className="text-lime-400 text-base">🖼️</span>
-                  <span>صور وبانرات الواجهة الرئيسية (Hero Banners) ({settings.hero_slides.length})</span>
+                <h3 className="text-sm font-extrabold text-[#161615] flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-[#6B6963]" />
+                  <span>صور وبانرات الواجهة الرئيسية ({settings.hero_slides.length})</span>
                 </h3>
-                <p className="text-xs text-neutral-400 mt-0.5">
-                  تحكم بالصور والبانرات الترويجية في أعلى الصفحة الرئيسية مع إمكانية الترتيب وإضافة نصوص وأزرار توجيه.
-                </p>
+                <p className="text-xs text-[#6B6963] mt-0.5">إدارة صور الكولكشن والعناوين الرئيسية في الواجهة.</p>
               </div>
-
               <button
                 type="button"
                 onClick={() => {
@@ -2090,60 +1791,50 @@ export default function StoreSettingsTab({
                     image: "",
                     title: "",
                     subtitle: "",
-                    badge: "أحدث تشكيلة أزياء لعام 2026",
+                    badge: "تشكيلة الموسم الجديد",
                     button_text: "تصفح الكولكشن",
                     button_link: "/shop",
-                    is_active: true
+                    is_active: true,
                   });
                   setShowAddSlideModal(true);
                 }}
-                className="px-4 py-2 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <span>+</span>
-                <span>إضافة بانر / شريحة هيرو جديدة</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>إضافة بانر جديد</span>
               </button>
             </div>
 
-            {/* Slides List */}
             {settings.hero_slides.length === 0 ? (
-              <div className="text-center py-8 text-neutral-500 text-xs">
-                لا توجد شرائح هيرو مضافة حالياً. اضغط على الزر أعلاه لإضافة أول بانر.
+              <div className="text-center py-8 text-[#6B6963] text-xs">
+                لا توجد شرائح هيرو مضافة حالياً.
               </div>
             ) : (
               <div className="space-y-3">
                 {settings.hero_slides.map((slide, idx) => (
                   <div
                     key={slide.id || idx}
-                    className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-white/20 transition-all"
+                    className="p-3.5 rounded-xl bg-[#F5F4F0]/60 border border-[#E7E5DF] flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0 relative flex items-center justify-center">
+                      <div className="w-16 h-16 rounded-xl bg-white border border-[#E7E5DF] overflow-hidden shrink-0 flex items-center justify-center">
                         {slide.image ? (
-                          <img
-                            src={slide.image}
-                            alt={slide.title || "Hero banner"}
-                            className="w-full h-full object-contain p-1"
-                          />
+                          <img src={slide.image} alt={slide.title || "Hero"} className="w-full h-full object-cover" />
                         ) : (
-                          <span className="text-xl">🖼️</span>
+                          <ImageIcon className="w-5 h-5 text-[#6B6963]" />
                         )}
                       </div>
-
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-xs text-white">
-                            {slide.title || "بانر بدون عنوان"}
-                          </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-extrabold text-xs text-[#161615]">{slide.title || "بانر بدون عنوان"}</span>
                           {slide.badge && (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] bg-lime-400/15 text-lime-400 border border-lime-400/30">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] bg-white text-[#161615] border border-[#E7E5DF] font-bold">
                               {slide.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-neutral-400 line-clamp-1 max-w-lg">
-                          {slide.subtitle || "بدون وصف إضافي"}
-                        </p>
-                        <div className="text-[10px] text-neutral-500 flex items-center gap-2">
+                        <p className="text-[11px] text-[#6B6963] line-clamp-1 max-w-lg">{slide.subtitle || "بدون وصف"}</p>
+                        <div className="text-[10px] text-[#6B6963] flex items-center gap-2">
                           <span>الزر: {slide.button_text || "تصفح"}</span>
                           <span>·</span>
                           <span dir="ltr">{slide.button_link || "/shop"}</span>
@@ -2151,45 +1842,41 @@ export default function StoreSettingsTab({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 justify-end shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-white/5">
-                      {/* Active toggle */}
+                    <div className="flex items-center gap-1.5 justify-end shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#E7E5DF]">
                       <button
                         type="button"
                         onClick={() => {
                           const updated = [...settings.hero_slides];
-                          updated[idx].is_active = !updated[idx].is_active;
+                          updated[idx] = { ...updated[idx], is_active: !updated[idx].is_active };
                           setSettings({ ...settings, hero_slides: updated });
                         }}
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer ${
                           slide.is_active
-                            ? "bg-lime-400/20 text-lime-400 border border-lime-400/30"
-                            : "bg-white/10 text-neutral-400 border border-white/10"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-white text-[#6B6963] border-[#E7E5DF]"
                         }`}
                       >
-                        {slide.is_active ? "نشط ومفعل ✓" : "معطل ✕"}
+                        {slide.is_active ? "نشط" : "معطل"}
                       </button>
 
-                      {/* Reorder buttons */}
                       <button
                         type="button"
                         disabled={idx === 0}
                         onClick={() => handleMoveSlide(idx, "up")}
-                        className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] disabled:opacity-30 text-[#161615] cursor-pointer"
                         title="تحريك لأعلى"
                       >
-                        ▲
+                        <ChevronUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         disabled={idx === settings.hero_slides.length - 1}
                         onClick={() => handleMoveSlide(idx, "down")}
-                        className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] disabled:opacity-30 text-[#161615] cursor-pointer"
                         title="تحريك لأسفل"
                       >
-                        ▼
+                        <ChevronDown className="w-3.5 h-3.5" />
                       </button>
-
-                      {/* Edit */}
                       <button
                         type="button"
                         onClick={() => {
@@ -2197,20 +1884,18 @@ export default function StoreSettingsTab({
                           setSlideForm({ ...slide });
                           setShowAddSlideModal(true);
                         }}
-                        className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white hover:bg-[#E7E5DF] border border-[#E7E5DF] text-[#161615] cursor-pointer"
                         title="تعديل"
                       >
-                        ✏️
+                        <Pencil className="w-3.5 h-3.5" />
                       </button>
-
-                      {/* Delete */}
                       <button
                         type="button"
                         onClick={() => handleDeleteSlide(idx)}
-                        className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs cursor-pointer"
+                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-[#9E2A2B] cursor-pointer"
                         title="حذف"
                       >
-                        🗑️
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -2224,38 +1909,43 @@ export default function StoreSettingsTab({
       {/* ==================================================================== */}
       {/* MODAL: ADD / EDIT SHIPPING CITY */}
       {/* ==================================================================== */}
-      {showAddCityModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#141c18] border border-white/15 rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl text-right space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-black text-white">
-                {editingCityIndex !== null ? "تعديل بيانات المحافظة / المدينة" : "إضافة محافظة أو مدينة جديدة"}
+      {renderCityModal && (
+        <div
+          data-state={cityModalState}
+          onClick={() => setShowAddCityModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overlay-fade"
+        >
+          <div
+            data-state={cityModalState}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-[#E7E5DF] rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl text-right space-y-4 modal-pop"
+          >
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
+              <h3 className="text-base font-extrabold text-[#161615]">
+                {editingCityIndex !== null ? "تعديل بيانات المحافظة" : "إضافة محافظة جديدة"}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddCityModal(false)}
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white grid place-items-center cursor-pointer text-xs"
+                className="w-8 h-8 rounded-full bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] grid place-items-center cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  اسم المحافظة أو المدينة *
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">اسم المحافظة أو المدينة *</label>
                 <input
                   type="text"
                   value={newCity.name || ""}
                   onChange={(e) => setNewCity({ ...newCity, name: e.target.value })}
                   placeholder="مثال: الغربية (طنطا)"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-400"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
+                <label className="block text-xs font-bold text-[#161615] mb-1">
                   تكلفة الشحن ({settings.currency}) *
                 </label>
                 <input
@@ -2264,49 +1954,42 @@ export default function StoreSettingsTab({
                   step="5"
                   value={newCity.shipping ?? 60}
                   onChange={(e) => setNewCity({ ...newCity, shipping: Number(e.target.value) || 0 })}
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
+                  className={`${ADMIN_INPUT_CLASS} font-bold`}
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  مدة التوصيل التقديرية
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">مدة التوصيل التقديرية</label>
                 <input
                   type="text"
                   value={newCity.days || ""}
                   onChange={(e) => setNewCity({ ...newCity, days: e.target.value })}
-                  placeholder="مثال: 24-48 ساعة أو 2-3 أيام"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-400"
+                  placeholder="24-48 ساعة"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
-
-              <div className="flex items-center gap-2 pt-1">
+              <label className="flex items-center gap-2 pt-1 cursor-pointer">
                 <input
                   type="checkbox"
-                  id="city_active"
                   checked={newCity.is_active ?? true}
                   onChange={(e) => setNewCity({ ...newCity, is_active: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] cursor-pointer"
                 />
-                <label htmlFor="city_active" className="text-xs text-white font-bold cursor-pointer">
-                  متاحة للشحن واستقبال الطلبات فوراً
-                </label>
-              </div>
+                <span className="text-xs text-[#161615] font-bold">متاحة للشحن فوراً</span>
+              </label>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-white/10">
+            <div className="flex items-center gap-2 pt-3 border-t border-[#E7E5DF]">
               <button
                 type="button"
                 onClick={handleSaveCity}
-                className="flex-1 py-2 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs transition-colors cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 {editingCityIndex !== null ? "حفظ التعديلات" : "إضافة المحافظة"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddCityModal(false)}
-                className="py-2 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-xl bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] font-bold text-xs transition-colors cursor-pointer"
               >
                 إلغاء
               </button>
@@ -2318,37 +2001,41 @@ export default function StoreSettingsTab({
       {/* ==================================================================== */}
       {/* MODAL: ADD / EDIT HERO SLIDE */}
       {/* ==================================================================== */}
-      {showAddSlideModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#141c18] border border-white/15 rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-right space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="text-base font-black text-white">
-                {editingSlideIndex !== null ? "تعديل شريحة البانر الرئيسي" : "إضافة شريحة بانر هيرو جديدة"}
+      {renderSlideModal && (
+        <div
+          data-state={slideModalState}
+          onClick={() => setShowAddSlideModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overlay-fade"
+        >
+          <div
+            data-state={slideModalState}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-[#E7E5DF] rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-2xl text-right space-y-4 max-h-[90vh] overflow-y-auto modal-pop"
+          >
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
+              <h3 className="text-base font-extrabold text-[#161615]">
+                {editingSlideIndex !== null ? "تعديل شريحة البانر" : "إضافة شريحة بانر جديدة"}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddSlideModal(false)}
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-white grid place-items-center cursor-pointer text-xs"
+                className="w-8 h-8 rounded-full bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] grid place-items-center cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3.5">
-              {/* Image Upload / URL */}
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  صورة البانر (Hero Image) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">صورة البانر *</label>
                 <div className="flex items-center gap-3">
                   {slideForm.image && (
-                    <div className="w-16 h-16 rounded-xl bg-white/5 border border-white/15 p-1 shrink-0 relative flex items-center justify-center overflow-hidden">
-                      <img src={slideForm.image} alt="Preview" className="w-full h-full object-contain" />
+                    <div className="w-16 h-16 rounded-xl bg-[#F5F4F0] border border-[#E7E5DF] p-1 shrink-0 overflow-hidden">
+                      <img src={slideForm.image} alt="Preview" className="w-full h-full object-cover rounded-lg" />
                     </div>
                   )}
-
                   <div className="flex-1 space-y-2">
-                    <label className="inline-block px-3.5 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs cursor-pointer transition-all">
+                    <label className="inline-block px-3.5 py-1.5 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs cursor-pointer transition-colors">
                       {uploadingHeroImg ? "جاري الرفع..." : "رفع صورة من الجهاز"}
                       <input
                         type="file"
@@ -2369,107 +2056,90 @@ export default function StoreSettingsTab({
                       type="url"
                       value={slideForm.image || ""}
                       onChange={(e) => setSlideForm({ ...slideForm, image: e.target.value })}
-                      placeholder="أو ضع رابط مباشر للصورة هنا..."
-                      className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-lime-400"
+                      placeholder="أو ضع رابط مباشر للصورة..."
+                      className={ADMIN_INPUT_CLASS}
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  الشارة العلوية (Badge Text)
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">الشارة العلوية</label>
                 <input
                   type="text"
                   value={slideForm.badge || ""}
                   onChange={(e) => setSlideForm({ ...slideForm, badge: e.target.value })}
-                  placeholder="مثال: أحدث تشكيلة أزياء وملابس 2026"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                  placeholder="تشكيلة الموسم الجديد"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  العنوان الرئيسي للبانر (Headline) *
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">العنوان الرئيسي *</label>
                 <input
                   type="text"
                   value={slideForm.title || ""}
                   onChange={(e) => setSlideForm({ ...slideForm, title: e.target.value })}
-                  placeholder="مثال: أناقة تصنع الفرق، وإطلالة تليق باختياراتك"
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-lime-400 font-bold"
+                  placeholder="تصاميم تجمع بين البساطة وجودة الخامات"
+                  className={`${ADMIN_INPUT_CLASS} font-bold`}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-neutral-300 mb-1">
-                  الوصف التوضيحي (Subtitle / Description)
-                </label>
+                <label className="block text-xs font-bold text-[#161615] mb-1">الوصف التوضيحي</label>
                 <textarea
                   rows={2}
                   value={slideForm.subtitle || ""}
                   onChange={(e) => setSlideForm({ ...slideForm, subtitle: e.target.value })}
-                  placeholder="اكتب نبذة ترويجية جذابة تظهر أسفل العنوان..."
-                  className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                  className={ADMIN_INPUT_CLASS}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1">
-                    نص زر الإجراء (Button CTA)
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1">نص الزر</label>
                   <input
                     type="text"
                     value={slideForm.button_text || ""}
                     onChange={(e) => setSlideForm({ ...slideForm, button_text: e.target.value })}
-                    placeholder="تصفح الكولكشن"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-bold text-neutral-300 mb-1">
-                    رابط الزر (Target URL)
-                  </label>
+                  <label className="block text-xs font-bold text-[#161615] mb-1">رابط الزر</label>
                   <input
                     type="text"
                     value={slideForm.button_link || ""}
                     onChange={(e) => setSlideForm({ ...slideForm, button_link: e.target.value })}
-                    placeholder="/shop أو /shop?category=tops"
                     dir="ltr"
-                    className="w-full bg-black/50 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-lime-400 text-right"
+                    className={ADMIN_INPUT_CLASS}
                   />
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <label className="flex items-center gap-2 pt-1 cursor-pointer">
                 <input
                   type="checkbox"
-                  id="slide_active"
                   checked={slideForm.is_active ?? true}
                   onChange={(e) => setSlideForm({ ...slideForm, is_active: e.target.checked })}
-                  className="w-4 h-4 accent-lime-400 rounded cursor-pointer"
+                  className="w-4 h-4 accent-[#161615] cursor-pointer"
                 />
-                <label htmlFor="slide_active" className="text-xs text-white font-bold cursor-pointer">
-                  عرض هذا البانر في الصفحة الرئيسية فوراً
-                </label>
-              </div>
+                <span className="text-xs text-[#161615] font-bold">عرض هذا البانر في الواجهة الرئيسية</span>
+              </label>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-white/10">
+            <div className="flex items-center gap-2 pt-3 border-t border-[#E7E5DF]">
               <button
                 type="button"
                 onClick={handleSaveSlide}
-                className="flex-1 py-2 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs transition-colors cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#161615] hover:bg-[#2d2d2b] text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 {editingSlideIndex !== null ? "حفظ تعديلات البانر" : "إضافة البانر"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddSlideModal(false)}
-                className="py-2 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-xl bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] font-bold text-xs transition-colors cursor-pointer"
               >
                 إلغاء
               </button>
