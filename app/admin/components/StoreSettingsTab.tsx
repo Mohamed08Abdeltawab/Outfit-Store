@@ -743,8 +743,6 @@ export default function StoreSettingsTab({
                   {[
                     { fmt: "symbol_after_arabic" as const, title: "رمز عربي بعد السعر (موصى به)" },
                     { fmt: "symbol_before_english" as const, title: "رمز إنجليزي قبل السعر" },
-                    { fmt: "symbol_after_english" as const, title: "رمز إنجليزي بعد السعر" },
-                    { fmt: "symbol_before_arabic" as const, title: "رمز عربي قبل السعر" },
                   ].map((item) => {
                     const checked = settings.currency_format === item.fmt;
                     return (
@@ -773,20 +771,6 @@ export default function StoreSettingsTab({
                     );
                   })}
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-[#E7E5DF]">
-                <label className="block text-xs font-bold text-[#161615] mb-1.5">
-                  رمز العملة المخصص (اختياري)
-                </label>
-                <input
-                  type="text"
-                  value={settings.custom_currency_symbol || ""}
-                  onChange={(e) => setSettings({ ...settings, custom_currency_symbol: e.target.value })}
-                  placeholder="مثال: ج.م أو USD أو ر.س"
-                  className={`${ADMIN_INPUT_CLASS} font-mono`}
-                />
-                <span className="text-[11px] text-[#6B6963] mt-1 block">اتركه فارغاً لاستخدام الرمز القياسي للعملة.</span>
               </div>
             </div>
 
