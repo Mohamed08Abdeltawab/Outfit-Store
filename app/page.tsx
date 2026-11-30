@@ -34,7 +34,7 @@ export default function HomePage() {
       setCurrentSlideIdx((prev) => (prev + 1) % activeHeroSlides.length);
     }, 6500);
     return () => clearInterval(slideTimer);
-  }, [activeHeroSlides.length]);
+  }, [activeHeroSlides.length, currentSlideIdx]);
 
   const activeSlide = activeHeroSlides[currentSlideIdx] || defaultHeroSlide;
 
@@ -128,19 +128,31 @@ export default function HomePage() {
 
                 {activeHeroSlides.length > 1 && (
                   <div className="flex items-center gap-2 pt-4">
-                    {activeHeroSlides.map((_, sIdx) => (
-                      <button
-                        key={sIdx}
-                        type="button"
-                        onClick={() => setCurrentSlideIdx(sIdx)}
-                        className={`h-0.5 transition-all duration-300 cursor-pointer ${
-                          sIdx === currentSlideIdx
-                            ? "w-8 bg-brand-primary"
-                            : "w-4 bg-[#D4D1C8] hover:bg-[#6B6963]"
-                        }`}
-                        aria-label={`شريحة ${sIdx + 1}`}
-                      />
-                    ))}
+                    {(() => {
+                      const maxIndicators = 3;
+                      const startIdx = Math.min(
+                        Math.max(0, currentSlideIdx - 1),
+                        Math.max(0, activeHeroSlides.length - maxIndicators)
+                      );
+                      return activeHeroSlides
+                        .slice(startIdx, startIdx + maxIndicators)
+                        .map((_, offset) => {
+                          const sIdx = startIdx + offset;
+                          return (
+                            <button
+                              key={sIdx}
+                              type="button"
+                              onClick={() => setCurrentSlideIdx(sIdx)}
+                              className={`h-0.5 transition-all duration-300 cursor-pointer ${
+                                sIdx === currentSlideIdx
+                                  ? "w-8 bg-brand-primary"
+                                  : "w-4 bg-[#D4D1C8] hover:bg-[#6B6963]"
+                              }`}
+                              aria-label={`شريحة ${sIdx + 1}`}
+                            />
+                          );
+                        });
+                    })()}
                   </div>
                 )}
               </div>
