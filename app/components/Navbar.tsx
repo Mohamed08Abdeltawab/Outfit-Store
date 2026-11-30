@@ -22,8 +22,8 @@ function NavbarLinks() {
           ? "text-[#9E2A2B] font-semibold after:bg-[#9E2A2B] after:scale-x-100"
           : "text-[#9E2A2B]/85 hover:text-[#9E2A2B] after:bg-[#9E2A2B] after:scale-x-0 hover:after:scale-x-100"
         : active
-        ? "text-[#161615] font-semibold after:bg-[#161615] after:scale-x-100"
-        : "text-[#6B6963] hover:text-[#161615] after:bg-[#161615] after:scale-x-0 hover:after:scale-x-100"
+        ? "text-brand-primary font-semibold after:bg-[var(--brand-primary,#161615)] after:scale-x-100"
+        : "text-[#6B6963] hover:text-brand-primary after:bg-[var(--brand-primary,#161615)] after:scale-x-0 hover:after:scale-x-100"
     }`;
 
   return (
@@ -84,7 +84,7 @@ export default function Navbar() {
       id="siteHeader"
     >
       {showAnnouncement && (
-        <div className="bg-[#161615] text-white text-[11px] font-medium py-1.5 px-4 text-center tracking-wide">
+        <div className="bg-brand-primary text-[11px] font-medium py-1.5 px-4 text-center tracking-wide transition-colors">
           <span>{announcementText}</span>
         </div>
       )}
@@ -148,7 +148,7 @@ export default function Navbar() {
               {wishlist.length > 0 && (
                 <span
                   key={wishlist.length}
-                  className="animate-badge-pop absolute top-1.5 left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none"
+                  className="animate-badge-pop absolute top-1.5 left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-brand-primary text-[10px] font-semibold flex items-center justify-center leading-none"
                 >
                   {wishlist.length}
                 </span>
@@ -166,7 +166,7 @@ export default function Navbar() {
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
-                  className="animate-badge-pop min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none"
+                  className="animate-badge-pop min-w-[18px] h-[18px] px-1 rounded-full bg-brand-primary text-[10px] font-semibold flex items-center justify-center leading-none"
                 >
                   {totalCartCount}
                 </span>

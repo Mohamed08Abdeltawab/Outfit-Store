@@ -114,7 +114,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </button>
           <button
             type="button"
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-[#161615] text-white shadow-xs active:scale-90 transition-transform duration-150 cursor-pointer"
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-brand-primary hover:bg-brand-primary shadow-xs active:scale-90 transition-transform duration-150 cursor-pointer"
             title="إضافة سريعة"
             aria-label="إضافة سريعة إلى الحقيبة"
             onClick={(e) => {
@@ -145,7 +145,7 @@ export default function ProductCard({ product }: { product: Product }) {
                       e.stopPropagation();
                       addToCart(product, 1, "", undefined, sz);
                     }}
-                    className="min-w-[26px] h-6 px-1.5 text-[11px] font-medium text-[#161615] hover:bg-[#161615] hover:text-white active:scale-90 rounded-xs transition-all duration-150 cursor-pointer"
+                    className="min-w-[26px] h-6 px-1.5 text-[11px] font-medium text-[#161615] hover:bg-brand-primary active:scale-90 rounded-xs transition-all duration-150 cursor-pointer"
                     title={`إضافة مقاس ${sz}`}
                   >
                     {sz}

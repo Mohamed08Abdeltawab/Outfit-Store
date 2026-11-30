@@ -62,7 +62,7 @@ export default function MobileBottomNav() {
           {wishlist.length > 0 && (
             <span
               key={wishlist.length}
-              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center"
+              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-brand-primary font-semibold text-[9px] flex items-center justify-center"
             >
               {wishlist.length}
             </span>
@@ -82,7 +82,7 @@ export default function MobileBottomNav() {
           {totalCartCount > 0 && (
             <span
               key={totalCartCount}
-              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center"
+              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-brand-primary font-semibold text-[9px] flex items-center justify-center"
             >
               {totalCartCount}
             </span>

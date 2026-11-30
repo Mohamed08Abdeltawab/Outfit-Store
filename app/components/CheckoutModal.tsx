@@ -94,7 +94,7 @@ export default function CheckoutModal() {
                 إتمام الطلب
               </h3>
               {directBuyItem && (
-                <span className="px-2 py-0.5 rounded-sm bg-[#161615] text-white text-[10px] font-medium">
+                <span className="px-2 py-0.5 rounded-sm bg-brand-primary text-[10px] font-medium">
                   طلب مباشر
                 </span>
               )}
@@ -115,7 +115,7 @@ export default function CheckoutModal() {
 
         {orderCompleted ? (
           <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto animate-fade-scale">
-            <div className="w-12 h-12 rounded-full bg-[#161615] text-white flex items-center justify-center mx-auto animate-heart-pop">
+            <div className="w-12 h-12 rounded-full bg-brand-primary flex items-center justify-center mx-auto animate-heart-pop">
               <Check className="w-6 h-6" />
             </div>
 
@@ -139,7 +139,7 @@ export default function CheckoutModal() {
             <div className="space-y-2 pt-1">
               <Button
                 asChild
-                className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm"
+                className="w-full bg-brand-primary hover:bg-brand-primary font-medium h-11 rounded-md text-sm"
               >
                 <a
                   href={orderCompleted.whatsappUrl}
@@ -292,8 +292,8 @@ export default function CheckoutModal() {
                     onClick={() => setPaymentMethod("cod")}
                     className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "cod"
-                        ? "bg-[#161615] border-[#161615] text-white"
-                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                        ? "bg-brand-primary border-brand-primary"
+                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                     }`}
                   >
                     <Banknote className="w-4 h-4 mb-1.5 stroke-[1.6]" />
@@ -310,8 +310,8 @@ export default function CheckoutModal() {
                     onClick={() => setPaymentMethod("vodafone_cash")}
                     className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "vodafone_cash"
-                        ? "bg-[#161615] border-[#161615] text-white"
-                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                        ? "bg-brand-primary border-brand-primary"
+                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                     }`}
                   >
                     <Smartphone className="w-4 h-4 mb-1.5 stroke-[1.6]" />
@@ -328,8 +328,8 @@ export default function CheckoutModal() {
                     onClick={() => setPaymentMethod("instapay")}
                     className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "instapay"
-                        ? "bg-[#161615] border-[#161615] text-white"
-                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                        ? "bg-brand-primary border-brand-primary"
+                        : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                     }`}
                   >
                     <Zap className="w-4 h-4 mb-1.5 stroke-[1.6]" />
@@ -452,7 +452,7 @@ export default function CheckoutModal() {
             <Button
               type="submit"
               disabled={submittingOrder}
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
+              className="w-full bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
             >
               {submittingOrder
                 ? "جاري تأكيد الطلب..."

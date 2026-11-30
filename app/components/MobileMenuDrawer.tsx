@@ -176,7 +176,7 @@ export default function MobileMenuDrawer() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium text-xs flex items-center justify-center gap-2 transition-all duration-150"
+            className="w-full h-11 rounded-md bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium text-xs flex items-center justify-center gap-2 transition-all duration-150"
           >
             <WhatsAppIcon className="w-4 h-4 fill-current" />
             <span>تواصل عبر واتساب</span>

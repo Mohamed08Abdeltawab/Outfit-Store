@@ -13,7 +13,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      BUCKET: bindings.r2({ name: "mobile-store-images" }),
+      BUCKET: bindings.r2({ name: "outfit-store-images" }),
     },
   }),
 });

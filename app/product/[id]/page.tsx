@@ -444,8 +444,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         onClick={() => setSelectedSize(sz)}
                         className={`h-10 rounded-md border text-xs font-medium active:scale-95 transition-all duration-150 cursor-pointer ${
                           currentSize === sz
-                            ? "border-[#161615] bg-[#161615] text-white"
-                            : "border-[#E7E5DF] hover:border-[#161615] text-[#161615] bg-white"
+                            ? "border-brand-primary bg-brand-primary"
+                            : "border-[#E7E5DF] hover:border-brand-primary text-[#161615] bg-white"
                         }`}
                       >
                         {sz}
@@ -482,7 +482,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </div>
 
                   <Button
-                    className="flex-1 bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150 gap-1.5"
+                    className="flex-1 bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150 gap-1.5"
                     onClick={handleAddToBag}
                   >
                     {addedFeedback ? (
@@ -513,7 +513,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <div className="grid grid-cols-2 gap-2.5">
                   <Button
                     variant="outline"
-                    className="w-full border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-white active:scale-[0.985] font-medium h-10 rounded-md text-xs cursor-pointer transition-all duration-150"
+                    className="w-full btn-brand-outline active:scale-[0.985] font-medium h-10 rounded-md text-xs cursor-pointer transition-all duration-150"
                     onClick={() =>
                       openCheckoutWithProduct(product, {
                         qty: quantity,

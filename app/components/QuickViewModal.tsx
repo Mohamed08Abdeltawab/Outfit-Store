@@ -149,8 +149,8 @@ export default function QuickViewModal() {
                         onClick={() => setSelectedSize(sz)}
                         className={`min-w-[38px] h-9 px-2.5 rounded-sm border text-xs font-medium active:scale-95 transition-all duration-150 cursor-pointer ${
                           activeSize === sz
-                            ? "border-[#161615] bg-[#161615] text-white"
-                            : "border-[#E7E5DF] bg-white text-[#161615] hover:border-[#161615]"
+                            ? "border-brand-primary bg-brand-primary"
+                            : "border-[#E7E5DF] bg-white text-[#161615] hover:border-brand-primary"
                         }`}
                       >
                         {sz}
@@ -189,7 +189,7 @@ export default function QuickViewModal() {
 
             <div className="space-y-2 pt-2">
               <Button
-                className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150 gap-1.5"
+                className="w-full bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150 gap-1.5"
                 onClick={() => {
                   setAddedConfirm(true);
                   addToCart(product, 1, "", activeColor, activeSize);

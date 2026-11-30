@@ -269,11 +269,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function applyBrandTheme(primaryColor?: string, secondaryColor?: string) {
     if (typeof document === "undefined") return;
-    // Migrate legacy neon-lime template default transparently
-    const rawPrimary = primaryColor && primaryColor.toUpperCase() !== "#A3E635" ? primaryColor : "#161615";
-    const rawSecondary = secondaryColor && secondaryColor.toUpperCase() !== "#10B981" ? secondaryColor : "#6B6963";
-    const primary = rawPrimary;
-    const secondary = rawSecondary;
+    // Migrate legacy neon-lime template default pair transparently
+    const isLegacyNeonPair =
+      primaryColor?.toUpperCase() === "#A3E635" &&
+      secondaryColor?.toUpperCase() === "#10B981";
+    const primary = isLegacyNeonPair || !primaryColor ? "#161615" : primaryColor;
+    const secondary = isLegacyNeonPair || !secondaryColor ? "#6B6963" : secondaryColor;
 
     const hexToRgb = (hex: string) => {
       const clean = hex.replace("#", "").trim();

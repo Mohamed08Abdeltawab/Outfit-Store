@@ -390,7 +390,7 @@ function ShopContent() {
               جرّب تعديل الفلاتر أو البحث بكلمة أخرى لاستعراض القطع المتوفرة.
             </p>
             <Button
-              className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs cursor-pointer transition-all duration-150"
+              className="bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium rounded-md px-6 h-10 text-xs cursor-pointer transition-all duration-150"
               onClick={resetFilters}
             >
               إعادة تعيين الفلاتر
@@ -448,8 +448,8 @@ function ShopContent() {
                       onClick={() => setActiveGender(g.id)}
                       className={`h-9 rounded-md border text-xs font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer ${
                         activeGender === g.id
-                          ? "bg-[#161615] border-[#161615] text-white"
-                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                          ? "bg-brand-primary border-brand-primary"
+                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                       }`}
                     >
                       {g.label}
@@ -483,8 +483,8 @@ function ShopContent() {
                         onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
                         className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium active:scale-95 cursor-pointer transition-all duration-150 ${
                           activeSize === sz
-                            ? "bg-[#161615] border-[#161615] text-white"
-                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                            ? "bg-brand-primary border-brand-primary"
+                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                         }`}
                       >
                         {sz}
@@ -506,8 +506,8 @@ function ShopContent() {
                         onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
                         className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium active:scale-95 cursor-pointer transition-all duration-150 ${
                           activeSize === sz
-                            ? "bg-[#161615] border-[#161615] text-white"
-                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                            ? "bg-brand-primary border-brand-primary"
+                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                         }`}
                       >
                         {sz}
@@ -526,7 +526,7 @@ function ShopContent() {
                     onClick={() => setActiveColor("all")}
                     className={`h-9 px-3 rounded-md border text-xs font-medium text-right active:scale-[0.97] transition-all duration-150 cursor-pointer ${
                       activeColor === "all"
-                        ? "bg-[#161615] border-[#161615] text-white"
+                        ? "bg-brand-primary border-brand-primary"
                         : "bg-white border-[#E7E5DF] text-[#161615]"
                     }`}
                   >
@@ -539,8 +539,8 @@ function ShopContent() {
                       onClick={() => setActiveColor(activeColor === c.id ? "all" : c.id)}
                       className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-2 active:scale-[0.97] cursor-pointer transition-all duration-150 ${
                         activeColor === c.id
-                          ? "bg-[#161615] border-[#161615] text-white"
-                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                          ? "bg-brand-primary border-brand-primary"
+                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-brand-primary"
                       }`}
                     >
                       <span
@@ -588,7 +588,7 @@ function ShopContent() {
               <Button
                 type="button"
                 onClick={() => setIsFilterOpen(false)}
-                className="h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white text-xs font-medium cursor-pointer transition-all duration-150"
+                className="h-11 rounded-md bg-brand-primary hover:bg-brand-primary active:scale-[0.985] text-xs font-medium cursor-pointer transition-all duration-150"
               >
                 عرض النتائج ({filtered.length})
               </Button>

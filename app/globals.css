@@ -198,13 +198,21 @@ body {
   }
 }
 
-/* Explicit brand tokens (used in admin preview or intentional brand accents) */
+/* Dynamic Brand Theme Tokens (synced with Admin Store Settings) */
 .bg-brand-primary {
   background-color: var(--brand-primary, #161615);
   color: var(--brand-primary-text, #ffffff);
 }
 .hover\:bg-brand-primary:hover {
   background-color: var(--brand-primary-hover, #2d2d2b);
+  color: var(--brand-primary-text, #ffffff);
+}
+.btn-brand-outline {
+  border-color: var(--brand-primary, #161615);
+  color: var(--brand-primary, #161615);
+}
+.btn-brand-outline:hover {
+  background-color: var(--brand-primary, #161615);
   color: var(--brand-primary-text, #ffffff);
 }
 .text-brand-primary {

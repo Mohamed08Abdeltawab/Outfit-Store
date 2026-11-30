@@ -78,7 +78,7 @@ export default function CartDrawer() {
             </div>
             <div className="w-full bg-[#E7E5DF] h-1 overflow-hidden">
               <div
-                className="bg-[#161615] h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="bg-brand-secondary h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ width: `${Math.min(100, (cartSubtotal / (threshold || 1)) * 100)}%` }}
               />
             </div>
@@ -96,7 +96,7 @@ export default function CartDrawer() {
                 تصفح تشكيلة الملابس والأحذية والحقائب واختر القطع التي تناسبك.
               </p>
               <Button
-                className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
+                className="bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
                 onClick={() => setIsCartOpen(false)}
                 asChild
               >
@@ -194,7 +194,7 @@ export default function CartDrawer() {
             </div>
 
             <Button
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
+              className="w-full bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
               onClick={() => {
                 setIsCartOpen(false);
                 setIsCheckoutOpen(true);

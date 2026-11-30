@@ -93,7 +93,7 @@ export default function HomePage() {
             <div className="lg:col-span-5 flex flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20 order-2 lg:order-1">
               <div key={currentSlideIdx} className="space-y-5 max-w-md animate-fade-scale">
                 {activeSlide.badge && (
-                  <span className="text-xs font-medium text-[#6B6963] tracking-wide block">
+                  <span className="text-xs font-semibold text-brand-secondary tracking-wide block">
                     {activeSlide.badge.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").trim()}
                   </span>
                 )}
@@ -109,7 +109,7 @@ export default function HomePage() {
                 <div className="flex items-center gap-4 pt-2 flex-wrap">
                   <Button
                     asChild
-                    className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 px-7 rounded-md text-sm cursor-pointer transition-all duration-200"
+                    className="bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 px-7 rounded-md text-sm cursor-pointer transition-all duration-200"
                   >
                     <Link href={activeSlide.button_link || "/shop"}>
                       {activeSlide.button_text || "تسوق الكولكشن"}
@@ -135,7 +135,7 @@ export default function HomePage() {
                         onClick={() => setCurrentSlideIdx(sIdx)}
                         className={`h-0.5 transition-all duration-300 cursor-pointer ${
                           sIdx === currentSlideIdx
-                            ? "w-8 bg-[#161615]"
+                            ? "w-8 bg-brand-primary"
                             : "w-4 bg-[#D4D1C8] hover:bg-[#6B6963]"
                         }`}
                         aria-label={`شريحة ${sIdx + 1}`}
@@ -266,7 +266,7 @@ export default function HomePage() {
                 <Button
                   asChild
                   variant="outline"
-                  className="border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-white active:scale-[0.985] rounded-md h-10 px-6 text-xs sm:text-sm font-medium transition-all duration-200"
+                  className="btn-brand-outline active:scale-[0.985] rounded-md h-10 px-6 text-xs sm:text-sm font-medium transition-all duration-200"
                 >
                   <Link href="/shop?category=dresses-suits">استكشف التشكيلة</Link>
                 </Button>

@@ -66,7 +66,7 @@ export default function WishlistDrawer() {
                 احفظ القطع التي تعجبك للرجوع إليها في أي وقت.
               </p>
               <Button
-                className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
+                className="bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
                 onClick={() => setIsWishlistOpen(false)}
                 asChild
               >
@@ -101,7 +101,7 @@ export default function WishlistDrawer() {
                     <button
                       type="button"
                       onClick={() => addToCart(p, 1)}
-                      className="text-xs font-medium text-[#161615] border border-[#161615] px-2.5 py-1 rounded-md hover:bg-[#161615] hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
+                      className="text-xs font-medium btn-brand-outline border px-2.5 py-1 rounded-md active:scale-95 transition-all duration-150 cursor-pointer"
                     >
                       أضف للحقيبة
                     </button>
@@ -122,7 +122,7 @@ export default function WishlistDrawer() {
         {favProducts.length > 0 && (
           <div className="p-5 border-t border-[#E7E5DF] bg-white">
             <Button
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150"
+              className="w-full bg-brand-primary hover:bg-brand-primary active:scale-[0.985] font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150"
               onClick={() => {
                 if (addAllWishlistToCart) {
                   addAllWishlistToCart();
