@@ -663,7 +663,6 @@ export default function ProductsTab({
                           </button>
                           <Link
                             href={`/product/${p.id}`}
-                            target="_blank"
                             className="w-8 h-8 rounded-md border border-[#E7E5DF] hover:border-[#161615] text-[#6B6963] hover:text-[#161615] inline-flex items-center justify-center transition-colors"
                             title="عرض في المتجر"
                           >

@@ -309,7 +309,6 @@ export default function AdminDashboardPage() {
       <div className="p-3.5 border-t border-[#E7E5DF] space-y-2 shrink-0">
         <Link
           href="/"
-          target="_blank"
           className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F5F4F0] hover:bg-[#E7E5DF] text-xs font-bold text-[#161615] transition-colors"
         >
           <span>عرض واجهة المتجر</span>
@@ -398,7 +397,6 @@ export default function AdminDashboardPage() {
 
             <Link
               href="/"
-              target="_blank"
               className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F5F4F0] hover:bg-[#E7E5DF] text-xs font-bold text-[#161615] transition-colors"
             >
               <span>المتجر</span>
