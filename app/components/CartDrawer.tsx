@@ -5,6 +5,7 @@ import { ShoppingBag, X, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
 import LazyImage from "./LazyImage";
+import { useAnimatedPresence, useOverlayBehavior } from "./MotionPrimitives";
 
 export default function CartDrawer() {
   const {
@@ -21,7 +22,10 @@ export default function CartDrawer() {
     formatPrice,
   } = useCart();
 
-  if (!isCartOpen) return null;
+  const { shouldRender, isShown } = useAnimatedPresence(isCartOpen, 260);
+  useOverlayBehavior(isCartOpen, () => setIsCartOpen(false));
+
+  if (!shouldRender) return null;
 
   const threshold = settings?.free_shipping_threshold ?? 1500;
   const isFreeShippingEnabled = settings?.free_shipping_enabled ?? true;
@@ -31,18 +35,24 @@ export default function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
+        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-250 ease-out ${
+          isShown ? "opacity-100" : "opacity-0"
+        }`}
         onClick={() => setIsCartOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-left duration-300 border-r border-[#E7E5DF]">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col border-r border-[#E7E5DF] transition-transform duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isShown ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
           <div className="flex items-center gap-2.5 font-semibold text-sm sm:text-base text-[#161615]">
             <ShoppingBag className="w-4 h-4 stroke-[1.7]" />
             <span>حقيبة التسوق ({totalCartCount})</span>
           </div>
           <button
-            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#F5F4F0] text-[#161615] transition-colors cursor-pointer"
+            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#F5F4F0] active:scale-90 text-[#161615] transition-all duration-150 cursor-pointer"
             type="button"
             onClick={() => setIsCartOpen(false)}
             aria-label="إغلاق الحقيبة"
@@ -68,7 +78,7 @@ export default function CartDrawer() {
             </div>
             <div className="w-full bg-[#E7E5DF] h-1 overflow-hidden">
               <div
-                className="bg-[#161615] h-full transition-all duration-300"
+                className="bg-[#161615] h-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ width: `${Math.min(100, (cartSubtotal / (threshold || 1)) * 100)}%` }}
               />
             </div>
@@ -86,7 +96,7 @@ export default function CartDrawer() {
                 تصفح تشكيلة الملابس والأحذية والحقائب واختر القطع التي تناسبك.
               </p>
               <Button
-                className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs"
+                className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
                 onClick={() => setIsCartOpen(false)}
                 asChild
               >
@@ -98,8 +108,8 @@ export default function CartDrawer() {
               <div key={idx} className="flex items-start gap-3.5 py-4 first:pt-1">
                 <LazyImage
                   blurColor="bg-[#F3F2EE]"
-                  wrapperClassName="w-20 h-24 bg-[#F3F2EE] shrink-0 flex items-center justify-center"
-                  className="w-full h-full object-contain p-1.5"
+                  wrapperClassName="w-20 h-20 bg-[#F3F2EE] shrink-0"
+                  className="w-full h-full object-cover"
                   src={item.image || "/img/placeholder.png"}
                   alt={item.name}
                 />
@@ -111,7 +121,7 @@ export default function CartDrawer() {
                     </h4>
                     <button
                       type="button"
-                      className="text-[#6B6963] hover:text-[#9E2A2B] p-1 cursor-pointer transition-colors shrink-0"
+                      className="text-[#6B6963] hover:text-[#9E2A2B] active:scale-90 p-1 cursor-pointer transition-all duration-150 shrink-0"
                       onClick={() => removeFromCart(idx)}
                       aria-label="حذف"
                     >
@@ -135,7 +145,7 @@ export default function CartDrawer() {
                     <div className="flex items-center border border-[#E7E5DF] rounded-md bg-white">
                       <button
                         type="button"
-                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] transition-colors cursor-pointer"
+                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] active:scale-90 transition-all duration-150 cursor-pointer"
                         onClick={() => updateCartQty(idx, -1)}
                         aria-label="تقليل الكمية"
                       >
@@ -146,7 +156,7 @@ export default function CartDrawer() {
                       </span>
                       <button
                         type="button"
-                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] transition-colors cursor-pointer"
+                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] active:scale-90 transition-all duration-150 cursor-pointer"
                         onClick={() => updateCartQty(idx, 1)}
                         aria-label="زيادة الكمية"
                       >
@@ -184,7 +194,7 @@ export default function CartDrawer() {
             </div>
 
             <Button
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
+              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
               onClick={() => {
                 setIsCartOpen(false);
                 setIsCheckoutOpen(true);

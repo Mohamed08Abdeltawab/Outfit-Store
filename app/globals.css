@@ -48,6 +48,12 @@
   --brand-secondary-text: #ffffff;
   --brand-secondary-glow: rgba(107, 105, 99, 0.14);
   --brand-secondary-light: rgba(107, 105, 99, 0.08);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 480ms;
 }
 
 html {
@@ -80,6 +86,116 @@ body {
 ::selection {
   background-color: #161615;
   color: #ffffff;
+}
+
+/* ==========================================================================
+   Editorial Motion Keyframes & Utilities
+   ========================================================================== */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter 320ms var(--ease-editorial) both;
+}
+
+.animate-fade-scale {
+  animation: fade-scale-in 240ms var(--ease-editorial) both;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #f3f2ee 25%, #eae8e1 50%, #f3f2ee 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.animate-heart-pop {
+  animation: heart-pop 320ms var(--ease-editorial);
+}
+
+.animate-badge-pop {
+  animation: badge-pop 280ms var(--ease-editorial);
+}
+
+/* Smooth accordion expand/collapse using CSS grid row interpolation */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-editorial), opacity 240ms ease;
+  opacity: 0;
+}
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-inner {
+  overflow: hidden;
+}
+
+/* Reduced-Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Explicit brand tokens (used in admin preview or intentional brand accents) */

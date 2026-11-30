@@ -6,6 +6,11 @@ import Link from "next/link";
 import { SlidersHorizontal, Search, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
+import {
+  ProductCardSkeleton,
+  useAnimatedPresence,
+  useOverlayBehavior,
+} from "../components/MotionPrimitives";
 import { Button } from "@/components/ui/button";
 import {
   CLOTHING_SIZES,
@@ -15,7 +20,7 @@ import {
 } from "../../lib/types";
 
 function ShopContent() {
-  const { products, brands } = useCart();
+  const { products, brands, isProductsLoaded } = useCart();
   const searchParams = useSearchParams();
 
   const categoryParam = searchParams.get("category");
@@ -32,6 +37,9 @@ function ShopContent() {
   const [activeSort, setActiveSort] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isFilterOpen, setIsFilterOpen] = useState<boolean>(false);
+
+  const filterDrawerPresence = useAnimatedPresence(isFilterOpen, 260);
+  useOverlayBehavior(isFilterOpen, () => setIsFilterOpen(false));
 
   useEffect(() => {
     if (categoryParam) {
@@ -219,7 +227,7 @@ function ShopContent() {
                 {activeCategoryName}
               </h1>
               <p className="text-xs text-[#6B6963]">
-                {filtered.length} قطعة متوفرة
+                {isProductsLoaded ? `${filtered.length} قطعة متوفرة` : "جاري تحميل الكولكشن..."}
               </p>
             </div>
 
@@ -245,7 +253,7 @@ function ShopContent() {
             <button
               type="button"
               onClick={() => handleCategoryChange("all")}
-              className={`shrink-0 pb-1 border-b transition-colors cursor-pointer ${
+              className={`shrink-0 pb-1 border-b transition-all duration-200 cursor-pointer ${
                 activeCategory === "all"
                   ? "text-[#161615] border-[#161615] font-semibold"
                   : "text-[#6B6963] border-transparent hover:text-[#161615]"
@@ -258,7 +266,7 @@ function ShopContent() {
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryChange(cat.id)}
-                className={`shrink-0 pb-1 border-b transition-colors cursor-pointer ${
+                className={`shrink-0 pb-1 border-b transition-all duration-200 cursor-pointer ${
                   activeCategory === cat.id
                     ? "text-[#161615] border-[#161615] font-semibold"
                     : "text-[#6B6963] border-transparent hover:text-[#161615]"
@@ -275,23 +283,22 @@ function ShopContent() {
               <button
                 type="button"
                 onClick={() => setIsFilterOpen(true)}
-                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] bg-white text-xs font-medium text-[#161615] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] active:scale-[0.97] bg-white text-xs font-medium text-[#161615] transition-all duration-150 cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.7]" />
                 <span>تصفية</span>
                 {activeFilterCount > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] flex items-center justify-center">
+                  <span className="animate-badge-pop min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] flex items-center justify-center">
                     {activeFilterCount}
                   </span>
                 )}
               </button>
 
-              {/* Quick Active Chips */}
               {activeGender !== "all" && (
                 <button
                   type="button"
                   onClick={() => setActiveGender("all")}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
+                  className="animate-fade-scale inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] active:scale-95 text-[11px] font-medium text-[#161615] transition-all duration-150 cursor-pointer"
                 >
                   <span>
                     {activeGender === "men"
@@ -307,7 +314,7 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={() => setActiveSize("all")}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
+                  className="animate-fade-scale inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] active:scale-95 text-[11px] font-medium text-[#161615] transition-all duration-150 cursor-pointer"
                 >
                   <span>مقاس {activeSize}</span>
                   <X className="w-3 h-3" />
@@ -317,7 +324,7 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={() => setActiveColor("all")}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
+                  className="animate-fade-scale inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] active:scale-95 text-[11px] font-medium text-[#161615] transition-all duration-150 cursor-pointer"
                 >
                   <span>
                     {PREDEFINED_COLORS.find((c) => c.id === activeColor)?.name || activeColor}
@@ -329,7 +336,7 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={() => setOnlyOnSale(false)}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#9E2A2B]/10 text-[11px] font-medium text-[#9E2A2B] cursor-pointer"
+                  className="animate-fade-scale inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#9E2A2B]/10 hover:bg-[#9E2A2B]/15 active:scale-95 text-[11px] font-medium text-[#9E2A2B] transition-all duration-150 cursor-pointer"
                 >
                   <span>تخفيضات</span>
                   <X className="w-3 h-3" />
@@ -339,7 +346,7 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[11px] text-[#6B6963] hover:text-[#161615] underline underline-offset-4 px-1 cursor-pointer"
+                  className="text-[11px] text-[#6B6963] hover:text-[#161615] underline underline-offset-4 px-1 cursor-pointer transition-colors"
                 >
                   مسح الكل
                 </button>
@@ -354,7 +361,7 @@ function ShopContent() {
                 id="shop-sort"
                 value={activeSort}
                 onChange={(e) => setActiveSort(e.target.value)}
-                className="h-9 px-2.5 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer focus:border-[#161615]"
+                className="h-9 px-2.5 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer transition-colors focus:border-[#161615]"
               >
                 <option value="featured">المقترح</option>
                 <option value="bestseller">الأكثر طلباً</option>
@@ -368,8 +375,14 @@ function ShopContent() {
 
       {/* Product Grid */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        {filtered.length === 0 ? (
-          <div className="py-20 text-center bg-[#F5F4F0] rounded-md border border-[#E7E5DF] p-8 space-y-4">
+        {!isProductsLoaded ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="py-20 text-center bg-[#F5F4F0] rounded-md border border-[#E7E5DF] p-8 space-y-4 animate-fade-scale">
             <h3 className="font-semibold text-base text-[#161615]">
               لم يتم العثور على قطع مطابقة
             </h3>
@@ -377,7 +390,7 @@ function ShopContent() {
               جرّب تعديل الفلاتر أو البحث بكلمة أخرى لاستعراض القطع المتوفرة.
             </p>
             <Button
-              className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs cursor-pointer"
+              className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs cursor-pointer transition-all duration-150"
               onClick={resetFilters}
             >
               إعادة تعيين الفلاتر
@@ -392,20 +405,26 @@ function ShopContent() {
         )}
       </main>
 
-      {/* Slide-Over Filter Drawer (Works uniformly on Mobile & Desktop) */}
-      {isFilterOpen && (
+      {/* Slide-Over Filter Drawer */}
+      {filterDrawerPresence.shouldRender && (
         <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-in fade-in duration-200"
+            className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-250 ease-out ${
+              filterDrawerPresence.isShown ? "opacity-100" : "opacity-0"
+            }`}
             onClick={() => setIsFilterOpen(false)}
           />
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 border-l border-[#E7E5DF]">
+          <aside
+            className={`fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white shadow-2xl flex flex-col border-l border-[#E7E5DF] transition-transform duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              filterDrawerPresence.isShown ? "translate-x-0" : "translate-x-full"
+            }`}
+          >
             <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
               <span className="font-semibold text-sm text-[#161615]">تصفية المنتجات</span>
               <button
                 type="button"
                 onClick={() => setIsFilterOpen(false)}
-                className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] flex items-center justify-center text-[#161615] cursor-pointer"
+                className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] active:scale-90 flex items-center justify-center text-[#161615] transition-all duration-150 cursor-pointer"
                 aria-label="إغلاق التصفية"
               >
                 <X className="w-4 h-4 stroke-[1.7]" />
@@ -427,7 +446,7 @@ function ShopContent() {
                       key={g.id}
                       type="button"
                       onClick={() => setActiveGender(g.id)}
-                      className={`h-9 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                      className={`h-9 rounded-md border text-xs font-medium active:scale-[0.97] transition-all duration-150 cursor-pointer ${
                         activeGender === g.id
                           ? "bg-[#161615] border-[#161615] text-white"
                           : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -462,7 +481,7 @@ function ShopContent() {
                         key={sz}
                         type="button"
                         onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
-                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium active:scale-95 cursor-pointer transition-all duration-150 ${
                           activeSize === sz
                             ? "bg-[#161615] border-[#161615] text-white"
                             : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -485,7 +504,7 @@ function ShopContent() {
                         key={sz}
                         type="button"
                         onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
-                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium active:scale-95 cursor-pointer transition-all duration-150 ${
                           activeSize === sz
                             ? "bg-[#161615] border-[#161615] text-white"
                             : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -505,7 +524,7 @@ function ShopContent() {
                   <button
                     type="button"
                     onClick={() => setActiveColor("all")}
-                    className={`h-9 px-3 rounded-md border text-xs font-medium text-right cursor-pointer ${
+                    className={`h-9 px-3 rounded-md border text-xs font-medium text-right active:scale-[0.97] transition-all duration-150 cursor-pointer ${
                       activeColor === "all"
                         ? "bg-[#161615] border-[#161615] text-white"
                         : "bg-white border-[#E7E5DF] text-[#161615]"
@@ -518,7 +537,7 @@ function ShopContent() {
                       key={c.id}
                       type="button"
                       onClick={() => setActiveColor(activeColor === c.id ? "all" : c.id)}
-                      className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
+                      className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-2 active:scale-[0.97] cursor-pointer transition-all duration-150 ${
                         activeColor === c.id
                           ? "bg-[#161615] border-[#161615] text-white"
                           : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -562,14 +581,14 @@ function ShopContent() {
                 type="button"
                 variant="outline"
                 onClick={resetFilters}
-                className="h-11 rounded-md border-[#E7E5DF] text-xs font-medium text-[#161615] cursor-pointer"
+                className="h-11 rounded-md border-[#E7E5DF] text-xs font-medium text-[#161615] active:scale-[0.985] cursor-pointer transition-all duration-150"
               >
                 إعادة تعيين
               </Button>
               <Button
                 type="button"
                 onClick={() => setIsFilterOpen(false)}
-                className="h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] text-white text-xs font-medium cursor-pointer"
+                className="h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white text-xs font-medium cursor-pointer transition-all duration-150"
               >
                 عرض النتائج ({filtered.length})
               </Button>
@@ -585,8 +604,12 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-24 text-center text-xs text-[#6B6963]">
-          جاري تحميل المنتجات...
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
         </div>
       }
     >

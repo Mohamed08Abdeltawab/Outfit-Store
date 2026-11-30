@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
     >
       <Link
         href="/"
-        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-colors ${
+        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-all duration-150 active:scale-90 ${
           pathname === "/" ? "text-[#161615] font-semibold" : "text-[#6B6963]"
         }`}
       >
@@ -33,7 +33,7 @@ export default function MobileBottomNav() {
 
       <Link
         href="/shop"
-        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-colors ${
+        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-all duration-150 active:scale-90 ${
           pathname.startsWith("/shop") ? "text-[#161615] font-semibold" : "text-[#6B6963]"
         }`}
       >
@@ -43,7 +43,7 @@ export default function MobileBottomNav() {
 
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-all duration-150 active:scale-90 cursor-pointer"
         onClick={() => setIsSearchOpen(true)}
         aria-label="بحث"
       >
@@ -53,14 +53,17 @@ export default function MobileBottomNav() {
 
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors relative cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-all duration-150 active:scale-90 relative cursor-pointer"
         onClick={() => setIsWishlistOpen(true)}
         aria-label={`المفضلة (${wishlist.length})`}
       >
         <div className="relative">
           <Heart className={`w-5 h-5 stroke-[1.6] ${wishlist.length > 0 ? "fill-[#161615] text-[#161615]" : ""}`} />
           {wishlist.length > 0 && (
-            <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center">
+            <span
+              key={wishlist.length}
+              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center"
+            >
               {wishlist.length}
             </span>
           )}
@@ -70,14 +73,17 @@ export default function MobileBottomNav() {
 
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors relative cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-all duration-150 active:scale-90 relative cursor-pointer"
         onClick={() => setIsCartOpen(true)}
         aria-label={`حقيبة التسوق (${totalCartCount})`}
       >
         <div className="relative">
           <ShoppingBag className="w-5 h-5 stroke-[1.6] text-[#161615]" />
           {totalCartCount > 0 && (
-            <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center">
+            <span
+              key={totalCartCount}
+              className="animate-badge-pop absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center"
+            >
               {totalCartCount}
             </span>
           )}

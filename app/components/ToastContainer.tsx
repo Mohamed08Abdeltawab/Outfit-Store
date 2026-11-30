@@ -16,7 +16,7 @@ export default function ToastContainer() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="bg-[#161615] text-white border border-white/10 px-4 py-3 rounded-md shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200 pointer-events-auto"
+          className="animate-fade-scale bg-[#161615] text-white border border-white/10 px-4 py-3 rounded-md shadow-xl text-xs sm:text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto"
         >
           <span>{t.msg}</span>
           <Check className="w-4 h-4 text-white shrink-0" />

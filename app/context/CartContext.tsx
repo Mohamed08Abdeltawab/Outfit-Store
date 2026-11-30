@@ -151,6 +151,7 @@ interface CartContextType {
   checkAdminAuth: () => Promise<boolean>;
   refreshProducts: () => Promise<void>;
   isSettingsLoaded: boolean;
+  isProductsLoaded: boolean;
 }
 
 const CartContext = createContext<CartContextType | null>(null);
@@ -192,6 +193,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [colors, setColors] = useState<PredefinedColor[]>([]);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_STORE_SETTINGS);
   const [isSettingsLoaded, setIsSettingsLoaded] = useState(false);
+  const [isProductsLoaded, setIsProductsLoaded] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -395,6 +397,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             Date.now() - parsed.timestamp < 120000
           ) {
             setProducts(parsed.products || []);
+            setIsProductsLoaded(true);
             setCategories(parsed.categories || []);
             setBrands(parsed.brands || []);
             setColors(parsed.colors || []);
@@ -412,6 +415,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const data: any = await res.json();
       if (data.success) {
         if (Array.isArray(data.products)) setProducts(data.products);
+        setIsProductsLoaded(true);
         if (Array.isArray(data.categories)) setCategories(data.categories);
         if (Array.isArray(data.brands)) setBrands(data.brands);
         if (Array.isArray(data.colors)) setColors(data.colors);
@@ -443,6 +447,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       console.error("Error loading bootstrap data:", err);
+      setIsProductsLoaded(true);
     }
   }
 
@@ -832,6 +837,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         checkAdminAuth,
         refreshProducts,
         isSettingsLoaded,
+        isProductsLoaded,
       }}
     >
       {children}

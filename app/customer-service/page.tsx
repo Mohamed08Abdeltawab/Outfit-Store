@@ -4,6 +4,7 @@ import { ShieldCheck, RefreshCw, Truck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "../components/icons/SocialIcons";
+import ScrollReveal from "../components/ScrollReveal";
 
 export default function CustomerServicePage() {
   const { settings } = useCart();
@@ -25,9 +26,9 @@ export default function CustomerServicePage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
+      <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] space-y-3">
+          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] hover:border-[#161615]/40 transition-colors duration-200 space-y-3">
             <ShieldCheck className="w-5 h-5 text-[#161615] stroke-[1.6]" />
             <h3 className="font-semibold text-base text-[#161615]">المعاينة قبل الدفع</h3>
             <p className="text-xs text-[#6B6963] leading-relaxed">
@@ -35,7 +36,7 @@ export default function CustomerServicePage() {
             </p>
           </div>
 
-          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] space-y-3">
+          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] hover:border-[#161615]/40 transition-colors duration-200 space-y-3">
             <RefreshCw className="w-5 h-5 text-[#161615] stroke-[1.6]" />
             <h3 className="font-semibold text-base text-[#161615]">الاستبدال والاسترجاع</h3>
             <p className="text-xs text-[#6B6963] leading-relaxed">
@@ -43,7 +44,7 @@ export default function CustomerServicePage() {
             </p>
           </div>
 
-          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] space-y-3">
+          <div className="p-6 rounded-md bg-white border border-[#E7E5DF] hover:border-[#161615]/40 transition-colors duration-200 space-y-3">
             <Truck className="w-5 h-5 text-[#161615] stroke-[1.6]" />
             <h3 className="font-semibold text-base text-[#161615]">مواعيد الشحن</h3>
             <p className="text-xs text-[#6B6963] leading-relaxed">
@@ -63,7 +64,7 @@ export default function CustomerServicePage() {
           </div>
           <Button
             asChild
-            className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 px-6 rounded-md shrink-0 text-xs sm:text-sm"
+            className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 px-6 rounded-md shrink-0 text-xs sm:text-sm transition-all duration-150"
           >
             <a
               href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
@@ -78,7 +79,7 @@ export default function CustomerServicePage() {
             </a>
           </Button>
         </div>
-      </div>
+      </ScrollReveal>
     </div>
   );
 }

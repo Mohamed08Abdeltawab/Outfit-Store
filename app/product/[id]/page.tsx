@@ -12,9 +12,12 @@ import {
   X,
   Minus,
   Plus,
+  Check,
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import ProductCard from "../../components/ProductCard";
+import { useAnimatedPresence, useOverlayBehavior } from "../../components/MotionPrimitives";
+import ScrollReveal from "../../components/ScrollReveal";
 import { Button } from "@/components/ui/button";
 import { Product } from "../../../lib/types";
 import LazyImage from "../../components/LazyImage";
@@ -43,7 +46,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<"details" | "shipping" | null>("details");
+  const [addedFeedback, setAddedFeedback] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+
+  const sizeGuidePresence = useAnimatedPresence(isSizeGuideOpen, 220);
+  useOverlayBehavior(isSizeGuideOpen, () => setIsSizeGuideOpen(false));
+
+  const lightboxPresence = useAnimatedPresence(isLightboxOpen, 220);
+  useOverlayBehavior(isLightboxOpen, () => setIsLightboxOpen(false));
 
   useEffect(() => {
     const found = products.find((p) => p.id === productId);
@@ -113,18 +123,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   };
 
   useEffect(() => {
-    if (images.length <= 1 && !isLightboxOpen) return;
+    if (images.length <= 1) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement as HTMLElement)?.tagName)) return;
-      if (e.key === "Escape" && isLightboxOpen) setIsLightboxOpen(false);
-      else if (e.key === "ArrowLeft") handleNextImage();
+      if (e.key === "ArrowLeft") handleNextImage();
       else if (e.key === "ArrowRight") handlePrevImage();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [images.length, isLightboxOpen]);
+  }, [images.length]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (images.length <= 1) return;
@@ -144,14 +153,33 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 animate-pulse">
-          <div className="lg:col-span-7 aspect-[4/5] bg-[#F3F2EE]" />
-          <div className="lg:col-span-5 space-y-4 pt-4">
-            <div className="h-4 w-32 bg-[#F3F2EE]" />
-            <div className="h-8 w-3/4 bg-[#F3F2EE]" />
-            <div className="h-6 w-28 bg-[#F3F2EE]" />
-            <div className="h-12 w-full bg-[#F3F2EE] mt-6" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="h-3 w-48 animate-shimmer rounded-xs mb-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="lg:col-span-7 aspect-square animate-shimmer" />
+          <div className="lg:col-span-5 space-y-5 pt-2">
+            <div className="space-y-2">
+              <div className="h-3 w-36 animate-shimmer rounded-xs" />
+              <div className="h-7 w-4/5 animate-shimmer rounded-xs" />
+              <div className="h-6 w-24 animate-shimmer rounded-xs mt-2" />
+            </div>
+            <div className="pt-4 border-t border-[#E7E5DF] space-y-2">
+              <div className="h-3 w-20 animate-shimmer rounded-xs" />
+              <div className="flex gap-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="w-7 h-7 rounded-full animate-shimmer" />
+                ))}
+              </div>
+            </div>
+            <div className="pt-4 border-t border-[#E7E5DF] space-y-2">
+              <div className="h-3 w-20 animate-shimmer rounded-xs" />
+              <div className="grid grid-cols-5 gap-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="h-10 animate-shimmer rounded-md" />
+                ))}
+              </div>
+            </div>
+            <div className="h-11 w-full animate-shimmer rounded-md mt-4" />
           </div>
         </div>
       </div>
@@ -160,7 +188,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   if (!product) {
     return (
-      <div className="py-28 text-center max-w-md mx-auto px-4 space-y-4">
+      <div className="py-28 text-center max-w-md mx-auto px-4 space-y-4 animate-fade-scale">
         <h2 className="text-xl font-semibold text-[#161615]">المنتج غير موجود</h2>
         <p className="text-xs text-[#6B6963]">قد يكون الرابط غير صحيح أو تم إزالة المنتج.</p>
         <Button asChild className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs">
@@ -210,6 +238,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const specs = product.specifications || {};
   const isShoes = product.category_id === "shoes";
 
+  function handleAddToBag() {
+    if (!product) return;
+    addToCart(product, quantity, "", currentColor, currentSize);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1100);
+  }
+
   return (
     <div className="bg-white text-[#161615] pb-24">
       {/* Breadcrumbs */}
@@ -249,7 +284,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   key={activeImgIndex}
                   src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
                   alt={product.name}
-                  className="w-full h-full object-cover transition-transform duration-300 cursor-zoom-in"
+                  className="animate-fade-scale w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02] cursor-zoom-in"
                   onClick={() => setIsLightboxOpen(true)}
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = "/img/placeholder.png";
@@ -257,14 +292,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 />
 
                 {discount > 0 && (
-                  <span dir="ltr" className="absolute top-4 right-4 bg-[#9E2A2B] text-white text-[11px] font-medium px-2.5 py-1 z-10 pointer-events-none">
+                  <span
+                    dir="ltr"
+                    className="absolute top-4 right-4 bg-[#9E2A2B] text-white text-[11px] font-medium px-2.5 py-1 z-10 pointer-events-none"
+                  >
                     -{discount}%
                   </span>
                 )}
 
                 <button
                   type="button"
-                  className="absolute top-4 left-4 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#161615] transition-colors cursor-pointer"
+                  className="absolute top-4 left-4 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-white/85 hover:bg-white active:scale-90 text-[#161615] transition-all duration-150 cursor-pointer"
                   onClick={() => setIsLightboxOpen(true)}
                   aria-label="تكبير الصورة"
                 >
@@ -275,7 +313,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <>
                     <button
                       type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#161615] flex items-center justify-center transition-colors cursor-pointer z-10"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white active:scale-90 text-[#161615] flex items-center justify-center transition-all duration-150 cursor-pointer z-10 shadow-xs"
                       onClick={handlePrevImage}
                       aria-label="الصورة السابقة"
                     >
@@ -284,7 +322,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
                     <button
                       type="button"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#161615] flex items-center justify-center transition-colors cursor-pointer z-10"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white active:scale-90 text-[#161615] flex items-center justify-center transition-all duration-150 cursor-pointer z-10 shadow-xs"
                       onClick={handleNextImage}
                       aria-label="الصورة التالية"
                     >
@@ -300,7 +338,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     <button
                       key={idx}
                       type="button"
-                      className={`relative w-16 h-20 bg-[#F3F2EE] shrink-0 transition-opacity cursor-pointer overflow-hidden border ${
+                      className={`relative w-16 h-16 bg-[#F3F2EE] shrink-0 transition-all duration-200 cursor-pointer overflow-hidden border active:scale-95 ${
                         activeImgIndex === idx
                           ? "border-[#161615] opacity-100"
                           : "border-transparent opacity-60 hover:opacity-100"
@@ -312,8 +350,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         src={imgUrl || "/img/placeholder.png"}
                         alt={`${product.name} - ${idx + 1}`}
                         blurColor="bg-[#F3F2EE]"
-                        wrapperClassName="w-full h-full flex items-center justify-center bg-[#F3F2EE]"
-                        className="w-full h-full object-contain p-1"
+                        wrapperClassName="w-full h-full bg-[#F3F2EE]"
+                        className="w-full h-full object-cover"
                       />
                     </button>
                   ))}
@@ -366,9 +404,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         key={i}
                         type="button"
                         onClick={() => setSelectedColor(c.color_name)}
-                        className={`w-7 h-7 rounded-full border transition-all cursor-pointer ${
+                        className={`w-7 h-7 rounded-full border transition-all duration-150 active:scale-90 cursor-pointer ${
                           currentColor === c.color_name
-                            ? "ring-2 ring-[#161615] ring-offset-2 border-black/20"
+                            ? "ring-2 ring-[#161615] ring-offset-2 border-black/20 scale-105"
                             : "border-black/20 hover:scale-105"
                         }`}
                         style={{ backgroundColor: c.hex_code }}
@@ -391,7 +429,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     <button
                       type="button"
                       onClick={() => setIsSizeGuideOpen(true)}
-                      className="inline-flex items-center gap-1 text-xs text-[#6B6963] hover:text-[#161615] underline underline-offset-4 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-[#6B6963] hover:text-[#161615] underline underline-offset-4 cursor-pointer transition-colors"
                     >
                       <Ruler className="w-3.5 h-3.5" />
                       <span>دليل المقاسات</span>
@@ -404,7 +442,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         key={sz}
                         type="button"
                         onClick={() => setSelectedSize(sz)}
-                        className={`h-10 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                        className={`h-10 rounded-md border text-xs font-medium active:scale-95 transition-all duration-150 cursor-pointer ${
                           currentSize === sz
                             ? "border-[#161615] bg-[#161615] text-white"
                             : "border-[#E7E5DF] hover:border-[#161615] text-[#161615] bg-white"
@@ -425,7 +463,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       disabled={quantity <= 1}
-                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] disabled:opacity-35 cursor-pointer"
+                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] active:scale-90 disabled:opacity-35 transition-all duration-150 cursor-pointer"
                       aria-label="تقليل الكمية"
                     >
                       <Minus className="w-3.5 h-3.5" />
@@ -436,7 +474,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] cursor-pointer"
+                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] active:scale-90 transition-all duration-150 cursor-pointer"
                       aria-label="زيادة الكمية"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -444,26 +482,38 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </div>
 
                   <Button
-                    className="flex-1 bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
-                    onClick={() => addToCart(product, quantity, "", currentColor, currentSize)}
+                    className="flex-1 bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150 gap-1.5"
+                    onClick={handleAddToBag}
                   >
-                    إضافة إلى الحقيبة
+                    {addedFeedback ? (
+                      <>
+                        <Check className="w-4 h-4 animate-heart-pop" />
+                        <span>تمت الإضافة إلى الحقيبة</span>
+                      </>
+                    ) : (
+                      <span>إضافة إلى الحقيبة</span>
+                    )}
                   </Button>
 
                   <button
                     type="button"
                     onClick={() => toggleWishlist(product.id)}
                     aria-label={isFav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
-                    className="w-11 h-11 rounded-md border border-[#E7E5DF] hover:border-[#161615] flex items-center justify-center text-[#161615] transition-colors cursor-pointer shrink-0"
+                    className="w-11 h-11 rounded-md border border-[#E7E5DF] hover:border-[#161615] active:scale-90 flex items-center justify-center text-[#161615] transition-all duration-150 cursor-pointer shrink-0"
                   >
-                    <Heart className={`w-4 h-4 stroke-[1.6] ${isFav ? "fill-[#161615]" : ""}`} />
+                    <Heart
+                      key={isFav ? "fav" : "unfav"}
+                      className={`w-4 h-4 stroke-[1.6] ${
+                        isFav ? "fill-[#161615] animate-heart-pop" : ""
+                      }`}
+                    />
                   </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   <Button
                     variant="outline"
-                    className="w-full border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-white font-medium h-10 rounded-md text-xs cursor-pointer"
+                    className="w-full border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-white active:scale-[0.985] font-medium h-10 rounded-md text-xs cursor-pointer transition-all duration-150"
                     onClick={() =>
                       openCheckoutWithProduct(product, {
                         qty: quantity,
@@ -477,7 +527,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
                   <Button
                     variant="outline"
-                    className="w-full border-[#E7E5DF] hover:border-[#161615] text-[#161615] font-medium h-10 rounded-md text-xs gap-1.5 cursor-pointer"
+                    className="w-full border-[#E7E5DF] hover:border-[#161615] active:scale-[0.985] text-[#161615] font-medium h-10 rounded-md text-xs gap-1.5 cursor-pointer transition-all duration-150"
                     onClick={() => sendDirectWhatsApp(product, currentSize, currentColor)}
                   >
                     <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -486,7 +536,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               </div>
 
-              {/* Clean Accordion Details */}
+              {/* Smooth Accordion Details */}
               <div className="border-t border-[#E7E5DF] divide-y divide-[#E7E5DF]">
                 <div>
                   <button
@@ -498,52 +548,54 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   >
                     <span>التفاصيل والخامة</span>
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
+                      className={`w-4 h-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         openAccordion === "details" ? "rotate-180" : ""
                       }`}
                     />
                   </button>
-                  {openAccordion === "details" && (
-                    <div className="pb-4 space-y-3 text-xs text-[#6B6963] leading-relaxed">
-                      {(product.description || product.overview) && (
-                        <p className="whitespace-pre-line">
-                          {product.description || product.overview}
-                        </p>
-                      )}
-                      <ul className="space-y-1.5 pt-1">
-                        {specs.material && (
-                          <li>
-                            <span className="text-[#161615] font-medium">الخامة: </span>
-                            {specs.material}
-                          </li>
+                  <div className="accordion-panel" data-open={openAccordion === "details"}>
+                    <div className="accordion-inner">
+                      <div className="pb-4 space-y-3 text-xs text-[#6B6963] leading-relaxed">
+                        {(product.description || product.overview) && (
+                          <p className="whitespace-pre-line">
+                            {product.description || product.overview}
+                          </p>
                         )}
-                        {specs.fit && (
-                          <li>
-                            <span className="text-[#161615] font-medium">القصة: </span>
-                            {specs.fit}
-                          </li>
-                        )}
-                        {specs.season && (
-                          <li>
-                            <span className="text-[#161615] font-medium">الموسم: </span>
-                            {specs.season}
-                          </li>
-                        )}
-                        {specs.dimensions && (
-                          <li>
-                            <span className="text-[#161615] font-medium">الأبعاد: </span>
-                            {specs.dimensions}
-                          </li>
-                        )}
-                        {specs.care && (
-                          <li>
-                            <span className="text-[#161615] font-medium">العناية: </span>
-                            {specs.care}
-                          </li>
-                        )}
-                      </ul>
+                        <ul className="space-y-1.5 pt-1">
+                          {specs.material && (
+                            <li>
+                              <span className="text-[#161615] font-medium">الخامة: </span>
+                              {specs.material}
+                            </li>
+                          )}
+                          {specs.fit && (
+                            <li>
+                              <span className="text-[#161615] font-medium">القصة: </span>
+                              {specs.fit}
+                            </li>
+                          )}
+                          {specs.season && (
+                            <li>
+                              <span className="text-[#161615] font-medium">الموسم: </span>
+                              {specs.season}
+                            </li>
+                          )}
+                          {specs.dimensions && (
+                            <li>
+                              <span className="text-[#161615] font-medium">الأبعاد: </span>
+                              {specs.dimensions}
+                            </li>
+                          )}
+                          {specs.care && (
+                            <li>
+                              <span className="text-[#161615] font-medium">العناية: </span>
+                              {specs.care}
+                            </li>
+                          )}
+                        </ul>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 <div>
@@ -556,18 +608,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   >
                     <span>الشحن والمعاينة والاستبدال</span>
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform ${
+                      className={`w-4 h-4 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         openAccordion === "shipping" ? "rotate-180" : ""
                       }`}
                     />
                   </button>
-                  {openAccordion === "shipping" && (
-                    <div className="pb-4 space-y-2 text-xs text-[#6B6963] leading-relaxed">
-                      <p>يحق لك فتح الشحنة ومعاينة الخامة والمقاس أمام المندوب قبل الدفع.</p>
-                      <p>{specs.warranty || "استبدال أو استرجاع مرن خلال 14 يوماً من الاستلام."}</p>
-                      <p>التوصيل خلال 24–48 ساعة للقاهرة والجيزة والإسكندرية والدلتا.</p>
+                  <div className="accordion-panel" data-open={openAccordion === "shipping"}>
+                    <div className="accordion-inner">
+                      <div className="pb-4 space-y-2 text-xs text-[#6B6963] leading-relaxed">
+                        <p>يحق لك فتح الشحنة ومعاينة الخامة والمقاس أمام المندوب قبل الدفع.</p>
+                        <p>{specs.warranty || "استبدال أو استرجاع مرن خلال 14 يوماً من الاستلام."}</p>
+                        <p>التوصيل خلال 24–48 ساعة للقاهرة والجيزة والإسكندرية والدلتا.</p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -575,14 +629,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Related Products */}
           {relatedProducts.length > 0 && (
-            <section className="mt-16 pt-12 border-t border-[#E7E5DF]">
+            <ScrollReveal className="mt-16 pt-12 border-t border-[#E7E5DF]">
               <div className="flex items-baseline justify-between mb-6 sm:mb-8">
                 <h2 className="text-lg sm:text-xl font-semibold text-[#161615]">
                   قطع قد تعجبك
                 </h2>
                 <Link
                   href="/shop"
-                  className="text-xs sm:text-sm font-medium text-[#6B6963] hover:text-[#161615]"
+                  className="text-xs sm:text-sm font-medium text-[#6B6963] hover:text-[#161615] transition-colors"
                 >
                   عرض الكل
                 </Link>
@@ -593,23 +647,31 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
-            </section>
+            </ScrollReveal>
           )}
         </div>
       </section>
 
       {/* Size Guide Modal */}
-      {isSizeGuideOpen && (
+      {sizeGuidePresence.shouldRender && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+            className={`fixed inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-220 ease-out ${
+              sizeGuidePresence.isShown ? "opacity-100" : "opacity-0"
+            }`}
             onClick={() => setIsSizeGuideOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-lg bg-white rounded-md border border-[#E7E5DF] p-6 shadow-2xl space-y-4">
+          <div
+            className={`relative z-10 w-full max-w-lg bg-white rounded-md border border-[#E7E5DF] p-6 shadow-2xl space-y-4 transition-all duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              sizeGuidePresence.isShown
+                ? "opacity-100 scale-100 translate-y-0"
+                : "opacity-0 scale-[0.97] translate-y-2"
+            }`}
+          >
             <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
               <h3 className="text-sm font-semibold text-[#161615]">
                 {isShoes ? "دليل مقاسات الأحذية (EU)" : "دليل مقاسات الملابس (بالسنتيمتر)"}
@@ -617,7 +679,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <button
                 type="button"
                 onClick={() => setIsSizeGuideOpen(false)}
-                className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] active:scale-90 flex items-center justify-center cursor-pointer transition-all duration-150"
                 aria-label="إغلاق"
               >
                 <X className="w-4 h-4" />
@@ -681,9 +743,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       )}
 
       {/* Fullscreen Lightbox */}
-      {isLightboxOpen && (
+      {lightboxPresence.shouldRender && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 sm:p-6 select-none"
+          className={`fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 sm:p-6 select-none transition-opacity duration-220 ease-out ${
+            lightboxPresence.isShown ? "opacity-100" : "opacity-0"
+          }`}
           role="dialog"
           aria-modal="true"
         >
@@ -692,7 +756,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="w-9 h-9 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-md bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
               aria-label="إغلاق"
             >
               <X className="w-5 h-5" />
@@ -701,9 +765,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
           <div className="relative flex-1 flex items-center justify-center p-4">
             <img
+              key={activeImgIndex}
               src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
               alt={product.name}
-              className="max-h-[78vh] max-w-[90vw] object-contain"
+              className="animate-fade-scale max-h-[78vh] max-w-[90vw] object-contain"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/img/placeholder.png";
               }}
@@ -714,7 +779,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
                   aria-label="السابق"
                 >
                   <ChevronRight className="w-6 h-6" />
@@ -722,7 +787,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
                   aria-label="التالي"
                 >
                   <ChevronLeft className="w-6 h-6" />

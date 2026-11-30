@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ShieldCheck, RefreshCw, Sparkles, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "../context/CartContext";
+import ScrollReveal from "../components/ScrollReveal";
 
 export default function WhyUsPage() {
   const { settings } = useCart();
@@ -46,14 +47,14 @@ export default function WhyUsPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
+      <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {pillars.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="p-7 rounded-md bg-white border border-[#E7E5DF] space-y-3"
+                className="p-7 rounded-md bg-white border border-[#E7E5DF] hover:border-[#161615]/40 transition-colors duration-200 space-y-3"
               >
                 <Icon className="w-5 h-5 text-[#161615] stroke-[1.6]" />
                 <h3 className="font-semibold text-base text-[#161615]">{item.title}</h3>
@@ -68,12 +69,12 @@ export default function WhyUsPage() {
         <div className="pt-2">
           <Button
             asChild
-            className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 px-7 rounded-md text-sm"
+            className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 px-7 rounded-md text-sm transition-all duration-150"
           >
             <Link href="/shop">تصفح الكولكشن</Link>
           </Button>
         </div>
-      </div>
+      </ScrollReveal>
     </div>
   );
 }

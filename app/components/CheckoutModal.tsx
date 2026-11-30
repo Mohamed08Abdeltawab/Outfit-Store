@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "./icons/SocialIcons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAnimatedPresence, useOverlayBehavior } from "./MotionPrimitives";
 
 export default function CheckoutModal() {
   const {
@@ -45,6 +46,15 @@ export default function CheckoutModal() {
 
   const [copiedHandle, setCopiedHandle] = useState<string | null>(null);
 
+  function closeModal() {
+    setIsCheckoutOpen(false);
+    setDirectBuyItem(null);
+    setOrderCompleted(null);
+  }
+
+  const { shouldRender, isShown } = useAnimatedPresence(isCheckoutOpen, 240);
+  useOverlayBehavior(isCheckoutOpen, closeModal);
+
   function copyToClipboard(text: string, label: string) {
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(text);
@@ -53,7 +63,7 @@ export default function CheckoutModal() {
     }
   }
 
-  if (!isCheckoutOpen) return null;
+  if (!shouldRender) return null;
 
   const hasCod = settings?.payment_cod_enabled ?? true;
   const hasVodafone = settings?.payment_vodafone_cash_enabled ?? true;
@@ -66,14 +76,17 @@ export default function CheckoutModal() {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
-        onClick={() => {
-          setIsCheckoutOpen(false);
-          setDirectBuyItem(null);
-        }}
+        className={`fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-240 ease-out ${
+          isShown ? "opacity-100" : "opacity-0"
+        }`}
+        onClick={closeModal}
       />
 
-      <div className="relative z-10 w-full max-w-xl max-h-[85vh] flex flex-col bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden animate-in zoom-in-95 duration-200">
+      <div
+        className={`relative z-10 w-full max-w-xl max-h-[85vh] flex flex-col bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden transition-all duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isShown ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-[0.97] translate-y-2"
+        }`}
+      >
         <div className="flex items-start justify-between px-5 py-4 border-b border-[#E7E5DF] bg-[#F5F4F0]/60 shrink-0">
           <div>
             <div className="flex items-center gap-2">
@@ -91,13 +104,9 @@ export default function CheckoutModal() {
             </p>
           </div>
           <button
-            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#E7E5DF]/60 text-[#161615] transition-colors shrink-0 cursor-pointer"
+            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#E7E5DF]/60 active:scale-90 text-[#161615] transition-all duration-150 shrink-0 cursor-pointer"
             type="button"
-            onClick={() => {
-              setIsCheckoutOpen(false);
-              setDirectBuyItem(null);
-              setOrderCompleted(null);
-            }}
+            onClick={closeModal}
             aria-label="إغلاق"
           >
             <X className="w-4 h-4 stroke-[1.7]" />
@@ -105,8 +114,8 @@ export default function CheckoutModal() {
         </div>
 
         {orderCompleted ? (
-          <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto">
-            <div className="w-12 h-12 rounded-full bg-[#161615] text-white flex items-center justify-center mx-auto">
+          <div className="p-6 sm:p-8 text-center space-y-5 overflow-y-auto animate-fade-scale">
+            <div className="w-12 h-12 rounded-full bg-[#161615] text-white flex items-center justify-center mx-auto animate-heart-pop">
               <Check className="w-6 h-6" />
             </div>
 
@@ -146,11 +155,7 @@ export default function CheckoutModal() {
               <Button
                 variant="outline"
                 className="w-full rounded-md text-xs font-medium border-[#E7E5DF] h-10"
-                onClick={() => {
-                  setIsCheckoutOpen(false);
-                  setDirectBuyItem(null);
-                  setOrderCompleted(null);
-                }}
+                onClick={closeModal}
               >
                 العودة للمتجر
               </Button>
@@ -163,7 +168,7 @@ export default function CheckoutModal() {
                 <img
                   src={directBuyItem.image || "/img/placeholder.png"}
                   alt={directBuyItem.name}
-                  className="w-14 h-16 object-contain bg-white p-1 border border-[#E7E5DF] shrink-0"
+                  className="w-14 h-14 object-cover bg-white border border-[#E7E5DF] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-xs sm:text-sm text-[#161615] truncate">
@@ -186,7 +191,7 @@ export default function CheckoutModal() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="أحمد محمد علي"
-                className={`h-10 rounded-md bg-white border-[#E7E5DF] text-sm ${
+                className={`h-10 rounded-md bg-white border-[#E7E5DF] text-sm transition-colors ${
                   formErrors.name ? "border-[#9E2A2B] ring-1 ring-[#9E2A2B]" : ""
                 }`}
               />
@@ -226,7 +231,7 @@ export default function CheckoutModal() {
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder={selectedPhoneCountry.placeholder}
                   dir="ltr"
-                  className={`h-10 flex-1 rounded-md bg-white border-[#E7E5DF] text-sm text-left ${
+                  className={`h-10 flex-1 rounded-md bg-white border-[#E7E5DF] text-sm text-left transition-colors ${
                     formErrors.phone ? "border-[#9E2A2B] ring-1 ring-[#9E2A2B]" : ""
                   }`}
                 />
@@ -247,7 +252,7 @@ export default function CheckoutModal() {
                   const g = activeGovernorates.find((gov) => gov.id === e.target.value);
                   if (g) setSelectedGov(g);
                 }}
-                className="w-full h-10 px-3 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer"
+                className="w-full h-10 px-3 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer transition-colors focus:border-[#161615]"
               >
                 {activeGovernorates.map((gov) => (
                   <option key={gov.id} value={gov.id}>
@@ -266,7 +271,7 @@ export default function CheckoutModal() {
                 value={customerAddress}
                 onChange={(e) => setCustomerAddress(e.target.value)}
                 placeholder="التجمع الخامس، شارع التسعين، عمارة 14 الدور 3"
-                className={`h-10 rounded-md bg-white border-[#E7E5DF] text-sm ${
+                className={`h-10 rounded-md bg-white border-[#E7E5DF] text-sm transition-colors ${
                   formErrors.addr ? "border-[#9E2A2B] ring-1 ring-[#9E2A2B]" : ""
                 }`}
               />
@@ -285,7 +290,7 @@ export default function CheckoutModal() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cod")}
-                    className={`p-3 rounded-md border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "cod"
                         ? "bg-[#161615] border-[#161615] text-white"
                         : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -303,7 +308,7 @@ export default function CheckoutModal() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("vodafone_cash")}
-                    className={`p-3 rounded-md border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "vodafone_cash"
                         ? "bg-[#161615] border-[#161615] text-white"
                         : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -321,7 +326,7 @@ export default function CheckoutModal() {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("instapay")}
-                    className={`p-3 rounded-md border text-right transition-all cursor-pointer flex flex-col justify-between ${
+                    className={`p-3 rounded-md border text-right transition-all duration-150 active:scale-[0.98] cursor-pointer flex flex-col justify-between ${
                       paymentMethod === "instapay"
                         ? "bg-[#161615] border-[#161615] text-white"
                         : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
@@ -337,7 +342,7 @@ export default function CheckoutModal() {
               </div>
 
               {paymentMethod === "cod" && (
-                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-1">
+                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-1 animate-fade-scale">
                   <div className="font-medium flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 stroke-[1.6]" />
                     <span>{settings?.payment_cod_title || "الدفع عند الاستلام بعد المعاينة"}</span>
@@ -350,7 +355,7 @@ export default function CheckoutModal() {
               )}
 
               {paymentMethod === "vodafone_cash" && (
-                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-2">
+                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-2 animate-fade-scale">
                   <div className="font-medium flex items-center justify-between gap-2">
                     <span>
                       محفظة فودافون كاش:{" "}
@@ -361,7 +366,7 @@ export default function CheckoutModal() {
                       onClick={() =>
                         copyToClipboard(settings?.payment_vodafone_cash_number || "01012345678", "vodafone")
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#161615] text-white text-[10px] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#161615] text-white text-[10px] active:scale-95 transition-transform cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedHandle === "vodafone" ? "تم النسخ" : "نسخ"}</span>
@@ -387,7 +392,7 @@ export default function CheckoutModal() {
               )}
 
               {paymentMethod === "instapay" && (
-                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-2">
+                <div className="p-3.5 rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-xs text-[#161615] space-y-2 animate-fade-scale">
                   <div className="font-medium flex items-center justify-between gap-2">
                     <span>
                       معرف InstaPay IPA:{" "}
@@ -401,7 +406,7 @@ export default function CheckoutModal() {
                           "instapay"
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#161615] text-white text-[10px] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#161615] text-white text-[10px] active:scale-95 transition-transform cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                       <span>{copiedHandle === "instapay" ? "تم النسخ" : "نسخ"}</span>
@@ -447,7 +452,7 @@ export default function CheckoutModal() {
             <Button
               type="submit"
               disabled={submittingOrder}
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
+              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-sm cursor-pointer transition-all duration-150"
             >
               {submittingOrder
                 ? "جاري تأكيد الطلب..."

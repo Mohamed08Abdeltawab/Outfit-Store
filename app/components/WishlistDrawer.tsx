@@ -5,6 +5,7 @@ import { Heart, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
 import LazyImage from "./LazyImage";
+import { useAnimatedPresence, useOverlayBehavior } from "./MotionPrimitives";
 
 export default function WishlistDrawer() {
   const {
@@ -18,25 +19,34 @@ export default function WishlistDrawer() {
     formatPrice,
   } = useCart();
 
-  if (!isWishlistOpen) return null;
+  const { shouldRender, isShown } = useAnimatedPresence(isWishlistOpen, 260);
+  useOverlayBehavior(isWishlistOpen, () => setIsWishlistOpen(false));
+
+  if (!shouldRender) return null;
 
   const favProducts = products.filter((p) => wishlist.includes(p.id));
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
+        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-250 ease-out ${
+          isShown ? "opacity-100" : "opacity-0"
+        }`}
         onClick={() => setIsWishlistOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 border-l border-[#E7E5DF]">
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col border-l border-[#E7E5DF] transition-transform duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isShown ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
           <div className="flex items-center gap-2 font-semibold text-sm sm:text-base text-[#161615]">
             <Heart className="w-4 h-4 stroke-[1.7]" />
             <span>المفضلة ({wishlist.length})</span>
           </div>
           <button
-            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#F5F4F0] text-[#161615] transition-colors cursor-pointer"
+            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#F5F4F0] active:scale-90 text-[#161615] transition-all duration-150 cursor-pointer"
             type="button"
             onClick={() => setIsWishlistOpen(false)}
             aria-label="إغلاق المفضلة"
@@ -56,7 +66,7 @@ export default function WishlistDrawer() {
                 احفظ القطع التي تعجبك للرجوع إليها في أي وقت.
               </p>
               <Button
-                className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs"
+                className="bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium rounded-md px-6 h-10 text-xs transition-all duration-150"
                 onClick={() => setIsWishlistOpen(false)}
                 asChild
               >
@@ -68,8 +78,8 @@ export default function WishlistDrawer() {
               <div key={p.id} className="flex items-start gap-3.5 py-4 first:pt-1">
                 <LazyImage
                   blurColor="bg-[#F3F2EE]"
-                  wrapperClassName="w-20 h-24 bg-[#F3F2EE] shrink-0 flex items-center justify-center"
-                  className="w-full h-full object-contain p-1.5"
+                  wrapperClassName="w-20 h-20 bg-[#F3F2EE] shrink-0"
+                  className="w-full h-full object-cover"
                   src={p.image || "/img/placeholder.png"}
                   alt={p.name}
                 />
@@ -91,7 +101,7 @@ export default function WishlistDrawer() {
                     <button
                       type="button"
                       onClick={() => addToCart(p, 1)}
-                      className="text-xs font-medium text-[#161615] border border-[#161615] px-2.5 py-1 rounded-md hover:bg-[#161615] hover:text-white transition-colors cursor-pointer"
+                      className="text-xs font-medium text-[#161615] border border-[#161615] px-2.5 py-1 rounded-md hover:bg-[#161615] hover:text-white active:scale-95 transition-all duration-150 cursor-pointer"
                     >
                       أضف للحقيبة
                     </button>
@@ -112,7 +122,7 @@ export default function WishlistDrawer() {
         {favProducts.length > 0 && (
           <div className="p-5 border-t border-[#E7E5DF] bg-white">
             <Button
-              className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer"
+              className="w-full bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer transition-all duration-150"
               onClick={() => {
                 if (addAllWishlistToCart) {
                   addAllWishlistToCart();

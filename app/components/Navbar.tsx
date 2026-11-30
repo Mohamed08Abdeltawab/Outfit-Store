@@ -15,20 +15,23 @@ function NavbarLinks() {
 
   const isShopAll = pathname === "/shop" && !currentCat && !currentFilter;
 
+  const linkClass = (active: boolean, isSale = false) =>
+    `relative py-1.5 transition-colors duration-200 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:transition-transform after:duration-250 after:ease-[cubic-bezier(0.22,1,0.36,1)] after:origin-center ${
+      isSale
+        ? active
+          ? "text-[#9E2A2B] font-semibold after:bg-[#9E2A2B] after:scale-x-100"
+          : "text-[#9E2A2B]/85 hover:text-[#9E2A2B] after:bg-[#9E2A2B] after:scale-x-0 hover:after:scale-x-100"
+        : active
+        ? "text-[#161615] font-semibold after:bg-[#161615] after:scale-x-100"
+        : "text-[#6B6963] hover:text-[#161615] after:bg-[#161615] after:scale-x-0 hover:after:scale-x-100"
+    }`;
+
   return (
     <nav
-      className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#6B6963] whitespace-nowrap"
+      className="hidden lg:flex items-center gap-6 text-[13px] font-medium whitespace-nowrap"
       aria-label="أقسام المتجر"
     >
-      <Link
-        href="/shop"
-        prefetch={false}
-        className={`py-1 transition-colors border-b ${
-          isShopAll
-            ? "text-[#161615] border-[#161615] font-semibold"
-            : "border-transparent hover:text-[#161615]"
-        }`}
-      >
+      <Link href="/shop" prefetch={false} className={linkClass(isShopAll)}>
         الكل
       </Link>
 
@@ -39,11 +42,7 @@ function NavbarLinks() {
             key={cat.id}
             href={`/shop?category=${cat.id}`}
             prefetch={false}
-            className={`py-1 transition-colors border-b ${
-              active
-                ? "text-[#161615] border-[#161615] font-semibold"
-                : "border-transparent hover:text-[#161615]"
-            }`}
+            className={linkClass(active)}
           >
             {cat.name}
           </Link>
@@ -53,11 +52,7 @@ function NavbarLinks() {
       <Link
         href="/shop?filter=sale"
         prefetch={false}
-        className={`py-1 transition-colors border-b ${
-          pathname === "/shop" && currentFilter === "sale"
-            ? "text-[#9E2A2B] border-[#9E2A2B] font-semibold"
-            : "text-[#9E2A2B]/85 border-transparent hover:text-[#9E2A2B]"
-        }`}
+        className={linkClass(pathname === "/shop" && currentFilter === "sale", true)}
       >
         تخفيضات
       </Link>
@@ -75,7 +70,6 @@ export default function Navbar() {
     setIsMobileMenuOpen,
     isAdmin,
     settings,
-    isSettingsLoaded,
   } = useCart();
 
   const storeName = settings?.store_name || "OUTFIT STORE";
@@ -85,7 +79,10 @@ export default function Navbar() {
     "شحن مجاني للطلبات الأعلى من 1,500 ج.م · المعاينة قبل الدفع";
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E5DF]" id="siteHeader">
+    <header
+      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E5DF] transition-shadow duration-200"
+      id="siteHeader"
+    >
       {showAnnouncement && (
         <div className="bg-[#161615] text-white text-[11px] font-medium py-1.5 px-4 text-center tracking-wide">
           <span>{announcementText}</span>
@@ -98,14 +95,17 @@ export default function Navbar() {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              className="lg:hidden flex items-center justify-center w-10 h-10 -mr-2 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
+              className="lg:hidden flex items-center justify-center w-10 h-10 -mr-2 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="فتح القائمة"
             >
               <Menu className="w-5 h-5 stroke-[1.6]" />
             </button>
 
-            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 shrink-0 transition-opacity duration-200 hover:opacity-75"
+            >
               {settings?.logo_url ? (
                 <img
                   src={settings.logo_url}
@@ -132,7 +132,7 @@ export default function Navbar() {
               onClick={() => setIsSearchOpen(true)}
               aria-label="بحث"
               title="بحث"
-              className="flex items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
+              className="flex items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
             >
               <Search className="w-[19px] h-[19px] stroke-[1.6]" />
             </button>
@@ -142,11 +142,14 @@ export default function Navbar() {
               onClick={() => setIsWishlistOpen(true)}
               aria-label={`المفضلة (${wishlist.length})`}
               title="المفضلة"
-              className="hidden sm:flex relative items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
+              className="hidden sm:flex relative items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
             >
               <Heart className="w-[19px] h-[19px] stroke-[1.6]" />
               {wishlist.length > 0 && (
-                <span className="absolute top-1.5 left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                <span
+                  key={wishlist.length}
+                  className="animate-badge-pop absolute top-1.5 left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none"
+                >
                   {wishlist.length}
                 </span>
               )}
@@ -157,11 +160,14 @@ export default function Navbar() {
               onClick={() => setIsCartOpen(true)}
               aria-label={`حقيبة التسوق (${totalCartCount})`}
               title="حقيبة التسوق"
-              className="relative flex items-center gap-1.5 h-10 px-2.5 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
+              className="relative flex items-center gap-1.5 h-10 px-2.5 text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150 cursor-pointer"
             >
               <ShoppingBag className="w-[19px] h-[19px] stroke-[1.6]" />
               {totalCartCount > 0 && (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                <span
+                  key={totalCartCount}
+                  className="animate-badge-pop min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none"
+                >
                   {totalCartCount}
                 </span>
               )}
@@ -173,7 +179,7 @@ export default function Navbar() {
                 prefetch={false}
                 title="لوحة التحكم"
                 aria-label="لوحة التحكم"
-                className="hidden md:flex items-center gap-1.5 h-9 px-3 mr-1 border border-[#E7E5DF] hover:border-[#161615] text-xs font-medium text-[#161615] rounded-md transition-colors"
+                className="hidden md:flex items-center gap-1.5 h-9 px-3 mr-1 border border-[#E7E5DF] hover:border-[#161615] active:scale-[0.98] text-xs font-medium text-[#161615] rounded-md transition-all duration-150"
               >
                 <LayoutDashboard className="w-3.5 h-3.5 stroke-[1.7]" />
                 <span>الإدارة</span>
@@ -184,7 +190,7 @@ export default function Navbar() {
                 prefetch={false}
                 title="تسجيل دخول الإدارة"
                 aria-label="تسجيل دخول الإدارة"
-                className="hidden md:flex items-center justify-center w-10 h-10 text-[#6B6963] hover:text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors"
+                className="hidden md:flex items-center justify-center w-10 h-10 text-[#6B6963] hover:text-[#161615] hover:bg-[#F5F4F0] active:scale-95 rounded-md transition-all duration-150"
               >
                 <User className="w-[19px] h-[19px] stroke-[1.6]" />
               </Link>

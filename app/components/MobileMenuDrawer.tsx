@@ -6,6 +6,7 @@ import { X, ChevronLeft, User, ShieldCheck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "./icons/SocialIcons";
 import { FASHION_CATEGORIES } from "../../lib/types";
+import { useAnimatedPresence, useOverlayBehavior } from "./MotionPrimitives";
 
 export default function MobileMenuDrawer() {
   const { isMobileMenuOpen, setIsMobileMenuOpen, isAdmin, settings } = useCart();
@@ -13,7 +14,10 @@ export default function MobileMenuDrawer() {
   const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "OUTFIT STORE";
 
-  if (!isMobileMenuOpen) return null;
+  const { shouldRender, isShown } = useAnimatedPresence(isMobileMenuOpen, 260);
+  useOverlayBehavior(isMobileMenuOpen, () => setIsMobileMenuOpen(false));
+
+  if (!shouldRender) return null;
 
   const links = [
     { href: "/shop", label: "جميع القطع" },
@@ -28,11 +32,17 @@ export default function MobileMenuDrawer() {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
+        className={`fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-250 ease-out ${
+          isShown ? "opacity-100" : "opacity-0"
+        }`}
         onClick={() => setIsMobileMenuOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-white border-l border-[#E7E5DF] text-[#161615] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-white border-l border-[#E7E5DF] text-[#161615] shadow-2xl flex flex-col transition-transform duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isShown ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
           <Link
             href="/"
@@ -47,7 +57,7 @@ export default function MobileMenuDrawer() {
           </Link>
 
           <button
-            className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] text-[#161615] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] active:scale-90 text-[#161615] flex items-center justify-center cursor-pointer transition-all duration-150"
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-label="إغلاق القائمة"
@@ -68,7 +78,7 @@ export default function MobileMenuDrawer() {
                 href={item.href}
                 prefetch={false}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center justify-between py-2.5 border-b border-[#E7E5DF]/70 text-sm font-medium transition-colors ${
+                className={`group flex items-center justify-between py-2.5 border-b border-[#E7E5DF]/70 text-sm font-medium transition-colors duration-150 ${
                   item.accent
                     ? "text-[#9E2A2B]"
                     : pathname === item.href
@@ -77,7 +87,7 @@ export default function MobileMenuDrawer() {
                 }`}
               >
                 <span>{item.label}</span>
-                <ChevronLeft className="w-4 h-4 text-[#6B6963] stroke-[1.5]" />
+                <ChevronLeft className="w-4 h-4 text-[#6B6963] stroke-[1.5] transition-transform duration-150 group-hover:-translate-x-1" />
               </Link>
             ))}
           </div>
@@ -129,7 +139,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] active:scale-95 flex items-center justify-center transition-all duration-150"
                   title="فيسبوك"
                 >
                   <FacebookIcon className="w-4 h-4 fill-current" />
@@ -140,7 +150,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] active:scale-95 flex items-center justify-center transition-all duration-150"
                   title="إنستجرام"
                 >
                   <InstagramIcon className="w-4 h-4" />
@@ -151,7 +161,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] active:scale-95 flex items-center justify-center transition-all duration-150"
                   title="تيك توك"
                 >
                   <TikTokIcon className="w-4 h-4 fill-current" />
@@ -166,7 +176,7 @@ export default function MobileMenuDrawer() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
+            className="w-full h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] active:scale-[0.985] text-white font-medium text-xs flex items-center justify-center gap-2 transition-all duration-150"
           >
             <WhatsAppIcon className="w-4 h-4 fill-current" />
             <span>تواصل عبر واتساب</span>

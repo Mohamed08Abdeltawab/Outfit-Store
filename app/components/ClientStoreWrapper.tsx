@@ -12,6 +12,7 @@ import CheckoutModal from "./CheckoutModal";
 import QuickViewModal from "./QuickViewModal";
 import SearchModal from "./SearchModal";
 import ToastContainer from "./ToastContainer";
+import { PageTransition } from "./MotionPrimitives";
 
 export default function ClientStoreWrapper({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -24,7 +25,9 @@ export default function ClientStoreWrapper({ children }: { children: ReactNode }
   return (
     <div className="storefront-root min-w-0 w-full">
       <Navbar />
-      <main id="main" className="min-w-0 w-full overflow-x-clip">{children}</main>
+      <main id="main" className="min-w-0 w-full overflow-x-clip">
+        <PageTransition>{children}</PageTransition>
+      </main>
       <Footer />
       <CartDrawer />
       <WishlistDrawer />

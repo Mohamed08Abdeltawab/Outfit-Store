@@ -5,10 +5,14 @@ import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import LazyImage from "./LazyImage";
+import { useAnimatedPresence, useOverlayBehavior } from "./MotionPrimitives";
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, products, addToCart, formatPrice } = useCart();
   const [query, setQuery] = useState("");
+
+  const { shouldRender, isShown } = useAnimatedPresence(isSearchOpen, 220);
+  useOverlayBehavior(isSearchOpen, () => setIsSearchOpen(false));
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -26,7 +30,7 @@ export default function SearchModal() {
     });
   }, [query, products]);
 
-  if (!isSearchOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
@@ -35,11 +39,17 @@ export default function SearchModal() {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
+        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity duration-220 ease-out ${
+          isShown ? "opacity-100" : "opacity-0"
+        }`}
         onClick={() => setIsSearchOpen(false)}
       />
 
-      <div className="relative z-10 w-full max-w-2xl bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden mt-10 animate-in zoom-in-95 duration-200">
+      <div
+        className={`relative z-10 w-full max-w-2xl bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden mt-10 transition-all duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isShown ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-3 scale-[0.985]"
+        }`}
+      >
         <div className="px-4 py-3.5 border-b border-[#E7E5DF] flex items-center gap-3">
           <Search className="w-4 h-4 text-[#6B6963] shrink-0" />
           <input
@@ -54,7 +64,7 @@ export default function SearchModal() {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-[#6B6963] hover:text-[#161615] text-xs font-medium px-2 py-1 cursor-pointer"
+              className="text-[#6B6963] hover:text-[#161615] text-xs font-medium px-2 py-1 cursor-pointer transition-colors"
             >
               مسح
             </button>
@@ -62,7 +72,7 @@ export default function SearchModal() {
           <button
             type="button"
             onClick={() => setIsSearchOpen(false)}
-            className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] text-[#161615] flex items-center justify-center cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] active:scale-90 text-[#161615] flex items-center justify-center cursor-pointer shrink-0 transition-all duration-150"
             aria-label="إغلاق البحث"
           >
             <X className="w-4 h-4 stroke-[1.7]" />
@@ -79,7 +89,7 @@ export default function SearchModal() {
                     key={i}
                     type="button"
                     onClick={() => setQuery(tag)}
-                    className="px-3 py-1.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] text-xs font-medium transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] active:scale-95 text-[#161615] text-xs font-medium transition-all duration-150 cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -109,8 +119,8 @@ export default function SearchModal() {
                       src={p.image || "/img/placeholder.png"}
                       alt={p.name}
                       blurColor="bg-[#F3F2EE]"
-                      wrapperClassName="w-12 h-14 bg-[#F3F2EE] shrink-0 flex items-center justify-center"
-                      className="w-full h-full object-contain p-1"
+                      wrapperClassName="w-12 h-12 bg-[#F3F2EE] shrink-0"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <div className="min-w-0">
                       <div className="text-[11px] text-[#6B6963]">{p.cat}</div>
@@ -129,7 +139,7 @@ export default function SearchModal() {
                       addToCart(p, 1);
                       setIsSearchOpen(false);
                     }}
-                    className="px-3 py-1.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] hover:bg-[#161615] hover:text-white text-[#161615] font-medium text-xs shrink-0 cursor-pointer transition-colors"
+                    className="px-3 py-1.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] hover:bg-[#161615] hover:text-white active:scale-95 text-[#161615] font-medium text-xs shrink-0 cursor-pointer transition-all duration-150"
                   >
                     أضف للحقيبة
                   </button>
