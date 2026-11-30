@@ -1,71 +1,76 @@
 "use client";
 
 import Link from "next/link";
+import { ShieldCheck, RefreshCw, Sparkles, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useCart } from "../context/CartContext";
 
 export default function WhyUsPage() {
   const { settings } = useCart();
-  const storeName = settings?.store_name || "أوتفيت ستور";
+  const storeName = settings?.store_name || "OUTFIT STORE";
+
+  const pillars = [
+    {
+      icon: ShieldCheck,
+      title: "المعاينة قبل الدفع",
+      desc: "يحق لك فتح الشحنة ومعاينة الخامة واللون والمقاس وجودة التقفيل أمام المندوب قبل دفع أي مبلغ.",
+    },
+    {
+      icon: RefreshCw,
+      title: "استبدال واسترجاع خلال 14 يوماً",
+      desc: "في حال لم يكن المقاس مناسباً أو رغبت في التبديل، نوفر خدمة استبدال سريعة ومباشرة بدون تعقيد.",
+    },
+    {
+      icon: Sparkles,
+      title: "خامات مختارة بعناية",
+      desc: "نركز على الأقمشة الطبيعية كالقطن المصري والكتان والجلد الطبيعي لتقديم قطع مريحة تدوم طويلاً.",
+    },
+    {
+      icon: Truck,
+      title: "شحن سريع وتغليف مرتب",
+      desc: "يصل طلبك في تغليف يحافظ على الملابس والأحذية والحقائب بحالتها، خلال 24 إلى 48 ساعة في أغلب المحافظات.",
+    },
+  ];
 
   return (
-    <div className="pb-20">
-      <section className="bg-gradient-to-b from-[#0d1210] to-[#141c18] text-white py-12 sm:py-16 border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 text-center sm:text-right">
-          <Badge className="bg-lime-400/20 text-lime-400 border-lime-400/30 text-xs font-bold">
-            معايير الجودة والأناقة
-          </Badge>
-          <h1 className="text-2xl sm:text-4xl font-black text-white">
-            لماذا يختار العملاء {storeName}؟
+    <div className="bg-white text-[#161615] pb-20">
+      <section className="bg-[#F5F4F0] border-b border-[#E7E5DF] py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+          <span className="text-xs font-medium text-[#6B6963] block">معايير الجودة</span>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[#161615]">
+            لماذا {storeName}؟
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-300 max-w-2xl leading-relaxed">
-            نقدم تجربة تسوق أزياء وملابس شفافة تضمن لك راحة البال الكاملة، خامات أصلية فاخرة، ومقاسات دقيقة مطابقة للمواصفات.
+          <p className="text-xs sm:text-sm text-[#6B6963] max-w-2xl leading-relaxed">
+            تجربة تسوق أزياء واضحة ومريحة تبدأ من اختيار الخامة والمقاس وتنتهي بالمعاينة الكاملة عند الاستلام.
           </p>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-7 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-3">
-            <span className="text-3xl">1️⃣</span>
-            <h3 className="font-extrabold text-lg text-neutral-900">مبدأ المعاينة قبل الدفع</h3>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              لا نطلب أي مخاطرة. المندوب يصلك حتى باب منزلك ويمنحك الوقت الكافي لفتح الشحنة ومعاينة الخامة واللون والمقاس وجودة التقفيل قبل أن تدفع أي مليم.
-            </p>
-          </div>
-
-          <div className="p-7 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-3">
-            <span className="text-3xl">2️⃣</span>
-            <h3 className="font-extrabold text-lg text-neutral-900">استبدال واسترجاع مرن خلال 14 يوماً</h3>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              في حال لم يكن المقاس مناسباً أو رغبت في تغيير اللون أو الموديل، نوفر خدمة استبدال واسترجاع سريعة ومباشرة بدون أي تعقيدات.
-            </p>
-          </div>
-
-          <div className="p-7 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-3">
-            <span className="text-3xl">3️⃣</span>
-            <h3 className="font-extrabold text-lg text-neutral-900">خامات مختارة وأسعار عادلة</h3>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              نختار كل قطعة من أرقى مصانع القطن المصري والكتان والجلد الطبيعي لنوفر لك جودة تضاهي الماركات العالمية بأسعار تنافسية وعروض مستمرة.
-            </p>
-          </div>
-
-          <div className="p-7 rounded-3xl bg-white border border-neutral-200 shadow-sm space-y-3">
-            <span className="text-3xl">4️⃣</span>
-            <h3 className="font-extrabold text-lg text-neutral-900">شحن سريع وتغليف أنيق</h3>
-            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              يصل طلبك في تغليف مرتب وأنيق يحافظ على الملابس والأحذية والشنط بحالة ممتازة، مع توصيل سريع خلال 24-48 ساعة لجميع المحافظات.
-            </p>
-          </div>
+          {pillars.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="p-7 rounded-md bg-white border border-[#E7E5DF] space-y-3"
+              >
+                <Icon className="w-5 h-5 text-[#161615] stroke-[1.6]" />
+                <h3 className="font-semibold text-base text-[#161615]">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-[#6B6963] leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
         </div>
 
-        <div className="text-center pt-6">
+        <div className="pt-2">
           <Button
             asChild
-            className="bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-12 px-8 rounded-full shadow-lg shadow-lime-400/20 text-sm"
+            className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 px-7 rounded-md text-sm"
           >
-            <Link href="/shop">ابدأ التسوق واستعرض الكولكشن المتاح الآن ←</Link>
+            <Link href="/shop">تصفح الكولكشن</Link>
           </Button>
         </div>
       </div>

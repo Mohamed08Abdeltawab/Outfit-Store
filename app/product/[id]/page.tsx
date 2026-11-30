@@ -2,13 +2,23 @@
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
+import {
+  Heart,
+  Ruler,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  ZoomIn,
+  X,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import ProductCard from "../../components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Product } from "../../../lib/types";
-import ScrollReveal from "../../components/ScrollReveal";
 import LazyImage from "../../components/LazyImage";
+import { WhatsAppIcon } from "../../components/icons/SocialIcons";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = use(params);
@@ -31,6 +41,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<"details" | "shipping" | null>("details");
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
@@ -105,14 +117,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement as HTMLElement)?.tagName)) return;
-
-      if (e.key === "Escape" && isLightboxOpen) {
-        setIsLightboxOpen(false);
-      } else if (e.key === "ArrowLeft") {
-        handleNextImage();
-      } else if (e.key === "ArrowRight") {
-        handlePrevImage();
-      }
+      if (e.key === "Escape" && isLightboxOpen) setIsLightboxOpen(false);
+      else if (e.key === "ArrowLeft") handleNextImage();
+      else if (e.key === "ArrowRight") handlePrevImage();
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -128,22 +135,25 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     if (touchStartX === null || images.length <= 1) return;
     const touchEndX = e.changedTouches[0].clientX;
     const diffX = touchStartX - touchEndX;
-
     if (Math.abs(diffX) > 40) {
-      if (diffX > 0) {
-        handleNextImage();
-      } else {
-        handlePrevImage();
-      }
+      if (diffX > 0) handleNextImage();
+      else handlePrevImage();
     }
     setTouchStartX(null);
   };
 
   if (loading) {
     return (
-      <div className="py-28 text-center space-y-3">
-        <div className="text-4xl animate-bounce">🛍️</div>
-        <h3 className="font-bold text-lg text-neutral-800">جاري تحميل تفاصيل القطعة...</h3>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 animate-pulse">
+          <div className="lg:col-span-7 aspect-[4/5] bg-[#F3F2EE]" />
+          <div className="lg:col-span-5 space-y-4 pt-4">
+            <div className="h-4 w-32 bg-[#F3F2EE]" />
+            <div className="h-8 w-3/4 bg-[#F3F2EE]" />
+            <div className="h-6 w-28 bg-[#F3F2EE]" />
+            <div className="h-12 w-full bg-[#F3F2EE] mt-6" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -151,17 +161,22 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   if (!product) {
     return (
       <div className="py-28 text-center max-w-md mx-auto px-4 space-y-4">
-        <h2 className="text-2xl font-black text-neutral-900">المنتج غير موجود أو تم حذفه</h2>
-        <p className="text-xs text-neutral-500">قد يكون الرابط خاطئاً أو تم تعديل معرف المنتج</p>
-        <Button asChild className="bg-lime-400 hover:bg-lime-500 text-black font-extrabold rounded-full px-6">
-          <Link href="/shop">العودة لكتالوج المتجر</Link>
+        <h2 className="text-xl font-semibold text-[#161615]">المنتج غير موجود</h2>
+        <p className="text-xs text-[#6B6963]">قد يكون الرابط غير صحيح أو تم إزالة المنتج.</p>
+        <Button asChild className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs">
+          <Link href="/shop">العودة إلى المتجر</Link>
         </Button>
       </div>
     );
   }
 
-  const discount = Boolean(product.old_price && Number(product.old_price) > Number(product.price))
-    ? Math.round(((Number(product.old_price) - Number(product.price)) / Number(product.old_price)) * 100)
+  const hasDiscount = Boolean(
+    product.old_price && Number(product.old_price) > Number(product.price)
+  );
+  const discount = hasDiscount
+    ? Math.round(
+        ((Number(product.old_price) - Number(product.price)) / Number(product.old_price)) * 100
+      )
     : 0;
 
   const isFav = isWishlisted(product.id);
@@ -171,7 +186,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     hex_code: c.hex_code || c.hex || "#111827",
   }));
   const currentColor =
-    selectedColor || (colors[0] ? colors[0].color_name || colors[0].name_ar || colors[0].name : "");
+    selectedColor ||
+    (colors[0] ? colors[0].color_name || colors[0].name_ar || colors[0].name : "");
 
   const sizes =
     Array.isArray(product.sizes) && product.sizes.length > 0
@@ -185,47 +201,47 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     .filter(
       (p) =>
         p.id !== product.id &&
-        (p.category_id === product.category_id || p.cat === product.cat || p.brand_id === product.brand_id)
+        (p.category_id === product.category_id ||
+          p.cat === product.cat ||
+          p.brand_id === product.brand_id)
     )
     .slice(0, 4);
 
   const specs = product.specifications || {};
+  const isShoes = product.category_id === "shoes";
 
   return (
-    <div className="pb-24">
+    <div className="bg-white text-[#161615] pb-24">
       {/* Breadcrumbs */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
-        <nav
-          className="flex items-center gap-2 text-xs font-semibold text-neutral-400 flex-wrap"
-          aria-label="مسار التنقل"
-        >
-          <Link href="/" className="hover:text-emerald-700 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-4">
+        <nav className="flex items-center gap-2 text-xs text-[#6B6963] flex-wrap" aria-label="مسار التنقل">
+          <Link href="/" className="hover:text-[#161615] transition-colors">
             الرئيسية
           </Link>
           <span>/</span>
-          <Link href="/shop" className="hover:text-emerald-700 transition-colors">
+          <Link href="/shop" className="hover:text-[#161615] transition-colors">
             المتجر
           </Link>
           <span>/</span>
           <Link
             href={`/shop?category=${encodeURIComponent(product.category_id || product.cat || "")}`}
-            className="hover:text-emerald-700 transition-colors"
+            className="hover:text-[#161615] transition-colors"
           >
             {product.cat}
           </Link>
           <span>/</span>
-          <span className="text-neutral-900 font-bold truncate max-w-xs">{product.name}</span>
+          <span className="text-[#161615] font-medium truncate max-w-xs">{product.name}</span>
         </nav>
       </div>
 
       {/* Main Product Layout */}
-      <section className="pt-6">
+      <section>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Gallery Column */}
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-7 space-y-3">
               <div
-                className="relative aspect-square w-full rounded-3xl overflow-hidden bg-white border border-neutral-200/80 p-6 flex items-center justify-center shadow-xs select-none touch-pan-y group"
+                className="relative aspect-square w-full overflow-hidden bg-[#F3F2EE] flex items-center justify-center select-none touch-pan-y group"
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
@@ -233,140 +249,71 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   key={activeImgIndex}
                   src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
                   alt={product.name}
-                  className="max-h-full max-w-full object-contain transition-all duration-300 hover:scale-105 animate-in fade-in zoom-in-95 cursor-zoom-in"
+                  className="w-full h-full object-cover transition-transform duration-300 cursor-zoom-in"
                   onClick={() => setIsLightboxOpen(true)}
-                  title="انقر لتكبير ومعاينة الصورة كاملة"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = "/img/placeholder.png";
                   }}
                 />
 
-                {/* Badges */}
-                <div className="absolute top-4 right-4 flex flex-col gap-1.5 z-10 pointer-events-none">
-                  {product.badge_text && (
-                    <Badge className="bg-lime-400 text-black font-extrabold text-xs hover:bg-lime-400 shadow-xs border-0">
-                      {product.badge_text}
-                    </Badge>
-                  )}
-                  {discount > 0 && (
-                    <Badge className="bg-rose-600 text-white font-bold text-xs hover:bg-rose-600 shadow-xs border-0">
-                      خصم {discount}%
-                    </Badge>
-                  )}
-                </div>
+                {discount > 0 && (
+                  <span dir="ltr" className="absolute top-4 right-4 bg-[#9E2A2B] text-white text-[11px] font-medium px-2.5 py-1 z-10 pointer-events-none">
+                    -{discount}%
+                  </span>
+                )}
 
-                {/* Top Action Buttons */}
-                <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-                  <button
-                    type="button"
-                    className={`flex items-center justify-center w-11 h-11 rounded-full bg-white/90 shadow-md backdrop-blur-sm transition-all hover:scale-110 cursor-pointer border border-neutral-200/50 ${
-                      isFav ? "text-rose-500" : "text-neutral-400 hover:text-neutral-700"
-                    }`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      toggleWishlist(product.id);
-                    }}
-                    aria-label="المفضلة"
-                    title={isFav ? "إزالة من المفضلة" : "إضافة للمفضلة"}
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      viewBox="0 0 24 24"
-                      fill={isFav ? "currentColor" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                    </svg>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="flex items-center justify-center w-11 h-11 rounded-full bg-white/90 shadow-md backdrop-blur-sm text-neutral-600 hover:text-black transition-all hover:scale-110 cursor-pointer border border-neutral-200/50"
-                    onClick={() => setIsLightboxOpen(true)}
-                    aria-label="تكبير الصورة"
-                    title="تكبير ومعاينة الصورة كاملة"
-                  >
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <circle cx="11" cy="11" r="8"></circle>
-                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                      <line x1="11" y1="8" x2="11" y2="14"></line>
-                      <line x1="8" y1="11" x2="14" y2="11"></line>
-                    </svg>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="absolute top-4 left-4 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-white/85 hover:bg-white text-[#161615] transition-colors cursor-pointer"
+                  onClick={() => setIsLightboxOpen(true)}
+                  aria-label="تكبير الصورة"
+                >
+                  <ZoomIn className="w-4 h-4 stroke-[1.6]" />
+                </button>
 
                 {images.length > 1 && (
                   <>
                     <button
                       type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-neutral-800 hover:text-black shadow-lg shadow-black/10 border border-neutral-200 backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#161615] flex items-center justify-center transition-colors cursor-pointer z-10"
                       onClick={handlePrevImage}
                       aria-label="الصورة السابقة"
-                      title="الصورة السابقة"
                     >
-                      <svg
-                        className="w-6 h-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                      </svg>
+                      <ChevronRight className="w-5 h-5 stroke-[1.7]" />
                     </button>
 
                     <button
                       type="button"
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-neutral-800 hover:text-black shadow-lg shadow-black/10 border border-neutral-200 backdrop-blur-md flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer z-10"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#161615] flex items-center justify-center transition-colors cursor-pointer z-10"
                       onClick={handleNextImage}
                       aria-label="الصورة التالية"
-                      title="الصورة التالية"
                     >
-                      <svg
-                        className="w-6 h-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                      </svg>
+                      <ChevronLeft className="w-5 h-5 stroke-[1.7]" />
                     </button>
-
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900/85 hover:bg-neutral-900 text-white backdrop-blur-md text-xs font-bold shadow-lg transition-all border border-white/10">
-                      <span className="text-[11px] tracking-wider select-none px-1">
-                        صورة {activeImgIndex + 1} من {images.length}
-                      </span>
-                    </div>
                   </>
                 )}
               </div>
 
               {images.length > 1 && (
-                <div className="flex items-center gap-3 overflow-x-auto py-2 px-1 scrollbar-thin">
+                <div className="flex items-center gap-2.5 overflow-x-auto py-1">
                   {images.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
-                      className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 p-1.5 bg-white shrink-0 transition-all duration-200 cursor-pointer overflow-hidden ${
+                      className={`relative w-16 h-20 bg-[#F3F2EE] shrink-0 transition-opacity cursor-pointer overflow-hidden border ${
                         activeImgIndex === idx
-                          ? "border-lime-500 ring-2 ring-lime-400/50 scale-105 shadow-md"
-                          : "border-neutral-200 opacity-60 hover:opacity-100 hover:border-neutral-400"
+                          ? "border-[#161615] opacity-100"
+                          : "border-transparent opacity-60 hover:opacity-100"
                       }`}
                       onClick={() => setActiveImgIndex(idx)}
-                      aria-label={`عرض صورة ${idx + 1}`}
+                      aria-label={`صورة ${idx + 1}`}
                     >
                       <LazyImage
                         src={imgUrl || "/img/placeholder.png"}
                         alt={`${product.name} - ${idx + 1}`}
-                        wrapperClassName="w-full h-full flex items-center justify-center bg-transparent"
-                        className="w-full h-full object-contain"
+                        blurColor="bg-[#F3F2EE]"
+                        wrapperClassName="w-full h-full flex items-center justify-center bg-[#F3F2EE]"
+                        className="w-full h-full object-contain p-1"
                       />
                     </button>
                   ))}
@@ -374,75 +321,93 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               )}
             </div>
 
-            {/* Details & Purchase Column */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="flex items-center gap-2 flex-wrap">
-                {product.brand && (
-                  <Badge variant="outline" className="text-xs font-bold text-neutral-800 border-neutral-200 bg-neutral-100">
-                    {product.brand}
-                  </Badge>
-                )}
-                <Badge variant="outline" className="text-xs font-bold text-neutral-800 border-neutral-200 bg-neutral-100">
-                  {product.cat}
-                </Badge>
-                {specs.gender && (
-                  <Badge variant="outline" className="text-xs font-bold text-emerald-800 border-emerald-200 bg-emerald-50">
-                    {specs.gender}
-                  </Badge>
-                )}
-                <span className="text-xs text-emerald-700 font-extrabold flex items-center gap-1 mr-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                  متوفر بالمخزن وجاهز للشحن الفوري
-                </span>
-              </div>
+            {/* Sticky Purchase Column */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+              <div className="space-y-2">
+                <div className="text-xs text-[#6B6963]">
+                  {[product.brand, product.cat, specs.gender].filter(Boolean).join(" · ")}
+                </div>
 
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 leading-tight">
+                <h1 className="text-xl sm:text-2xl font-semibold text-[#161615] leading-snug">
                   {product.name}
                 </h1>
+
                 {product.sub && (
-                  <p className="text-xs sm:text-sm text-neutral-500 mt-1">{product.sub}</p>
+                  <p className="text-xs sm:text-sm text-[#6B6963] leading-relaxed">
+                    {product.sub}
+                  </p>
                 )}
-              </div>
 
-              <div className="flex items-center gap-2 text-xs text-neutral-600">
-                <span className="text-amber-500 font-bold tracking-wider text-sm">★★★★★</span>
-                <span className="font-extrabold text-neutral-900">{product.rating} / 5.0</span>
-                <span className="text-neutral-400">({product.reviews} تقييم موثق من المشترين)</span>
-              </div>
-
-              {/* Price Box */}
-              <div className="p-4 rounded-2xl bg-neutral-100/80 border border-neutral-200 space-y-1">
-                <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-3xl font-black text-neutral-900">{formatPrice(product.price)}</span>
-                  {Boolean(product.old_price && Number(product.old_price) > Number(product.price)) && (
-                    <s className="text-sm text-neutral-400 line-through">{formatPrice(product.old_price)}</s>
+                <div className="flex items-baseline gap-3 pt-1">
+                  <span
+                    className={`text-xl sm:text-2xl font-semibold ${
+                      hasDiscount ? "text-[#9E2A2B]" : "text-[#161615]"
+                    }`}
+                  >
+                    {formatPrice(product.price)}
+                  </span>
+                  {hasDiscount && (
+                    <s className="text-sm text-[#6B6963] line-through">
+                      {formatPrice(product.old_price)}
+                    </s>
                   )}
                 </div>
-                {discount > 0 && (
-                  <div className="text-xs font-bold text-emerald-800">
-                    🎉 وفرت اليوم {formatPrice(Number(product.old_price) - Number(product.price))} مع معاينة مجانية قبل الدفع!
-                  </div>
-                )}
               </div>
 
-              {/* Optional Size Selector */}
-              {sizes.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-bold text-neutral-800">
-                    {product.category_id === "shoes" ? "مقاس الحذاء:" : "المقاس المتاح:"}{" "}
-                    <strong className="text-emerald-800">{currentSize}</strong>
+              {/* Colors */}
+              {colors.length > 0 && (
+                <div className="space-y-2.5 pt-2 border-t border-[#E7E5DF]">
+                  <div className="text-xs text-[#6B6963]">
+                    اللون: <span className="text-[#161615] font-medium">{currentColor}</span>
                   </div>
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    {colors.map((c, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSelectedColor(c.color_name)}
+                        className={`w-7 h-7 rounded-full border transition-all cursor-pointer ${
+                          currentColor === c.color_name
+                            ? "ring-2 ring-[#161615] ring-offset-2 border-black/20"
+                            : "border-black/20 hover:scale-105"
+                        }`}
+                        style={{ backgroundColor: c.hex_code }}
+                        title={c.color_name}
+                        aria-label={c.color_name}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sizes */}
+              {sizes.length > 0 && (
+                <div className="space-y-2.5 pt-2 border-t border-[#E7E5DF]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-[#6B6963]">
+                      {isShoes ? "مقاس الحذاء:" : "المقاس:"}{" "}
+                      <span className="text-[#161615] font-medium">{currentSize}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsSizeGuideOpen(true)}
+                      className="inline-flex items-center gap-1 text-xs text-[#6B6963] hover:text-[#161615] underline underline-offset-4 cursor-pointer"
+                    >
+                      <Ruler className="w-3.5 h-3.5" />
+                      <span>دليل المقاسات</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                     {sizes.map((sz: string) => (
                       <button
                         key={sz}
                         type="button"
                         onClick={() => setSelectedSize(sz)}
-                        className={`min-w-[44px] px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition-all cursor-pointer ${
+                        className={`h-10 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                           currentSize === sz
-                            ? "border-lime-500 bg-lime-400 text-black shadow-xs"
-                            : "border-neutral-200 hover:border-neutral-400 text-neutral-700 bg-white"
+                            ? "border-[#161615] bg-[#161615] text-white"
+                            : "border-[#E7E5DF] hover:border-[#161615] text-[#161615] bg-white"
                         }`}
                       >
                         {sz}
@@ -452,116 +417,53 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Optional Color Selector */}
-              {colors.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-bold text-neutral-800">
-                    اللون المتاح: <strong className="text-emerald-800">{currentColor}</strong>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {colors.map((c, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setSelectedColor(c.color_name)}
-                        className={`px-3 py-1.5 rounded-xl border-2 flex items-center gap-2 text-xs font-bold transition-all cursor-pointer ${
-                          currentColor === c.color_name
-                            ? "border-lime-500 bg-lime-400/10 text-black shadow-xs"
-                            : "border-neutral-200 hover:border-neutral-300 text-neutral-700 bg-white"
-                        }`}
-                      >
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-black/20"
-                          style={{ backgroundColor: c.hex_code }}
-                        />
-                        <span>{c.color_name}</span>
-                        {c.quantity !== undefined && (
-                          <span className="text-[10px] text-neutral-400">({c.quantity} متبقي)</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Trust Box */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/60 text-xs text-emerald-950">
-                <div className="flex items-start gap-2.5">
-                  <span className="text-base">🔍</span>
-                  <div>
-                    <strong className="block font-bold">معاينة كاملة قبل الدفع:</strong>
-                    <span className="text-[11px] text-emerald-800">
-                      افتح الشحنة وتأكد من الخامة والمقاس واللون وجودة التقفيل أمام المندوب.
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <span className="text-base">🔄</span>
-                  <div>
-                    <strong className="block font-bold">استبدال واسترجاع مرن:</strong>
-                    <span className="text-[11px] text-emerald-800">
-                      {specs.warranty || "إمكانية استبدال المقاس أو الاسترجاع خلال 14 يوماً بكل سهولة."}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quantity Selector */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-neutral-800">الكمية المطلوبة:</span>
-                  <span className="text-[11px] text-neutral-500">حدد عدد القطع التي تود طلبها</span>
-                </div>
-                <div className="flex items-center gap-3 bg-white border border-neutral-200 rounded-xl px-2 py-1 shadow-xs">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-base text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                    aria-label="تقليل الكمية"
-                  >
-                    -
-                  </button>
-                  <span className="w-8 text-center font-extrabold text-sm text-neutral-900 select-none">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-base text-neutral-700 hover:bg-neutral-100 transition-colors cursor-pointer"
-                    aria-label="زيادة الكمية"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
+              {/* Quantity & Action Buttons */}
               <div className="space-y-3 pt-2">
-                <Button
-                  className="w-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-12 rounded-2xl text-base shadow-lg shadow-lime-400/25 transition-transform active:scale-[0.99] gap-2 cursor-pointer"
-                  onClick={() => addToCart(product, quantity, "", currentColor, currentSize)}
-                >
-                  <svg className="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                  </svg>
-                  <span>أضف إلى الحقيبة للمعاينة والشراء ({quantity})</span>
-                </Button>
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center border border-[#E7E5DF] rounded-md h-11 bg-white shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1}
+                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] disabled:opacity-35 cursor-pointer"
+                      aria-label="تقليل الكمية"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-8 text-center text-xs font-medium text-[#161615]">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => q + 1)}
+                      className="w-9 h-full flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] cursor-pointer"
+                      aria-label="زيادة الكمية"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Button
-                    className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold h-11 rounded-xl gap-2 shadow-sm cursor-pointer"
-                    onClick={() => sendDirectWhatsApp(product, currentSize, currentColor)}
+                    className="flex-1 bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
+                    onClick={() => addToCart(product, quantity, "", currentColor, currentSize)}
                   >
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"></path>
-                    </svg>
-                    <span>طلب مباشر عبر واتساب</span>
+                    إضافة إلى الحقيبة
                   </Button>
 
+                  <button
+                    type="button"
+                    onClick={() => toggleWishlist(product.id)}
+                    aria-label={isFav ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}
+                    className="w-11 h-11 rounded-md border border-[#E7E5DF] hover:border-[#161615] flex items-center justify-center text-[#161615] transition-colors cursor-pointer shrink-0"
+                  >
+                    <Heart className={`w-4 h-4 stroke-[1.6] ${isFav ? "fill-[#161615]" : ""}`} />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
                   <Button
-                    className="w-full bg-neutral-900 hover:bg-black text-white font-extrabold h-11 rounded-xl border border-neutral-800 shadow-sm transition-colors cursor-pointer"
+                    variant="outline"
+                    className="w-full border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-white font-medium h-10 rounded-md text-xs cursor-pointer"
                     onClick={() =>
                       openCheckoutWithProduct(product, {
                         qty: quantity,
@@ -570,111 +472,230 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       })
                     }
                   >
-                    شراء سريع فوري ({quantity})
+                    شراء سريع الآن
+                  </Button>
+
+                  <Button
+                    variant="outline"
+                    className="w-full border-[#E7E5DF] hover:border-[#161615] text-[#161615] font-medium h-10 rounded-md text-xs gap-1.5 cursor-pointer"
+                    onClick={() => sendDirectWhatsApp(product, currentSize, currentColor)}
+                  >
+                    <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
+                    <span>طلب عبر واتساب</span>
                   </Button>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Fashion Details & Specifications Section */}
-          <div className="mt-14 pt-10 border-t border-neutral-200">
-            <h2 className="text-xl sm:text-2xl font-black text-neutral-900 mb-6">
-              تفاصيل ومواصفات القطعة
-            </h2>
+              {/* Clean Accordion Details */}
+              <div className="border-t border-[#E7E5DF] divide-y divide-[#E7E5DF]">
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenAccordion(openAccordion === "details" ? null : "details")
+                    }
+                    className="w-full flex items-center justify-between py-4 text-xs sm:text-sm font-medium text-[#161615] cursor-pointer"
+                  >
+                    <span>التفاصيل والخامة</span>
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${
+                        openAccordion === "details" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {openAccordion === "details" && (
+                    <div className="pb-4 space-y-3 text-xs text-[#6B6963] leading-relaxed">
+                      {(product.description || product.overview) && (
+                        <p className="whitespace-pre-line">
+                          {product.description || product.overview}
+                        </p>
+                      )}
+                      <ul className="space-y-1.5 pt-1">
+                        {specs.material && (
+                          <li>
+                            <span className="text-[#161615] font-medium">الخامة: </span>
+                            {specs.material}
+                          </li>
+                        )}
+                        {specs.fit && (
+                          <li>
+                            <span className="text-[#161615] font-medium">القصة: </span>
+                            {specs.fit}
+                          </li>
+                        )}
+                        {specs.season && (
+                          <li>
+                            <span className="text-[#161615] font-medium">الموسم: </span>
+                            {specs.season}
+                          </li>
+                        )}
+                        {specs.dimensions && (
+                          <li>
+                            <span className="text-[#161615] font-medium">الأبعاد: </span>
+                            {specs.dimensions}
+                          </li>
+                        )}
+                        {specs.care && (
+                          <li>
+                            <span className="text-[#161615] font-medium">العناية: </span>
+                            {specs.care}
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  )}
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                { label: "الماركة والتصنيف:", val: `${product.brand || "أوتفيت ستوديو"} · ${product.cat}` },
-                specs.material ? { label: "الخامة والنسيج:", val: specs.material } : null,
-                specs.fit ? { label: "القصة والتصميم:", val: specs.fit } : null,
-                specs.gender ? { label: "الفئة المناسبة:", val: specs.gender } : null,
-                specs.season ? { label: "الموسم:", val: specs.season } : null,
-                sizes.length > 0 ? { label: "المقاسات المتوفرة:", val: sizes.join(" · ") } : null,
-                specs.dimensions ? { label: "الأبعاد:", val: specs.dimensions } : null,
-                specs.care ? { label: "العناية والغسيل:", val: specs.care } : null,
-                specs.warranty ? { label: "الاستبدال والضمان:", val: specs.warranty } : null,
-              ]
-                .filter(Boolean)
-                .map((spec: any, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1">
-                    <span className="text-[11px] font-bold text-neutral-400 block">{spec.label}</span>
-                    <span className="text-xs font-bold text-neutral-800 leading-snug block">{spec.val}</span>
-                  </div>
-                ))}
-            </div>
-
-            {(product.description || product.overview) && (
-              <div className="mt-6 p-6 rounded-3xl bg-neutral-50 border border-neutral-200/80 space-y-2">
-                <h3 className="font-extrabold text-sm sm:text-base text-neutral-900">نظرة عامة ووصف المنتج</h3>
-                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
-                  {product.description || product.overview}
-                </p>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenAccordion(openAccordion === "shipping" ? null : "shipping")
+                    }
+                    className="w-full flex items-center justify-between py-4 text-xs sm:text-sm font-medium text-[#161615] cursor-pointer"
+                  >
+                    <span>الشحن والمعاينة والاستبدال</span>
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform ${
+                        openAccordion === "shipping" ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {openAccordion === "shipping" && (
+                    <div className="pb-4 space-y-2 text-xs text-[#6B6963] leading-relaxed">
+                      <p>يحق لك فتح الشحنة ومعاينة الخامة والمقاس أمام المندوب قبل الدفع.</p>
+                      <p>{specs.warranty || "استبدال أو استرجاع مرن خلال 14 يوماً من الاستلام."}</p>
+                      <p>التوصيل خلال 24–48 ساعة للقاهرة والجيزة والإسكندرية والدلتا.</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+            </div>
           </div>
 
           {/* Related Products */}
           {relatedProducts.length > 0 && (
-            <ScrollReveal className="mt-14 pt-10 border-t border-neutral-200">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-                <div>
-                  <Badge
-                    variant="outline"
-                    className="mb-2 text-xs font-bold text-emerald-800 border-emerald-300 bg-emerald-50"
-                  >
-                    قطع قد تعجبك
-                  </Badge>
-                  <h2 className="text-xl sm:text-2xl font-black text-neutral-900">
-                    قطع <span className="text-emerald-700">مشابهة</span> من نفس الفئة
-                  </h2>
-                </div>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-neutral-300 rounded-full h-10 px-5 text-xs font-bold self-start sm:self-auto cursor-pointer"
+            <section className="mt-16 pt-12 border-t border-[#E7E5DF]">
+              <div className="flex items-baseline justify-between mb-6 sm:mb-8">
+                <h2 className="text-lg sm:text-xl font-semibold text-[#161615]">
+                  قطع قد تعجبك
+                </h2>
+                <Link
+                  href="/shop"
+                  className="text-xs sm:text-sm font-medium text-[#6B6963] hover:text-[#161615]"
                 >
-                  <Link href="/shop" className="flex items-center gap-2">
-                    <span>تصفح كل التشكيلات</span>
-                    <span>←</span>
-                  </Link>
-                </Button>
+                  عرض الكل
+                </Link>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10">
                 {relatedProducts.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}
               </div>
-            </ScrollReveal>
+            </section>
           )}
         </div>
       </section>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Size Guide Modal */}
+      {isSizeGuideOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+            onClick={() => setIsSizeGuideOpen(false)}
+          />
+          <div className="relative z-10 w-full max-w-lg bg-white rounded-md border border-[#E7E5DF] p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E7E5DF] pb-3">
+              <h3 className="text-sm font-semibold text-[#161615]">
+                {isShoes ? "دليل مقاسات الأحذية (EU)" : "دليل مقاسات الملابس (بالسنتيمتر)"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsSizeGuideOpen(false)}
+                className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] flex items-center justify-center cursor-pointer"
+                aria-label="إغلاق"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {isShoes ? (
+              <table className="w-full text-xs text-right border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E7E5DF] text-[#6B6963]">
+                    <th className="py-2 font-medium">المقاس (EU)</th>
+                    <th className="py-2 font-medium">طول القدم (سم)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E7E5DF]">
+                  {[
+                    ["39", "24.5 سم"],
+                    ["40", "25.0 سم"],
+                    ["41", "26.0 سم"],
+                    ["42", "26.5 سم"],
+                    ["43", "27.5 سم"],
+                    ["44", "28.0 سم"],
+                    ["45", "29.0 سم"],
+                  ].map(([sz, cm]) => (
+                    <tr key={sz}>
+                      <td className="py-2 font-medium">{sz}</td>
+                      <td className="py-2 text-[#6B6963]">{cm}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full text-xs text-right border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E7E5DF] text-[#6B6963]">
+                    <th className="py-2 font-medium">المقاس</th>
+                    <th className="py-2 font-medium">محيط الصدر</th>
+                    <th className="py-2 font-medium">محيط الخصر</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E7E5DF]">
+                  {[
+                    ["XS", "86–90 سم", "70–74 سم"],
+                    ["S", "91–96 سم", "75–80 سم"],
+                    ["M", "97–102 سم", "81–86 سم"],
+                    ["L", "103–108 سم", "87–92 سم"],
+                    ["XL", "109–114 سم", "93–98 سم"],
+                    ["XXL", "115–120 سم", "99–104 سم"],
+                  ].map(([sz, chest, waist]) => (
+                    <tr key={sz}>
+                      <td className="py-2 font-medium">{sz}</td>
+                      <td className="py-2 text-[#6B6963]">{chest}</td>
+                      <td className="py-2 text-[#6B6963]">{waist}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Lightbox */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 sm:p-6 backdrop-blur-md animate-in fade-in duration-200 select-none"
+          className="fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 sm:p-6 select-none"
           role="dialog"
           aria-modal="true"
         >
           <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
-            <div className="flex items-center gap-3">
-              <span className="font-extrabold text-sm sm:text-base">{product.name}</span>
-              {images.length > 1 && (
-                <Badge className="bg-lime-400 text-black font-extrabold text-xs">
-                  {activeImgIndex + 1} / {images.length}
-                </Badge>
-              )}
-            </div>
+            <span className="font-medium text-sm">{product.name}</span>
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-lg transition-colors cursor-pointer"
-              aria-label="إغلاق المعاينة"
-              title="إغلاق (Esc)"
+              className="w-9 h-9 rounded-md bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+              aria-label="إغلاق"
             >
-              ✕
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -682,7 +703,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <img
               src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
               alt={product.name}
-              className="max-h-[75vh] max-w-[90vw] object-contain transition-all duration-300 drop-shadow-2xl"
+              className="max-h-[78vh] max-w-[90vw] object-contain"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = "/img/placeholder.png";
               }}
@@ -693,49 +714,22 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <button
                   type="button"
                   onClick={handlePrevImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 flex items-center justify-center text-xl transition-transform hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
                   aria-label="السابق"
-                  title="الصورة السابقة"
                 >
-                  <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
+                  <ChevronRight className="w-6 h-6" />
                 </button>
-
                 <button
                   type="button"
                   onClick={handleNextImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 flex items-center justify-center text-xl transition-transform hover:scale-110 active:scale-95 cursor-pointer shadow-2xl z-20"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
                   aria-label="التالي"
-                  title="الصورة التالية"
                 >
-                  <svg className="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                  </svg>
+                  <ChevronLeft className="w-6 h-6" />
                 </button>
               </>
             )}
           </div>
-
-          {images.length > 1 && (
-            <div className="flex items-center justify-center gap-2 overflow-x-auto py-2 pt-4 border-t border-white/10">
-              {images.map((imgUrl, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveImgIndex(idx)}
-                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 p-1 bg-white/5 transition-all overflow-hidden shrink-0 cursor-pointer ${
-                    activeImgIndex === idx
-                      ? "border-lime-400 scale-105 shadow-lg shadow-lime-400/20"
-                      : "border-white/20 opacity-50 hover:opacity-90"
-                  }`}
-                  aria-label={`معاينة صورة ${idx + 1}`}
-                >
-                  <img src={imgUrl} alt="" className="w-full h-full object-contain" />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       )}
     </div>

@@ -1,10 +1,69 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Search, Heart, ShoppingBag, User, Menu, LayoutDashboard } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { Button } from "@/components/ui/button";
 import { FASHION_CATEGORIES } from "../../lib/types";
+
+function NavbarLinks() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentCat = searchParams.get("category");
+  const currentFilter = searchParams.get("filter");
+
+  const isShopAll = pathname === "/shop" && !currentCat && !currentFilter;
+
+  return (
+    <nav
+      className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#6B6963] whitespace-nowrap"
+      aria-label="أقسام المتجر"
+    >
+      <Link
+        href="/shop"
+        prefetch={false}
+        className={`py-1 transition-colors border-b ${
+          isShopAll
+            ? "text-[#161615] border-[#161615] font-semibold"
+            : "border-transparent hover:text-[#161615]"
+        }`}
+      >
+        الكل
+      </Link>
+
+      {FASHION_CATEGORIES.map((cat) => {
+        const active = pathname === "/shop" && currentCat === cat.id;
+        return (
+          <Link
+            key={cat.id}
+            href={`/shop?category=${cat.id}`}
+            prefetch={false}
+            className={`py-1 transition-colors border-b ${
+              active
+                ? "text-[#161615] border-[#161615] font-semibold"
+                : "border-transparent hover:text-[#161615]"
+            }`}
+          >
+            {cat.name}
+          </Link>
+        );
+      })}
+
+      <Link
+        href="/shop?filter=sale"
+        prefetch={false}
+        className={`py-1 transition-colors border-b ${
+          pathname === "/shop" && currentFilter === "sale"
+            ? "text-[#9E2A2B] border-[#9E2A2B] font-semibold"
+            : "text-[#9E2A2B]/85 border-transparent hover:text-[#9E2A2B]"
+        }`}
+      >
+        تخفيضات
+      </Link>
+    </nav>
+  );
+}
 
 export default function Navbar() {
   const {
@@ -19,293 +78,119 @@ export default function Navbar() {
     isSettingsLoaded,
   } = useCart();
 
-  const pathname = usePathname();
-  const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "OUTFIT STORE";
-  const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
+  const showAnnouncement = settings?.free_shipping_enabled;
+  const announcementText =
+    settings?.free_shipping_message ||
+    "شحن مجاني للطلبات الأعلى من 1,500 ج.م · المعاينة قبل الدفع";
 
   return (
-    <header
-      className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#0d1210]/95 backdrop-blur-md text-white shadow-lg transition-all"
-      id="siteHeader"
-    >
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8">
-        {/* Main Top Header Bar */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-4 h-16 sm:h-20">
-          {/* Right Group (in RTL): Mobile Hamburger + Brand Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E5DF]" id="siteHeader">
+      {showAnnouncement && (
+        <div className="bg-[#161615] text-white text-[11px] font-medium py-1.5 px-4 text-center tracking-wide">
+          <span>{announcementText}</span>
+        </div>
+      )}
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-4 h-16">
+          {/* Right (RTL Start): Mobile Menu Trigger + Brand Wordmark */}
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              className="lg:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition-all shrink-0 cursor-pointer"
+              className="lg:hidden flex items-center justify-center w-10 h-10 -mr-2 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
               onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="فتح القائمة الرئيسية"
-              title="القائمة الرئيسية والأقسام"
+              aria-label="فتح القائمة"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              >
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
+              <Menu className="w-5 h-5 stroke-[1.6]" />
             </button>
 
-            {/* Brand Logo */}
-            <Link className="flex items-center gap-2 sm:gap-2.5 group shrink-0" href="/">
-              {!isSettingsLoaded ? (
-                <div className="flex items-center gap-2 sm:gap-2.5">
-                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-white/10 animate-pulse shrink-0" />
-                  <div className="flex flex-col gap-1.5 hidden sm:flex">
-                    <div className="h-4 sm:h-5 w-24 sm:w-32 bg-white/10 rounded animate-pulse" />
-                    <div className="h-2.5 w-16 bg-white/5 rounded animate-pulse" />
-                  </div>
-                </div>
-              ) : settings?.logo_url ? (
-                <div className="flex items-center gap-2">
-                  <img
-                    src={settings.logo_url}
-                    alt={storeName}
-                    className="h-8 sm:h-10 max-w-[130px] sm:max-w-[170px] object-contain"
-                  />
-                  {tagline && (
-                    <span className="hidden xl:inline text-[9px] font-bold text-neutral-400 border-r border-white/10 pr-2 mr-2">
-                      {tagline}
-                    </span>
-                  )}
-                </div>
+            <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+              {settings?.logo_url ? (
+                <img
+                  src={settings.logo_url}
+                  alt={storeName}
+                  className="h-7 sm:h-8 max-w-[140px] object-contain"
+                />
               ) : (
-                <>
-                  <span className="flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-lime-400 text-black shadow-md shadow-lime-400/20 group-hover:scale-105 transition-transform shrink-0">
-                    <svg
-                      className="w-5 h-5 sm:w-6 sm:h-6"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                      <line x1="3" y1="6" x2="21" y2="6"></line>
-                      <path d="M16 10a4 4 0 0 1-8 0"></path>
-                    </svg>
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="font-extrabold text-base sm:text-xl lg:text-2xl tracking-wider leading-none">
-                      {storeName}
-                    </span>
-                    <span className="text-[8px] sm:text-[9px] lg:text-[10px] font-bold text-neutral-400 tracking-widest uppercase">
-                      {tagline}
-                    </span>
-                  </span>
-                </>
+                <span className="font-bold text-lg sm:text-xl tracking-[0.12em] uppercase text-[#161615]">
+                  {storeName}
+                </span>
               )}
             </Link>
           </div>
 
-          {/* Center Group: Search Trigger */}
-          <div className="flex-1 min-w-0 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg hidden sm:block mx-1 md:mx-3">
-            <button
-              type="button"
-              className="w-full flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-400 text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-lime-400/40 text-right truncate cursor-pointer"
-              onClick={() => setIsSearchOpen(true)}
-              title="بحث عن ملابس أو أحذية أو شنط"
-            >
-              <svg
-                className="w-4 h-4 text-lime-400 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <span className="truncate">
-                ابحث عن تيشيرت، بنطلون، فستان، حذاء، شنطة...
-              </span>
-            </button>
-          </div>
+          {/* Center: Clean Editorial Category Navigation */}
+          <Suspense fallback={<div className="hidden lg:block h-5 w-96" />}>
+            <NavbarLinks />
+          </Suspense>
 
-          {/* Left Group (in RTL Actions): WhatsApp + Wishlist + Cart + Dashboard */}
-          <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+          {/* Left (RTL End): Minimal Action Icons */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
-              className="sm:hidden flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-lime-400 transition-colors shrink-0 cursor-pointer"
               onClick={() => setIsSearchOpen(true)}
               aria-label="بحث"
-              title="بحث عن منتج"
+              title="بحث"
+              className="flex items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
+              <Search className="w-[19px] h-[19px] stroke-[1.6]" />
             </button>
 
-            <a
-              className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-[1.02] shrink-0"
-              href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                `مرحباً، أود الاستفسار عن الأزياء والملابس المتاحة في ${storeName}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="تواصل مباشر عبر واتساب"
-            >
-              <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2z"></path>
-              </svg>
-              <span className="hidden xl:inline text-xs">واتساب</span>
-            </a>
-
-            <Button
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setIsWishlistOpen(true)}
-              className="hidden md:inline-flex items-center rounded-full bg-white/5 border-white/10 hover:bg-white/15 text-white gap-1 sm:gap-1.5 h-8 sm:h-9 px-2 sm:px-2.5 shrink-0 cursor-pointer"
-              title="قائمة المفضلة"
               aria-label={`المفضلة (${wishlist.length})`}
+              title="المفضلة"
+              className="hidden sm:flex relative items-center justify-center w-10 h-10 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
             >
-              <span className="text-sm">❤️</span>
-              <span className="hidden 2xl:inline text-xs">المفضلة</span>
-              <span className="text-[11px] sm:text-xs px-1.5 py-0.2 rounded-full bg-white/20 text-white font-bold leading-none">
-                {wishlist.length}
-              </span>
-            </Button>
+              <Heart className="w-[19px] h-[19px] stroke-[1.6]" />
+              {wishlist.length > 0 && (
+                <span className="absolute top-1.5 left-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                  {wishlist.length}
+                </span>
+              )}
+            </button>
 
-            <Button
-              size="sm"
+            <button
+              type="button"
               onClick={() => setIsCartOpen(true)}
-              className="hidden md:inline-flex items-center justify-center rounded-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold gap-1 sm:gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 shadow-md shadow-lime-400/20 active:scale-95 transition-transform shrink-0 cursor-pointer"
-              title="حقيبة التسوق"
               aria-label={`حقيبة التسوق (${totalCartCount})`}
+              title="حقيبة التسوق"
+              className="relative flex items-center gap-1.5 h-10 px-2.5 text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors cursor-pointer"
             >
-              <span className="text-sm leading-none">🛍️</span>
-              <span className="hidden xs:inline text-xs font-black leading-none">الحقيبة</span>
-              <span className="text-[11px] sm:text-xs min-w-[18px] h-[18px] px-1 rounded-full bg-black text-lime-400 font-black flex items-center justify-center leading-none">
-                {totalCartCount}
-              </span>
-            </Button>
+              <ShoppingBag className="w-[19px] h-[19px] stroke-[1.6]" />
+              {totalCartCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] font-semibold flex items-center justify-center leading-none">
+                  {totalCartCount}
+                </span>
+              )}
+            </button>
 
             {isAdmin ? (
               <Link
                 href="/admin"
                 prefetch={false}
-                className="hidden md:inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-lime-400 text-black font-black text-xs shadow-md shadow-lime-400/25 hover:bg-lime-300 active:scale-95 transition-all shrink-0"
-                title="لوحة تحكم المتجر"
-                aria-label="لوحة تحكم المتجر"
+                title="لوحة التحكم"
+                aria-label="لوحة التحكم"
+                className="hidden md:flex items-center gap-1.5 h-9 px-3 mr-1 border border-[#E7E5DF] hover:border-[#161615] text-xs font-medium text-[#161615] rounded-md transition-colors"
               >
-                <svg
-                  className="w-3.5 h-3.5 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                >
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-                <span className="hidden sm:inline">لوحة التحكم</span>
+                <LayoutDashboard className="w-3.5 h-3.5 stroke-[1.7]" />
+                <span>الإدارة</span>
               </Link>
             ) : (
               <Link
                 href="/admin/login"
                 prefetch={false}
-                className="hidden md:inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold text-xs active:scale-95 transition-all shrink-0"
-                title="تسجيل الدخول للإدارة"
-                aria-label="تسجيل الدخول"
+                title="تسجيل دخول الإدارة"
+                aria-label="تسجيل دخول الإدارة"
+                className="hidden md:flex items-center justify-center w-10 h-10 text-[#6B6963] hover:text-[#161615] hover:bg-[#F5F4F0] rounded-md transition-colors"
               >
-                <svg
-                  className="w-3.5 h-3.5 text-lime-400 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span className="hidden md:inline">دخول</span>
+                <User className="w-[19px] h-[19px] stroke-[1.6]" />
               </Link>
             )}
           </div>
         </div>
-
-        {/* Secondary Category Navigation Bar */}
-        <nav
-          className="hidden md:flex items-center gap-2 py-2 text-xs font-semibold text-neutral-300 border-t border-white/10 overflow-x-auto no-scrollbar scrollbar-none whitespace-nowrap scroll-smooth"
-          aria-label="أقسام المتجر والتنقل"
-        >
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/"
-              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${
-                pathname === "/" ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"
-              }`}
-            >
-              الرئيسية
-            </Link>
-            <Link
-              href="/shop"
-              prefetch={false}
-              className={`px-3 py-1.5 rounded-lg transition-colors shrink-0 ${
-                pathname === "/shop" ? "bg-white/15 text-lime-400 font-bold" : "hover:text-white hover:bg-white/5"
-              }`}
-            >
-              كل المنتجات
-            </Link>
-            <Link
-              href="/shop?filter=bestseller"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg text-amber-300 hover:bg-amber-400/10 transition-colors font-bold flex items-center gap-1 shrink-0"
-            >
-              🔥 الأكثر طلباً
-            </Link>
-            {FASHION_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/shop?category=${cat.id}`}
-                prefetch={false}
-                className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-colors shrink-0"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
-
-          <div className="h-4 w-px bg-white/15 mx-1 shrink-0" aria-hidden="true" />
-
-          <div className="flex items-center gap-2 shrink-0 mr-auto">
-            <Link
-              href="/why-us"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-colors shrink-0"
-            >
-              لماذا نحن؟
-            </Link>
-            <Link
-              href="/customer-service"
-              prefetch={false}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-colors shrink-0"
-            >
-              خدمة العملاء والاستبدال
-            </Link>
-          </div>
-        </nav>
       </div>
     </header>
   );

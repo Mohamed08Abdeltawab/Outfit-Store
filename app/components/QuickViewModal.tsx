@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import LazyImage from "./LazyImage";
 import { WhatsAppIcon } from "./icons/SocialIcons";
 
@@ -21,9 +21,10 @@ export default function QuickViewModal() {
 
   if (!quickProduct) return null;
 
-  const discount = Boolean(
+  const hasDiscount = Boolean(
     quickProduct.old_price && Number(quickProduct.old_price) > Number(quickProduct.price)
-  )
+  );
+  const discount = hasDiscount
     ? Math.round(
         ((Number(quickProduct.old_price) - Number(quickProduct.price)) /
           Number(quickProduct.old_price)) *
@@ -57,184 +58,151 @@ export default function QuickViewModal() {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={() => setQuickProduct(null)}
       />
 
-      <div className="relative z-10 w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-neutral-100 overflow-hidden my-auto animate-in zoom-in-95 duration-200">
+      <div className="relative z-10 w-full max-w-2xl bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden my-auto animate-in zoom-in-95 duration-200">
         <button
-          className="absolute top-4 left-4 z-20 flex items-center justify-center w-11 h-11 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 transition-colors text-base font-bold cursor-pointer"
+          className="absolute top-3.5 left-3.5 z-20 flex items-center justify-center w-9 h-9 rounded-md bg-white/90 hover:bg-[#F5F4F0] text-[#161615] transition-colors cursor-pointer"
           type="button"
           onClick={() => setQuickProduct(null)}
           aria-label="إغلاق"
         >
-          ✕
+          <X className="w-4 h-4 stroke-[1.7]" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 sm:p-6 items-center">
-          {/* Product Image */}
-          <div className="aspect-square bg-neutral-100 rounded-2xl p-4 flex items-center justify-center relative overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          {/* Studio Image */}
+          <div className="aspect-square bg-[#F3F2EE] flex items-center justify-center relative overflow-hidden">
             <LazyImage
               src={quickProduct.image || "/img/placeholder.png"}
               alt={quickProduct.name}
-              wrapperClassName="max-h-full max-w-full flex items-center justify-center bg-transparent"
-              className="max-h-full max-w-full object-contain"
+              blurColor="bg-[#F3F2EE]"
+              wrapperClassName="w-full h-full bg-[#F3F2EE]"
+              className="w-full h-full object-cover"
             />
-            {quickProduct.badge_text && (
-              <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-black bg-lime-400 text-black shadow-xs z-10">
-                {quickProduct.badge_text}
+            {discount > 0 && (
+              <span dir="ltr" className="absolute top-3 right-3 px-2 py-0.5 text-[11px] font-medium bg-[#9E2A2B] text-white z-10">
+                -{discount}%
               </span>
             )}
           </div>
 
           {/* Details */}
-          <div className="space-y-3.5">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-bold mb-1">
-                <span>{quickProduct.brand}</span>
-                <span>·</span>
-                <span>{quickProduct.cat}</span>
+          <div className="p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-4">
+              <div>
+                <div className="text-[11px] text-[#6B6963] mb-1">
+                  {[quickProduct.brand, quickProduct.cat].filter(Boolean).join(" · ")}
+                </div>
+                <h3 className="text-base sm:text-lg font-semibold text-[#161615] leading-snug">
+                  {quickProduct.name}
+                </h3>
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-neutral-900 leading-tight">
-                {quickProduct.name}
-              </h3>
-              {quickProduct.sub && (
-                <p className="text-xs text-neutral-500 mt-1 line-clamp-2">{quickProduct.sub}</p>
+
+              <div className="flex items-baseline gap-2.5">
+                <span className={`text-lg font-semibold ${hasDiscount ? "text-[#9E2A2B]" : "text-[#161615]"}`}>
+                  {formatPrice(quickProduct.price)}
+                </span>
+                {hasDiscount && (
+                  <s className="text-xs text-[#6B6963] line-through">
+                    {formatPrice(quickProduct.old_price)}
+                  </s>
+                )}
+              </div>
+
+              {(specs.material || specs.fit) && (
+                <div className="text-xs text-[#6B6963] space-y-1 pt-1 border-t border-[#E7E5DF]">
+                  {specs.material && <div>الخامة: <span className="text-[#161615]">{specs.material}</span></div>}
+                  {specs.fit && <div>القصة: <span className="text-[#161615]">{specs.fit}</span></div>}
+                </div>
+              )}
+
+              {/* Sizes */}
+              {sizes.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs font-medium text-[#161615] block">
+                    المقاس: {activeSize}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sizes.map((sz: string) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setSelectedSize(sz)}
+                        className={`min-w-[38px] h-9 px-2.5 rounded-sm border text-xs font-medium transition-colors cursor-pointer ${
+                          activeSize === sz
+                            ? "border-[#161615] bg-[#161615] text-white"
+                            : "border-[#E7E5DF] bg-white text-[#161615] hover:border-[#161615]"
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Colors */}
+              {colors.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs font-medium text-[#161615] block">
+                    اللون: {activeColor}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {colors.map((c, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setSelectedColor(c.color_name)}
+                        className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
+                          activeColor === c.color_name
+                            ? "ring-2 ring-[#161615] ring-offset-2 border-black/20"
+                            : "border-black/20"
+                        }`}
+                        style={{ backgroundColor: c.hex_code }}
+                        title={c.color_name}
+                        aria-label={c.color_name}
+                      />
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
 
-            {/* Price Box */}
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl font-black text-neutral-900">
-                {formatPrice(quickProduct.price)}
-              </span>
-              {Boolean(
-                quickProduct.old_price && Number(quickProduct.old_price) > Number(quickProduct.price)
-              ) && (
-                <s className="text-xs text-neutral-400 line-through">
-                  {formatPrice(quickProduct.old_price)}
-                </s>
-              )}
-              {discount > 0 && (
-                <Badge className="bg-rose-600 text-white text-[10px] font-bold">وفر {discount}%</Badge>
-              )}
-            </div>
-
-            {/* Fashion Specs Highlights */}
-            {(specs.material || specs.fit || specs.gender || specs.season || specs.dimensions) && (
-              <div className="grid grid-cols-2 gap-2 text-[11px] p-2.5 rounded-xl bg-neutral-50 border border-neutral-100">
-                {specs.material && (
-                  <div>
-                    <span className="text-neutral-400 block font-bold">الخامة:</span>
-                    <span className="text-neutral-800 font-extrabold">{specs.material}</span>
-                  </div>
-                )}
-                {specs.fit && (
-                  <div>
-                    <span className="text-neutral-400 block font-bold">القصة:</span>
-                    <span className="text-neutral-800 font-extrabold">{specs.fit}</span>
-                  </div>
-                )}
-                {specs.gender && (
-                  <div>
-                    <span className="text-neutral-400 block font-bold">الفئة:</span>
-                    <span className="text-emerald-700 font-extrabold">{specs.gender}</span>
-                  </div>
-                )}
-                {specs.dimensions && (
-                  <div>
-                    <span className="text-neutral-400 block font-bold">الأبعاد:</span>
-                    <span className="text-neutral-800 font-extrabold">{specs.dimensions}</span>
-                  </div>
-                )}
-                {specs.season && (
-                  <div>
-                    <span className="text-neutral-400 block font-bold">الموسم:</span>
-                    <span className="text-neutral-800 font-extrabold">{specs.season}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Sizes (if available) */}
-            {sizes.length > 0 && (
-              <div>
-                <span className="text-xs font-bold text-neutral-700 block mb-1.5">
-                  المقاس: <strong className="text-emerald-800">{activeSize}</strong>
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {sizes.map((sz: string) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setSelectedSize(sz)}
-                      className={`px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
-                        activeSize === sz
-                          ? "border-lime-500 bg-lime-400 text-black shadow-xs"
-                          : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400"
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Colors (if available) */}
-            {colors.length > 0 && (
-              <div>
-                <span className="text-xs font-bold text-neutral-700 block mb-1.5">
-                  اللون المختار: <strong className="text-emerald-800">{activeColor}</strong>
-                </span>
-                <div className="flex gap-2">
-                  {colors.map((c, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setSelectedColor(c.color_name)}
-                      className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
-                        activeColor === c.color_name ? "border-lime-500 scale-110 shadow-sm" : "border-neutral-200"
-                      }`}
-                      style={{ backgroundColor: c.hex_code }}
-                      title={c.color_name}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Actions */}
             <div className="space-y-2 pt-2">
               <Button
-                className="w-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-11 rounded-xl text-xs sm:text-sm shadow-md shadow-lime-400/20 cursor-pointer"
+                className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-xs sm:text-sm cursor-pointer"
                 onClick={() => {
                   addToCart(quickProduct, 1, "", activeColor, activeSize);
                   setQuickProduct(null);
                 }}
               >
-                أضف إلى الحقيبة للمعاينة والدفع
+                إضافة إلى الحقيبة
               </Button>
 
               <div className="grid grid-cols-2 gap-2">
                 <Button
-                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold h-10 rounded-xl shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  variant="outline"
+                  asChild
+                  className="w-full border-[#E7E5DF] hover:border-[#161615] text-[#161615] text-xs font-medium h-10 rounded-md cursor-pointer"
+                >
+                  <Link href={`/product/${quickProduct.id}`} onClick={() => setQuickProduct(null)}>
+                    تفاصيل المنتج
+                  </Link>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="w-full border-[#E7E5DF] hover:border-[#161615] text-[#161615] text-xs font-medium h-10 rounded-md cursor-pointer flex items-center justify-center gap-1.5"
                   onClick={() => {
                     sendDirectWhatsApp(quickProduct, activeSize, activeColor);
                     setQuickProduct(null);
                   }}
                 >
-                  <WhatsAppIcon className="w-4 h-4 fill-current shrink-0" />
-                  <span>طلب عبر واتساب</span>
-                </Button>
-
-                <Button
-                  asChild
-                  className="w-full bg-neutral-900 hover:bg-black text-white text-xs font-bold h-10 rounded-xl shadow-sm transition-colors cursor-pointer"
-                >
-                  <Link href={`/product/${quickProduct.id}`} onClick={() => setQuickProduct(null)}>
-                    تفاصيل القطعة بالكامل ↗
-                  </Link>
+                  <WhatsAppIcon className="w-3.5 h-3.5 fill-current shrink-0" />
+                  <span>واتساب</span>
                 </Button>
               </div>
             </div>

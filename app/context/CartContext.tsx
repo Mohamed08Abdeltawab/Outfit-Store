@@ -267,14 +267,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   function applyBrandTheme(primaryColor?: string, secondaryColor?: string) {
     if (typeof document === "undefined") return;
-    const primary = primaryColor || "#A3E635";
-    const secondary = secondaryColor || "#10B981";
+    // Migrate legacy neon-lime template default transparently
+    const rawPrimary = primaryColor && primaryColor.toUpperCase() !== "#A3E635" ? primaryColor : "#161615";
+    const rawSecondary = secondaryColor && secondaryColor.toUpperCase() !== "#10B981" ? secondaryColor : "#6B6963";
+    const primary = rawPrimary;
+    const secondary = rawSecondary;
 
     const hexToRgb = (hex: string) => {
       const clean = hex.replace("#", "").trim();
       const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
       const num = parseInt(full, 16);
-      if (isNaN(num)) return { r: 163, g: 230, b: 53 };
+      if (isNaN(num)) return { r: 22, g: 22, b: 21 };
       return {
         r: (num >> 16) & 255,
         g: (num >> 8) & 255,
@@ -285,7 +288,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const getContrast = (hex: string) => {
       const { r, g, b } = hexToRgb(hex);
       const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-      return yiq >= 140 ? "#000000" : "#ffffff";
+      return yiq >= 140 ? "#161615" : "#ffffff";
     };
 
     const adjustBrightness = (hex: string, factor: number) => {
@@ -303,18 +306,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     root.setProperty("--brand-primary", primary);
     root.setProperty("--brand-primary-hover", adjustBrightness(primary, 0.88));
     root.setProperty("--brand-primary-text", getContrast(primary));
-    root.setProperty("--brand-primary-glow", `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.35)`);
-    root.setProperty("--brand-primary-light", `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.15)`);
+    root.setProperty("--brand-primary-glow", `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.14)`);
+    root.setProperty("--brand-primary-light", `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.06)`);
 
     root.setProperty("--brand-secondary", secondary);
     root.setProperty("--brand-secondary-hover", adjustBrightness(secondary, 0.88));
     root.setProperty("--brand-secondary-text", getContrast(secondary));
-    root.setProperty("--brand-secondary-glow", `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.35)`);
-    root.setProperty("--brand-secondary-light", `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.15)`);
+    root.setProperty("--brand-secondary-glow", `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.14)`);
+    root.setProperty("--brand-secondary-light", `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.08)`);
 
-    root.setProperty("--color-accent-green", primary);
-    root.setProperty("--color-lime-400", primary);
-    root.setProperty("--color-lime-500", adjustBrightness(primary, 0.88));
     root.setProperty("--primary", primary);
     root.setProperty("--primary-foreground", getContrast(primary));
 

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import { Search, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import LazyImage from "./LazyImage";
 
@@ -34,36 +35,26 @@ export default function SearchModal() {
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={() => setIsSearchOpen(false)}
       />
 
-      <div className="relative z-10 w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-neutral-100 overflow-hidden mt-10 animate-in zoom-in-95 duration-200">
-        {/* Search Input Bar */}
-        <div className="p-4 sm:p-5 border-b border-neutral-100 flex items-center gap-3 bg-neutral-50/50">
-          <svg
-            className="w-5 h-5 text-lime-500 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          >
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
+      <div className="relative z-10 w-full max-w-2xl bg-white rounded-md shadow-2xl border border-[#E7E5DF] overflow-hidden mt-10 animate-in zoom-in-95 duration-200">
+        <div className="px-4 py-3.5 border-b border-[#E7E5DF] flex items-center gap-3">
+          <Search className="w-4 h-4 text-[#6B6963] shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث بالاسم، القسم، الماركة (تيشيرت، جينز، فستان، سنيكرز، شنطة...)"
+            placeholder="ابحث عن تيشيرت، بنطلون، فستان، حذاء، شنطة..."
             autoFocus
-            className="flex-1 bg-transparent text-sm sm:text-base font-bold text-neutral-900 placeholder-neutral-400 outline-none"
+            className="flex-1 bg-transparent text-sm font-medium text-[#161615] placeholder-[#6B6963] outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-neutral-400 hover:text-neutral-600 text-xs font-bold px-2 py-1 cursor-pointer"
+              className="text-[#6B6963] hover:text-[#161615] text-xs font-medium px-2 py-1 cursor-pointer"
             >
               مسح
             </button>
@@ -71,27 +62,24 @@ export default function SearchModal() {
           <button
             type="button"
             onClick={() => setIsSearchOpen(false)}
-            className="w-9 h-9 rounded-full bg-neutral-200/60 hover:bg-neutral-300 text-neutral-600 flex items-center justify-center font-bold text-sm cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-md hover:bg-[#F5F4F0] text-[#161615] flex items-center justify-center cursor-pointer shrink-0"
             aria-label="إغلاق البحث"
           >
-            ✕
+            <X className="w-4 h-4 stroke-[1.7]" />
           </button>
         </div>
 
-        {/* Results Body */}
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-2">
           {!query.trim() ? (
-            <div className="py-8 text-center text-xs text-neutral-400 space-y-3">
-              <span className="text-3xl block">🔍</span>
-              <span>اكتب ما تبحث عنه لمعاينة القطع المتوفرة فوراً</span>
-              <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
-                <span className="text-[11px] font-bold text-neutral-500">كلمات مقترحة:</span>
-                {["أوفر سايز", "جينز", "فستان", "بدلة", "سنيكرز", "شنطة جلد", "ساعة"].map((tag, i) => (
+            <div className="py-8 text-center text-xs text-[#6B6963] space-y-4">
+              <span>ابحث بالاسم أو الخامة أو التصنيف</span>
+              <div className="flex items-center justify-center gap-2 flex-wrap">
+                {["أوفر سايز", "جينز", "فستان", "بدلة", "سنيكرز", "شنطة", "ساعة"].map((tag, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setQuery(tag)}
-                    className="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-bold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-[#F5F4F0] hover:bg-[#E7E5DF] text-[#161615] text-xs font-medium transition-colors cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -99,70 +87,66 @@ export default function SearchModal() {
               </div>
             </div>
           ) : results.length === 0 ? (
-            <div className="py-12 text-center text-xs text-neutral-400 space-y-2">
-              <span className="text-3xl block">🚫</span>
-              <span className="font-bold text-neutral-700 block text-sm">
-                لم نجد أي منتج يطابق &quot;{query}&quot;
+            <div className="py-12 text-center text-xs text-[#6B6963] space-y-1.5">
+              <span className="font-medium text-[#161615] block text-sm">
+                لا توجد نتائج مطابقة لـ &quot;{query}&quot;
               </span>
-              <span>تأكد من كتابة الكلمات بشكل صحيح أو تصفح الأقسام من المتجر</span>
+              <span>جرّب البحث بكلمة أخرى أو تصفح الأقسام.</span>
             </div>
           ) : (
-            results.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-2xl hover:bg-neutral-50 border border-transparent hover:border-neutral-200 transition-colors"
-              >
-                <Link
-                  href={`/product/${p.id}`}
-                  onClick={() => setIsSearchOpen(false)}
-                  className="flex items-center gap-3 flex-1 min-w-0"
+            <div className="divide-y divide-[#E7E5DF]">
+              {results.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 py-2.5"
                 >
-                  <LazyImage
-                    src={p.image || "/img/placeholder.png"}
-                    alt={p.name}
-                    wrapperClassName="w-14 h-14 bg-white rounded-xl p-1 border border-neutral-100 shrink-0 flex items-center justify-center"
-                    className="w-full h-full object-contain"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <span className="text-[10px] font-bold text-neutral-400">{p.cat}</span>
-                      {p.brand && (
-                        <span className="text-[9px] px-1.5 rounded-full font-bold bg-neutral-100 text-neutral-700">
-                          {p.brand}
-                        </span>
-                      )}
+                  <Link
+                    href={`/product/${p.id}`}
+                    onClick={() => setIsSearchOpen(false)}
+                    className="flex items-center gap-3 flex-1 min-w-0 group"
+                  >
+                    <LazyImage
+                      src={p.image || "/img/placeholder.png"}
+                      alt={p.name}
+                      blurColor="bg-[#F3F2EE]"
+                      wrapperClassName="w-12 h-14 bg-[#F3F2EE] shrink-0 flex items-center justify-center"
+                      className="w-full h-full object-contain p-1"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-[#6B6963]">{p.cat}</div>
+                      <h4 className="text-xs sm:text-sm font-medium text-[#161615] truncate group-hover:underline underline-offset-4">
+                        {p.name}
+                      </h4>
+                      <span className="text-xs font-semibold text-[#161615] block mt-0.5">
+                        {formatPrice(p.price)}
+                      </span>
                     </div>
-                    <h4 className="text-xs sm:text-sm font-black text-neutral-900 truncate">{p.name}</h4>
-                    <span className="text-xs font-black text-emerald-800 block mt-0.5">
-                      {formatPrice(p.price)}
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(p, 1);
-                    setIsSearchOpen(false);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-lime-400 hover:bg-lime-500 text-black font-extrabold text-xs shrink-0 cursor-pointer transition-colors shadow-2xs"
-                >
-                  + للحقيبة
-                </button>
-              </div>
-            ))
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addToCart(p, 1);
+                      setIsSearchOpen(false);
+                    }}
+                    className="px-3 py-1.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] hover:bg-[#161615] hover:text-white text-[#161615] font-medium text-xs shrink-0 cursor-pointer transition-colors"
+                  >
+                    أضف للحقيبة
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        {/* Footer */}
         {query.trim() && (
-          <div className="p-3 bg-neutral-50 border-t border-neutral-100 text-center text-xs">
+          <div className="p-3 bg-[#F5F4F0] border-t border-[#E7E5DF] text-center text-xs">
             <Link
               href={`/shop?search=${encodeURIComponent(query)}`}
               onClick={() => setIsSearchOpen(false)}
-              className="text-emerald-800 hover:underline font-bold"
+              className="text-[#161615] hover:underline underline-offset-4 font-medium"
             >
-              عرض كل نتائج البحث ({results.length}) في المتجر ↗
+              عرض كل النتائج ({results.length}) في المتجر
             </Link>
           </div>
         )}

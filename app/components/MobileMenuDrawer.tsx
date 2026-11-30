@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { X, ChevronLeft, User, ShieldCheck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "./icons/SocialIcons";
 import { FASHION_CATEGORIES } from "../../lib/types";
@@ -14,127 +15,111 @@ export default function MobileMenuDrawer() {
 
   if (!isMobileMenuOpen) return null;
 
-  const categories = [
-    { href: "/shop", label: "🛍️ جميع المنتجات والكولكشن", badge: null },
-    {
-      href: "/shop?filter=bestseller",
-      label: "🔥 الأكثر طلباً ومبيعاً",
-      badge: "مميز",
-    },
-    {
-      href: "/shop?filter=sale",
-      label: "💥 عروض وتخفيضات الموسم",
-      badge: "وفر",
-    },
+  const links = [
+    { href: "/shop", label: "جميع القطع" },
+    { href: "/shop?filter=bestseller", label: "الأكثر طلباً" },
+    { href: "/shop?filter=sale", label: "عروض وتخفيضات", accent: true },
     ...FASHION_CATEGORIES.map((cat) => ({
       href: `/shop?category=${cat.id}`,
       label: cat.name,
-      badge: null,
     })),
   ];
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={() => setIsMobileMenuOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-[#0d1210] border-l border-white/10 text-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-        <div className="flex items-center justify-between p-4 border-b border-white/10 bg-[#141c18]">
+      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-xs bg-white border-l border-[#E7E5DF] text-[#161615] shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+        <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center gap-2 group"
+            className="font-bold text-base tracking-[0.12em] uppercase text-[#161615]"
           >
             {settings?.logo_url ? (
-              <img
-                src={settings.logo_url}
-                alt={storeName}
-                className="h-8 max-w-[130px] object-contain"
-              />
+              <img src={settings.logo_url} alt={storeName} className="h-7 max-w-[130px] object-contain" />
             ) : (
-              <>
-                <span className="w-8 h-8 rounded-lg bg-lime-400 text-black flex items-center justify-center font-black text-sm">
-                  🛍️
-                </span>
-                <span className="font-extrabold text-base tracking-wider">{storeName}</span>
-              </>
+              storeName
             )}
           </Link>
 
           <button
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-base cursor-pointer transition-colors"
+            className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] text-[#161615] flex items-center justify-center cursor-pointer transition-colors"
             type="button"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-label="إغلاق القائمة"
           >
-            ✕
+            <X className="w-5 h-5 stroke-[1.6]" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 space-y-1">
-          <span className="text-[10px] font-bold text-neutral-400 px-3 uppercase tracking-wider block mb-1">
-            أقسام الأزياء
-          </span>
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+          <div className="space-y-1">
+            <span className="text-[11px] font-medium text-[#6B6963] block mb-2">
+              الأقسام
+            </span>
 
-          {categories.map((cat, idx) => (
-            <Link
-              key={idx}
-              href={cat.href}
-              prefetch={false}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
-                pathname === cat.href
-                  ? "bg-white/15 text-lime-400"
-                  : "text-neutral-300 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <span>{cat.label}</span>
-              {cat.badge && (
-                <span className="text-[9px] px-2 py-0.5 rounded-full bg-lime-400/20 text-lime-400 font-extrabold">
-                  {cat.badge}
-                </span>
-              )}
-            </Link>
-          ))}
+            {links.map((item, idx) => (
+              <Link
+                key={idx}
+                href={item.href}
+                prefetch={false}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center justify-between py-2.5 border-b border-[#E7E5DF]/70 text-sm font-medium transition-colors ${
+                  item.accent
+                    ? "text-[#9E2A2B]"
+                    : pathname === item.href
+                    ? "text-[#161615] font-semibold"
+                    : "text-[#161615]/85 hover:text-[#161615]"
+                }`}
+              >
+                <span>{item.label}</span>
+                <ChevronLeft className="w-4 h-4 text-[#6B6963] stroke-[1.5]" />
+              </Link>
+            ))}
+          </div>
 
-          <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
-            <span className="text-[10px] font-bold text-neutral-400 px-3 uppercase tracking-wider block mb-1">
-              خدمة العملاء والإدارة
+          <div className="space-y-1">
+            <span className="text-[11px] font-medium text-[#6B6963] block mb-2">
+              المتجر والخدمة
             </span>
 
             <Link
               href="/why-us"
               prefetch={false}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-300 hover:text-white hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between py-2.5 text-sm text-[#6B6963] hover:text-[#161615] transition-colors"
             >
-              ⭐ لماذا تتسوق من {storeName}؟
+              <span>عن المتجر والمعاينة قبل الدفع</span>
+              <ShieldCheck className="w-4 h-4 stroke-[1.5]" />
             </Link>
 
             <Link
               href="/customer-service"
               prefetch={false}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-300 hover:text-white hover:bg-white/5 transition-colors"
+              className="flex items-center justify-between py-2.5 text-sm text-[#6B6963] hover:text-[#161615] transition-colors"
             >
-              🛡️ الاستبدال والمعاينة قبل الدفع
+              <span>خدمة العملاء والاستبدال</span>
+              <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
             </Link>
 
             <Link
               href={isAdmin ? "/admin" : "/admin/login"}
               prefetch={false}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="min-h-[44px] flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-lime-400 hover:bg-lime-400/10 transition-colors"
+              className="flex items-center justify-between py-2.5 text-sm text-[#6B6963] hover:text-[#161615] transition-colors"
             >
-              <span>🔐</span>
-              <span>{isAdmin ? "لوحة تحكم المشرف (Dashboard)" : "تسجيل دخول المشرف"}</span>
+              <span>{isAdmin ? "لوحة التحكم" : "دخول الإدارة"}</span>
+              <User className="w-4 h-4 stroke-[1.5]" />
             </Link>
           </div>
         </div>
 
-        <div className="p-4 border-t border-white/10 bg-[#121815] space-y-3">
+        <div className="p-5 border-t border-[#E7E5DF] bg-[#F5F4F0]/60 space-y-3">
           {(settings?.social_facebook_enabled ||
             settings?.social_instagram_enabled ||
             settings?.social_tiktok_enabled) && (
@@ -144,7 +129,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#1877F2]/20 border border-white/10 text-neutral-300 hover:text-[#1877F2] flex items-center justify-center transition-colors shadow-sm"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
                   title="فيسبوك"
                 >
                   <FacebookIcon className="w-4 h-4 fill-current" />
@@ -155,7 +140,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-neutral-300 hover:text-rose-400 flex items-center justify-center transition-colors shadow-sm"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
                   title="إنستجرام"
                 >
                   <InstagramIcon className="w-4 h-4" />
@@ -166,7 +151,7 @@ export default function MobileMenuDrawer() {
                   href={settings.social_tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/20 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors shadow-sm"
+                  className="w-9 h-9 rounded-md bg-white border border-[#E7E5DF] text-[#161615] hover:border-[#161615] flex items-center justify-center transition-colors"
                   title="تيك توك"
                 >
                   <TikTokIcon className="w-4 h-4 fill-current" />
@@ -177,14 +162,14 @@ export default function MobileMenuDrawer() {
 
           <a
             href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-              "مرحباً، أود الاستفسار عن عروض الملابس والأزياء"
+              "مرحباً، أود الاستفسار عن المقاسات والمنتجات المتاحة"
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
+            className="w-full h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors"
           >
             <WhatsAppIcon className="w-4 h-4 fill-current" />
-            <span>تواصل مباشر عبر واتساب</span>
+            <span>تواصل عبر واتساب</span>
           </a>
         </div>
       </aside>

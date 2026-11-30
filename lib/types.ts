@@ -375,9 +375,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   store_name: "OUTFIT STORE",
   logo_url: "",
   logo_dark_url: "",
-  tagline: "أزياء عصرية · أحذية · شنط وإكسسوارات",
+  tagline: "أزياء عصرية · أحذية · حقائب وإكسسوارات",
   description:
-    "متجر Outfit Store المتخصص في الأزياء والملابس العصرية، الأحذية، الشنط، والإكسسوارات المختارة بعناية. نحرص على تقديم أعلى جودة خامات، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.",
+    "متجر متخصص في الأزياء والملابس العصرية، الأحذية، الحقائب، والإكسسوارات بخامات مختارة، مقاسات دقيقة، ومعاينة قبل الدفع.",
 
   currency: "EGP",
   currency_format: "symbol_after_arabic",
@@ -407,37 +407,37 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   ],
   free_shipping_enabled: true,
   free_shipping_threshold: 1500,
-  free_shipping_message: "شحن مجاني لكافة المحافظات للطلبات الأعلى من 1500 ج.م",
+  free_shipping_message: "شحن مجاني لجميع المحافظات للطلبات الأعلى من 1,500 ج.م",
 
   payment_cod_enabled: true,
   payment_cod_title: "الدفع عند الاستلام بعد المعاينة",
   payment_cod_notes:
-    "لك كامل الحق في فتح الشحنة ومعاينة الخامة والمقاس وتقفيل القطعة قبل دفع أي مبلغ للمندوب.",
+    "يحق لك فتح الشحنة ومعاينة الخامة والمقاس وتقفيل القطعة قبل دفع أي مبلغ للمندوب.",
 
   payment_vodafone_cash_enabled: true,
   payment_vodafone_cash_number: "01012345678",
   payment_vodafone_cash_instructions:
-    "قم بتحويل قيمة الطلب أو العربون إلى محفظة فودافون كاش، وأرسل صورة رسالة التحويل عبر الواتساب لتأكيد الشحن فوراً.",
+    "قم بتحويل قيمة الطلب إلى محفظة فودافون كاش، وأرسل صورة رسالة التحويل عبر الواتساب لتأكيد الشحن.",
   payment_vodafone_cash_qr: "",
 
   payment_instapay_enabled: true,
   payment_instapay_handle: "outfitstore@instapay",
   payment_instapay_instructions:
-    "قم بالتحويل عبر تطبيق إنستاباي إلى المعرف (IPA) الموضح أعلاه، واحتفظ بإيصال العملية للمعاينة.",
+    "قم بالتحويل عبر تطبيق إنستاباي إلى المعرف (IPA) الموضح أعلاه، واحتفظ بإيصال العملية.",
   payment_instapay_qr: "",
 
-  primary_color: "#A3E635",
-  secondary_color: "#10B981",
+  primary_color: "#161615",
+  secondary_color: "#6B6963",
   hero_slides: [
     {
       id: "slide-1",
       image: "/img/hero-fashion.png",
-      title: "أناقة تصنع الفرق، وإطلالة تليق باختياراتك",
+      title: "تشكيلة الموسم الجديد",
       subtitle:
-        "استكشف عالم Outfit Store المتخصص في أحدث تشكيلات الملابس العصرية، الأحذية، الشنط، والإكسسوارات بخامات فاخرة ومعاينة كاملة قبل الدفع.",
-      button_text: "تصفح الكولكشن",
+        "قصات نظيفة وخامات طبيعية من القطن المصري والكتان، مصممة للارتداء اليومي والمناسبات.",
+      button_text: "تسوق الكولكشن",
       button_link: "/shop",
-      badge: "أحدث تشكيلة أزياء وملابس 2026",
+      badge: "كولكشن 2026",
       is_active: true,
       sort_order: 1,
     },

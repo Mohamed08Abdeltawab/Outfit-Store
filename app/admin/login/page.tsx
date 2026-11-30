@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ShoppingBag, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useCart } from "../../context/CartContext";
 
 export default function AdminLoginPage() {
@@ -17,7 +17,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const storeName = settings?.store_name || "أوتفيت ستور";
+  const storeName = settings?.store_name || "OUTFIT STORE";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,122 +50,70 @@ export default function AdminLoginPage() {
 
   return (
     <div
-      className="relative overflow-hidden min-h-screen bg-[#0d1210] text-white flex items-center justify-center p-4"
+      className="min-h-screen bg-[#F5F4F0] text-[#161615] flex items-center justify-center p-4"
       dir="rtl"
     >
-      <div className="absolute w-96 h-96 rounded-full bg-lime-400/10 blur-3xl pointer-events-none" />
-
-      <Card className="relative z-10 w-full max-w-md bg-[#141c18] border-white/10 text-white shadow-2xl rounded-3xl p-4 sm:p-6">
-        <div className="flex items-center justify-between pb-1">
+      <div className="w-full max-w-md bg-white border border-[#E7E5DF] rounded-md shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-400 hover:text-lime-400 transition-colors py-1.5 px-3 rounded-full bg-white/5 border border-white/10 hover:border-lime-400/30"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6963] hover:text-[#161615] transition-colors"
           >
-            <svg
-              className="w-3.5 h-3.5 rtl:rotate-180"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="19" y1="12" x2="5" y2="12"></line>
-              <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            <span>الرجوع للشاشة الرئيسية</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+            <span>العودة للمتجر</span>
           </Link>
         </div>
 
-        <CardHeader className="text-center pb-6 space-y-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-lime-400/15 border border-lime-400/40 text-lime-400 flex items-center justify-center mb-2 shadow-inner">
-            <svg
-              className="w-7 h-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 0 1-8 0"></path>
-            </svg>
+        <div className="text-center space-y-2">
+          <div className="w-11 h-11 mx-auto rounded-md bg-[#F5F4F0] border border-[#E7E5DF] text-[#161615] flex items-center justify-center">
+            <ShoppingBag className="w-5 h-5 stroke-[1.6]" />
+          </div>
+          <h1 className="text-xl font-semibold text-[#161615]">
+            لوحة تحكم {storeName}
+          </h1>
+          <p className="text-xs text-[#6B6963]">
+            تسجيل دخول الإدارة لإدارة المنتجات والمقاسات والطلبات
+          </p>
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-md bg-[#9E2A2B]/10 border border-[#9E2A2B]/30 text-[#9E2A2B] text-xs text-center font-medium">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-[#161615]">اسم المستخدم</Label>
+            <Input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className="h-10 rounded-md bg-white border-[#E7E5DF] text-[#161615] text-sm focus:border-[#161615]"
+            />
           </div>
 
-          <CardTitle className="text-2xl font-black text-white">
-            لوحة تحكم <span className="text-lime-400">{storeName}</span>
-          </CardTitle>
-
-          <CardDescription className="text-xs text-neutral-400">
-            تسجيل دخول مسؤول المتجر لإدارة الأزياء، المقاسات، المخزون، والطلبات
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {error && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-300 text-xs text-center font-bold">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-neutral-300">اسم المستخدم</Label>
-              <Input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                className="h-11 rounded-xl bg-[#090d0b] border-white/15 text-white text-sm focus:border-lime-400 focus:ring-lime-400"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-neutral-300">كلمة المرور</Label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-11 rounded-xl bg-[#090d0b] border-white/15 text-white text-sm focus:border-lime-400 focus:ring-lime-400"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-12 rounded-xl text-sm shadow-lg shadow-lime-400/25 transition-transform active:scale-[0.99] mt-2 cursor-pointer"
-            >
-              {loading ? "جاري التحقق والدخول..." : "تسجيل الدخول"}
-            </Button>
-
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white text-xs font-bold transition-all active:scale-[0.99]"
-            >
-              <svg
-                className="w-4 h-4 rtl:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>الرجوع للشاشة الرئيسية للمتجر</span>
-            </Link>
-          </form>
-
-          <div className="pt-4 mt-4 border-t border-white/10 text-center text-xs text-neutral-400 space-y-1">
-            <p className="text-[11px] text-neutral-500">بوابة مخصصة للإدارة فقط · مشفرة ومحمية بـ Bcrypt</p>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-[#161615]">كلمة المرور</Label>
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-10 rounded-md bg-white border-[#E7E5DF] text-[#161615] text-sm focus:border-[#161615]"
+            />
           </div>
-        </CardContent>
-      </Card>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
+          >
+            {loading ? "جاري التحقق..." : "تسجيل الدخول"}
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

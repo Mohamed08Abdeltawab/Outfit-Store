@@ -9,150 +9,107 @@ export default function Footer() {
   const { setIsWishlistOpen, settings, isSettingsLoaded } = useCart();
   const waNumber = settings?.whatsapp_number || "201131350988";
   const storeName = settings?.store_name || "OUTFIT STORE";
-  const tagline = settings?.tagline || "أزياء عصرية · أحذية · شنط وإكسسوارات";
   const description =
     settings?.description ||
-    "متجر Outfit Store المتخصص في الأزياء والملابس العصرية، الأحذية، الشنط، والإكسسوارات المختارة بعناية. نحرص على تقديم أعلى جودة خامات، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.";
+    "متجر متخصص في الأزياء والملابس العصرية، الأحذية، الحقائب، والإكسسوارات بخامات مختارة ومعاينة قبل الدفع.";
   const addressText = settings?.address_text || "التجمع الخامس، شارع التسعين، القاهرة، جمهورية مصر العربية";
   const phoneNumber = settings?.phone_number || "0106 571 2366";
   const salesHours = settings?.sales_hours || "يومياً من 10:00 صباحاً حتى 11:00 مساءً";
 
   return (
     <footer
-      className="bg-[#090d0b] text-neutral-400 border-t border-white/10 pt-14 pb-24 md:pb-14"
+      className="bg-[#161615] text-[#A8A59E] border-t border-white/10 pt-14 pb-24 md:pb-12"
       id="footer"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-12 border-b border-white/10">
-          {/* Brand Col */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+          {/* Brand Column */}
           <div className="space-y-4">
-            <Link className="flex items-center gap-2.5 group" href="/">
+            <Link className="inline-block" href="/">
               {!isSettingsLoaded ? (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 animate-pulse shrink-0" />
-                  <div className="flex flex-col gap-1.5">
-                    <div className="h-5 w-32 bg-white/10 rounded animate-pulse" />
-                    <div className="h-2.5 w-20 bg-white/5 rounded animate-pulse" />
-                  </div>
-                </div>
-              ) : settings?.logo_url ? (
+                <div className="h-5 w-32 bg-white/10 rounded animate-pulse" />
+              ) : settings?.logo_dark_url || settings?.logo_url ? (
                 <img
-                  src={settings.logo_url}
+                  src={settings.logo_dark_url || settings.logo_url}
                   alt={storeName}
-                  className="h-10 max-w-[170px] object-contain"
+                  className="h-8 max-w-[160px] object-contain"
                 />
               ) : (
-                <>
-                  <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-lime-400 text-black shadow-md shadow-lime-400/20 group-hover:scale-105 transition-transform">
-                    <svg
-                      className="w-5 h-5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                      <line x1="3" y1="6" x2="21" y2="6"></line>
-                      <path d="M16 10a4 4 0 0 1-8 0"></path>
-                    </svg>
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="font-extrabold text-2xl text-white tracking-wider leading-none">
-                      {storeName}
-                    </span>
-                    <span className="text-[10px] font-bold text-neutral-400 tracking-widest uppercase">
-                      {tagline}
-                    </span>
-                  </span>
-                </>
+                <span className="font-bold text-xl text-white tracking-[0.14em] uppercase">
+                  {storeName}
+                </span>
               )}
             </Link>
 
-            {!isSettingsLoaded ? (
-              <div className="space-y-1.5 pt-1">
-                <div className="h-3 w-full bg-white/5 rounded animate-pulse" />
-                <div className="h-3 w-5/6 bg-white/5 rounded animate-pulse" />
-              </div>
-            ) : (
-              <p className="text-xs leading-relaxed text-neutral-400">{description}</p>
+            {isSettingsLoaded && (
+              <p className="text-xs leading-relaxed text-[#A8A59E] max-w-xs">{description}</p>
             )}
 
-            <div className="pt-2">
-              <span className="text-[11px] font-bold text-neutral-300 block mb-2">تابعنا وتواصل معنا:</span>
-              <div className="flex items-center gap-2 flex-wrap">
-                {settings?.social_facebook_enabled && settings?.social_facebook && (
-                  <a
-                    href={settings.social_facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-white/5 hover:bg-[#1877F2]/20 border border-white/10 hover:border-[#1877F2]/40 text-neutral-300 hover:text-[#1877F2] flex items-center justify-center transition-all hover:scale-105 shadow-sm"
-                    title="فيسبوك"
-                  >
-                    <FacebookIcon className="w-4 h-4 fill-current" />
-                  </a>
-                )}
-                {settings?.social_instagram_enabled && settings?.social_instagram && (
-                  <a
-                    href={settings.social_instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-neutral-300 hover:text-rose-400 flex items-center justify-center transition-all hover:scale-105 shadow-sm"
-                    title="إنستجرام"
-                  >
-                    <InstagramIcon className="w-4 h-4" />
-                  </a>
-                )}
-                {settings?.social_tiktok_enabled && settings?.social_tiktok && (
-                  <a
-                    href={settings.social_tiktok}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/20 border border-white/10 hover:border-white/30 text-neutral-300 hover:text-white flex items-center justify-center transition-all hover:scale-105 shadow-sm"
-                    title="تيك توك"
-                  >
-                    <TikTokIcon className="w-4 h-4 fill-current" />
-                  </a>
-                )}
-                {settings?.whatsapp_enabled && (
-                  <a
-                    href={`https://wa.me/${waNumber}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#25D366] flex items-center justify-center transition-all hover:scale-105 shadow-sm"
-                    title="واتساب"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 fill-current" />
-                  </a>
-                )}
-              </div>
+            <div className="flex items-center gap-2.5 pt-1">
+              {settings?.social_facebook_enabled && settings?.social_facebook && (
+                <a
+                  href={settings.social_facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors"
+                  title="فيسبوك"
+                >
+                  <FacebookIcon className="w-4 h-4 fill-current" />
+                </a>
+              )}
+              {settings?.social_instagram_enabled && settings?.social_instagram && (
+                <a
+                  href={settings.social_instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors"
+                  title="إنستجرام"
+                >
+                  <InstagramIcon className="w-4 h-4" />
+                </a>
+              )}
+              {settings?.social_tiktok_enabled && settings?.social_tiktok && (
+                <a
+                  href={settings.social_tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors"
+                  title="تيك توك"
+                >
+                  <TikTokIcon className="w-4 h-4 fill-current" />
+                </a>
+              )}
+              {settings?.whatsapp_enabled && (
+                <a
+                  href={`https://wa.me/${waNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white flex items-center justify-center transition-colors"
+                  title="واتساب"
+                >
+                  <WhatsAppIcon className="w-4 h-4 fill-current" />
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Categories */}
           <div>
-            <h3 className="font-bold text-sm text-white uppercase tracking-wider mb-4">
-              أقسام وتشكيلات المتجر
-            </h3>
-            <ul className="space-y-2 text-xs">
+            <h3 className="font-semibold text-xs text-white mb-4">الأقسام</h3>
+            <ul className="space-y-2.5 text-xs">
               <li>
-                <Link href="/" prefetch={false} className="hover:text-lime-400 transition-colors">
-                  الرئيسية
+                <Link href="/shop" prefetch={false} className="hover:text-white transition-colors">
+                  جميع المنتجات
                 </Link>
               </li>
               <li>
-                <Link href="/shop" prefetch={false} className="hover:text-lime-400 transition-colors">
-                  جميع المنتجات والكولكشن
+                <Link href="/shop?filter=bestseller" prefetch={false} className="hover:text-white transition-colors">
+                  الأكثر طلباً
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/shop?filter=bestseller"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors"
-                >
-                  🔥 الأكثر طلباً ومبيعاً
+                <Link href="/shop?filter=sale" prefetch={false} className="hover:text-white transition-colors">
+                  العروض والتخفيضات
                 </Link>
               </li>
               {FASHION_CATEGORIES.map((cat) => (
@@ -160,7 +117,7 @@ export default function Footer() {
                   <Link
                     href={`/shop?category=${cat.id}`}
                     prefetch={false}
-                    className="hover:text-lime-400 transition-colors"
+                    className="hover:text-white transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -170,109 +127,72 @@ export default function Footer() {
                 <button
                   type="button"
                   onClick={() => setIsWishlistOpen(true)}
-                  className="hover:text-lime-400 transition-colors text-right cursor-pointer"
+                  className="hover:text-white transition-colors text-right cursor-pointer"
                 >
-                  قائمة المفضلة ❤️
+                  قائمة المفضلة
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Customer Service */}
+          {/* Customer Care */}
           <div>
-            <h3 className="font-bold text-sm text-white uppercase tracking-wider mb-4">
-              خدمة العملاء والاستبدال
-            </h3>
-            <ul className="space-y-2 text-xs">
+            <h3 className="font-semibold text-xs text-white mb-4">خدمة العملاء</h3>
+            <ul className="space-y-2.5 text-xs">
               <li>
-                <Link
-                  href="/customer-service"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors font-bold text-white"
-                >
-                  مركز خدمة العملاء والاستبدال
+                <Link href="/customer-service" prefetch={false} className="hover:text-white transition-colors">
+                  الاستبدال والاسترجاع والشحن
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/why-us"
-                  prefetch={false}
-                  className="hover:text-lime-400 transition-colors font-bold text-white"
-                >
-                  لماذا {storeName}؟ (المعاينة قبل الدفع)
+                <Link href="/why-us" prefetch={false} className="hover:text-white transition-colors">
+                  المعاينة قبل الدفع
                 </Link>
-              </li>
-              <li>
-                <a href={`tel:+${waNumber}`} className="hover:text-lime-400 transition-colors">
-                  هاتف المبيعات: {phoneNumber}
-                </a>
               </li>
               <li>
                 <a
                   href={`https://wa.me/${waNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-lime-400 transition-colors"
+                  className="hover:text-white transition-colors"
                 >
-                  المحادثة والمساعدة عبر واتساب
+                  مساعدة المقاسات عبر واتساب
                 </a>
               </li>
               <li>
-                <Link href="/admin" prefetch={false} className="hover:text-lime-400 transition-colors">
-                  لوحة تحكم الإدارة (Dashboard)
+                <Link href="/admin" prefetch={false} className="hover:text-white transition-colors">
+                  لوحة الإدارة
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Contact Details */}
+          {/* Contact */}
           <div>
-            <h3 className="font-bold text-sm text-white uppercase tracking-wider mb-4">
-              بيانات التواصل
-            </h3>
-            <ul className="space-y-2.5 text-xs text-neutral-400">
-              <li className="flex items-start gap-2">
-                <span>📍</span>
-                <span>{addressText}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span>📞</span>
-                <span>هاتف المبيعات: {phoneNumber}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0 fill-current" />
-                <span>واتساب المبيعات: {waNumber}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <span>⏰</span>
-                <span>{salesHours}</span>
-              </li>
+            <h3 className="font-semibold text-xs text-white mb-4">التواصل</h3>
+            <ul className="space-y-2.5 text-xs leading-relaxed">
+              <li>{addressText}</li>
+              <li>هاتف: {phoneNumber}</li>
+              <li>واتساب: {waNumber}</li>
+              <li>{salesHours}</li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7D7A73]">
           <div>
-            © {new Date().getFullYear()} {storeName} — جميع الحقوق محفوظة. خامات مختارة بعناية
-            والمعاينة قبل الاستلام.
+            © {new Date().getFullYear()} {storeName} — جميع الحقوق محفوظة.
           </div>
 
-          <div className="flex items-center gap-2.5 text-neutral-400 font-bold flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap text-[#A8A59E]">
             {settings?.payment_cod_enabled && (
-              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-lime-400">
-                الدفع عند الاستلام بعد المعاينة 💵
-              </span>
+              <span className="px-2.5 py-1 rounded border border-white/10">الدفع عند الاستلام</span>
             )}
             {settings?.payment_instapay_enabled && (
-              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-purple-400">
-                إنستاباي / InstaPay ⚡
-              </span>
+              <span className="px-2.5 py-1 rounded border border-white/10">InstaPay</span>
             )}
             {settings?.payment_vodafone_cash_enabled && (
-              <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-red-400">
-                فودافون كاش (Vodafone Cash) 💳
-              </span>
+              <span className="px-2.5 py-1 rounded border border-white/10">Vodafone Cash</span>
             )}
           </div>
         </div>

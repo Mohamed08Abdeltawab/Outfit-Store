@@ -3,10 +3,10 @@
 import { useState, useEffect, Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { SlidersHorizontal, Search, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   CLOTHING_SIZES,
   SHOE_SIZES,
@@ -15,7 +15,7 @@ import {
 } from "../../lib/types";
 
 function ShopContent() {
-  const { products, brands, settings } = useCart();
+  const { products, brands } = useCart();
   const searchParams = useSearchParams();
 
   const categoryParam = searchParams.get("category");
@@ -31,6 +31,7 @@ function ShopContent() {
   const [onlyOnSale, setOnlyOnSale] = useState<boolean>(false);
   const [activeSort, setActiveSort] = useState<string>("featured");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isFilterOpen, setIsFilterOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (categoryParam) {
@@ -64,7 +65,6 @@ function ShopContent() {
     }
   }, [categoryParam, brandParam, filterParam, searchUrlParam]);
 
-  // Clear incompatible size when switching between shoes, clothing, and bags/accessories
   function handleCategoryChange(catId: string) {
     setActiveCategory(catId);
     setActiveSize("all");
@@ -75,7 +75,10 @@ function ShopContent() {
 
     if (activeCategory !== "all") {
       list = list.filter((p) => {
-        return p.category_id === activeCategory || (p.cat && p.cat.includes(activeCategory));
+        return (
+          p.category_id === activeCategory ||
+          (p.cat && p.cat.includes(activeCategory))
+        );
       });
     }
 
@@ -106,11 +109,12 @@ function ShopContent() {
 
     if (activeSize !== "all") {
       list = list.filter((p) => {
-        const sizes = Array.isArray(p.sizes)
-          ? p.sizes
-          : Array.isArray(p.specifications?.sizes)
-          ? p.specifications.sizes
-          : [];
+        const sizes =
+          Array.isArray(p.sizes) && p.sizes.length > 0
+            ? p.sizes
+            : Array.isArray(p.specifications?.sizes)
+            ? p.specifications.sizes
+            : [];
         return sizes.includes(activeSize);
       });
     }
@@ -135,7 +139,8 @@ function ShopContent() {
           (p.cat && p.cat.toLowerCase().includes(q)) ||
           (p.brand && p.brand.toLowerCase().includes(q)) ||
           (p.description && p.description.toLowerCase().includes(q)) ||
-          (p.specifications?.material && String(p.specifications.material).toLowerCase().includes(q))
+          (p.specifications?.material &&
+            String(p.specifications.material).toLowerCase().includes(q))
         );
       });
     }
@@ -180,93 +185,83 @@ function ShopContent() {
     activeCategory === "pants" ||
     activeCategory === "dresses-suits";
   const showShoeSizes = activeCategory === "all" || activeCategory === "shoes";
-  const storeName = settings?.store_name || "أوتفيت ستور";
 
-  const hasActiveFilters =
-    activeCategory !== "all" ||
-    activeGender !== "all" ||
-    activeBrand !== "all" ||
-    activeSize !== "all" ||
-    activeColor !== "all" ||
-    onlyOnSale ||
-    Boolean(searchQuery) ||
-    activeSort !== "featured";
+  const activeFilterCount =
+    (activeGender !== "all" ? 1 : 0) +
+    (activeBrand !== "all" ? 1 : 0) +
+    (activeSize !== "all" ? 1 : 0) +
+    (activeColor !== "all" ? 1 : 0) +
+    (onlyOnSale ? 1 : 0);
+
+  const hasAnyFilter = activeFilterCount > 0 || activeCategory !== "all" || Boolean(searchQuery);
+
+  const activeCategoryName =
+    activeCategory === "all"
+      ? "جميع القطع"
+      : FASHION_CATEGORIES.find((c) => c.id === activeCategory)?.name || "المنتجات";
 
   return (
-    <div className="pb-16">
-      {/* Shop Page Banner */}
-      <section className="bg-gradient-to-b from-[#0d1210] to-[#141c18] text-white py-10 sm:py-14 border-b border-white/10">
+    <div className="bg-white text-[#161615] pb-20">
+      {/* Minimal Editorial Header */}
+      <section className="bg-[#F5F4F0] border-b border-[#E7E5DF] py-8 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <nav className="flex items-center gap-2 text-xs text-neutral-400 font-semibold" aria-label="مسار التنقل">
-            <Link href="/" className="hover:text-lime-400 transition-colors">
+          <nav className="flex items-center gap-2 text-xs text-[#6B6963]" aria-label="مسار التنقل">
+            <Link href="/" className="hover:text-[#161615] transition-colors">
               الرئيسية
             </Link>
             <span>/</span>
-            <span className="text-white">المتجر وجميع المنتجات</span>
+            <span className="text-[#161615] font-medium">{activeCategoryName}</span>
           </nav>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <Badge className="bg-lime-400/20 text-lime-400 border-lime-400/30 text-xs font-bold mb-2">
-                كتالوج الأزياء والموضة 2026
-              </Badge>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
-                تشكيلات <span className="text-lime-400">{storeName}</span> العصرية
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-[#161615]">
+                {activeCategoryName}
               </h1>
-              <p className="text-xs sm:text-sm text-neutral-300 mt-1 max-w-xl">
-                تصفح جميع الملابس، الفساتين والبدل، الأحذية، الشنط والإكسسوارات مع ميزة المعاينة قبل الدفع والاستبدال السهل خلال 14 يوماً.
+              <p className="text-xs text-[#6B6963]">
+                {filtered.length} قطعة متوفرة
               </p>
             </div>
 
-            <div className="w-full md:w-80 relative">
+            <div className="w-full sm:w-72 relative">
               <input
                 type="search"
-                placeholder="ابحث بالاسم، الخامة، الماركة..."
+                placeholder="ابحث بالاسم أو الخامة..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-11 px-4 pr-10 rounded-full bg-white/10 border border-white/15 text-white placeholder-neutral-400 text-xs outline-none focus:ring-2 focus:ring-lime-400"
+                className="w-full h-10 pr-9 pl-3 rounded-md bg-white border border-[#E7E5DF] text-xs text-[#161615] placeholder-[#6B6963] outline-none focus:border-[#161615] transition-colors"
               />
-              <svg
-                className="w-4 h-4 text-lime-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
+              <Search className="w-4 h-4 text-[#6B6963] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Filter Bar */}
-      <section className="top-0 sm:sticky sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200 py-3 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2.5">
-          {/* Categories Horizontal Scroll */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            <span className="text-xs font-bold text-neutral-400 shrink-0 ml-1">الأقسام:</span>
+      {/* Sticky Category + Filter & Sort Toolbar */}
+      <section className="sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-[#E7E5DF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Categories Row */}
+          <div className="flex items-center gap-5 overflow-x-auto no-scrollbar py-3 text-xs sm:text-[13px] border-b border-[#E7E5DF]/70">
             <button
               type="button"
               onClick={() => handleCategoryChange("all")}
-              className={`px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold shrink-0 transition-all flex items-center justify-center cursor-pointer ${
+              className={`shrink-0 pb-1 border-b transition-colors cursor-pointer ${
                 activeCategory === "all"
-                  ? "bg-lime-400 text-black shadow-xs"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                  ? "text-[#161615] border-[#161615] font-semibold"
+                  : "text-[#6B6963] border-transparent hover:text-[#161615]"
               }`}
             >
-              جميع المنتجات
+              الكل
             </button>
             {FASHION_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategoryChange(cat.id)}
-                className={`px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold shrink-0 transition-all flex items-center justify-center cursor-pointer ${
+                className={`shrink-0 pb-1 border-b transition-colors cursor-pointer ${
                   activeCategory === cat.id
-                    ? "bg-lime-400 text-black shadow-xs"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                    ? "text-[#161615] border-[#161615] font-semibold"
+                    : "text-[#6B6963] border-transparent hover:text-[#161615]"
                 }`}
               >
                 {cat.name}
@@ -274,209 +269,314 @@ function ShopContent() {
             ))}
           </div>
 
-          {/* Sub Row 1: Gender, Sale, Brand, Color, Sort */}
-          <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-neutral-100 text-xs">
-            {/* Gender & Sale Filters */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-bold text-neutral-400">الفئة:</span>
-              {[
-                { id: "all", label: "الكل" },
-                { id: "men", label: "رجالي" },
-                { id: "women", label: "حريمي" },
-                { id: "unisex", label: "للجنسين" },
-              ].map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => setActiveGender(g.id)}
-                  className={`px-3 py-1.5 min-h-[34px] rounded-lg font-bold transition-all flex items-center justify-center cursor-pointer ${
-                    activeGender === g.id
-                      ? "bg-neutral-900 text-white"
-                      : "text-neutral-600 hover:bg-neutral-100"
-                  }`}
-                >
-                  {g.label}
-                </button>
-              ))}
-
+          {/* Filter Button & Sort Bar */}
+          <div className="flex items-center justify-between gap-3 py-2.5">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setOnlyOnSale(!onlyOnSale)}
-                className={`px-3 py-1.5 min-h-[34px] rounded-lg font-bold transition-all flex items-center justify-center cursor-pointer border ${
-                  onlyOnSale
-                    ? "bg-rose-600 text-white border-rose-600"
-                    : "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100"
-                }`}
+                onClick={() => setIsFilterOpen(true)}
+                className="inline-flex items-center gap-2 h-9 px-3.5 rounded-md border border-[#E7E5DF] hover:border-[#161615] bg-white text-xs font-medium text-[#161615] transition-colors cursor-pointer"
               >
-                💥 تخفيضات فقط
+                <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.7]" />
+                <span>تصفية</span>
+                {activeFilterCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#161615] text-white text-[10px] flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
               </button>
-            </div>
 
-            {/* Brand & Color Filters */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-neutral-400">الماركة:</span>
-                <select
-                  value={activeBrand}
-                  onChange={(e) => setActiveBrand(e.target.value)}
-                  className="h-9 px-2.5 rounded-lg border border-neutral-200 bg-white text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+              {/* Quick Active Chips */}
+              {activeGender !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveGender("all")}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
                 >
-                  <option value="all">جميع الماركات</option>
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-neutral-400">اللون:</span>
-                <select
-                  value={activeColor}
-                  onChange={(e) => setActiveColor(e.target.value)}
-                  className="h-9 px-2.5 rounded-lg border border-neutral-200 bg-white text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+                  <span>
+                    {activeGender === "men"
+                      ? "رجالي"
+                      : activeGender === "women"
+                      ? "حريمي"
+                      : "للجنسين"}
+                  </span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {activeSize !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSize("all")}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
                 >
-                  <option value="all">جميع الألوان</option>
-                  {PREDEFINED_COLORS.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Sort & Reset */}
-            <div className="flex items-center gap-2 mr-auto">
-              <span className="font-bold text-neutral-400">الترتيب:</span>
-              <select
-                value={activeSort}
-                onChange={(e) => setActiveSort(e.target.value)}
-                className="h-9 px-3 rounded-lg border border-neutral-200 bg-white text-xs font-bold text-neutral-800 outline-none focus:ring-1 focus:ring-lime-400 cursor-pointer"
-              >
-                <option value="featured">المقترح والمميز</option>
-                <option value="bestseller">الأكثر طلباً ومبيعاً</option>
-                <option value="rating">الأعلى تقييماً</option>
-                <option value="price-low">السعر: من الأقل للأعلى</option>
-                <option value="price-high">السعر: من الأعلى للأقل</option>
-              </select>
-
-              {hasActiveFilters && (
+                  <span>مقاس {activeSize}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {activeColor !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveColor("all")}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#F5F4F0] text-[11px] font-medium text-[#161615] cursor-pointer"
+                >
+                  <span>
+                    {PREDEFINED_COLORS.find((c) => c.id === activeColor)?.name || activeColor}
+                  </span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {onlyOnSale && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyOnSale(false)}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#9E2A2B]/10 text-[11px] font-medium text-[#9E2A2B] cursor-pointer"
+                >
+                  <span>تخفيضات</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {hasAnyFilter && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="min-h-[36px] flex items-center text-xs font-bold text-rose-500 hover:underline mr-2 cursor-pointer"
+                  className="text-[11px] text-[#6B6963] hover:text-[#161615] underline underline-offset-4 px-1 cursor-pointer"
                 >
-                  إعادة تعيين
+                  مسح الكل
                 </button>
               )}
             </div>
-          </div>
 
-          {/* Sub Row 2: Category-Aware Size Filters */}
-          {(showClothingSizes || showShoeSizes) && (
-            <div className="flex items-center gap-4 flex-wrap pt-1 text-xs border-t border-neutral-100">
-              {showClothingSizes && (
-                <div className="flex items-center gap-1 flex-wrap">
-                  <span className="font-bold text-neutral-400">مقاسات الملابس:</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSize("all")}
-                    className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
-                      activeSize === "all"
-                        ? "bg-lime-400 text-black"
-                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                    }`}
-                  >
-                    الكل
-                  </button>
-                  {CLOTHING_SIZES.map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
-                        activeSize === sz
-                          ? "bg-lime-400 text-black"
-                          : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {showShoeSizes && (
-                <div className="flex items-center gap-1 flex-wrap">
-                  <span className="font-bold text-neutral-400">مقاسات الأحذية:</span>
-                  {activeCategory === "shoes" && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveSize("all")}
-                      className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
-                        activeSize === "all"
-                          ? "bg-lime-400 text-black"
-                          : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                      }`}
-                    >
-                      الكل
-                    </button>
-                  )}
-                  {SHOE_SIZES.map((sz) => (
-                    <button
-                      key={sz}
-                      type="button"
-                      onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer transition-colors ${
-                        activeSize === sz
-                          ? "bg-lime-400 text-black"
-                          : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                      }`}
-                    >
-                      {sz}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="flex items-center gap-2 shrink-0">
+              <label htmlFor="shop-sort" className="text-xs text-[#6B6963] hidden sm:inline">
+                ترتيب:
+              </label>
+              <select
+                id="shop-sort"
+                value={activeSort}
+                onChange={(e) => setActiveSort(e.target.value)}
+                className="h-9 px-2.5 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer focus:border-[#161615]"
+              >
+                <option value="featured">المقترح</option>
+                <option value="bestseller">الأكثر طلباً</option>
+                <option value="price-low">السعر: الأقل للأعلى</option>
+                <option value="price-high">السعر: الأعلى للأقل</option>
+              </select>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* Product Results */}
+      {/* Product Grid */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        <div className="flex items-center justify-between mb-6 text-xs text-neutral-500 font-semibold">
-          <span>
-            عرض {filtered.length} من أصل {products.length} منتج متوفر
-          </span>
-        </div>
-
         {filtered.length === 0 ? (
-          <div className="py-20 text-center bg-white rounded-3xl border border-neutral-200 p-8">
-            <div className="text-5xl mb-3">🔍</div>
-            <h3 className="font-extrabold text-lg text-neutral-900 mb-1">
-              لم يتم العثور على منتجات مطابقة
+          <div className="py-20 text-center bg-[#F5F4F0] rounded-md border border-[#E7E5DF] p-8 space-y-4">
+            <h3 className="font-semibold text-base text-[#161615]">
+              لم يتم العثور على قطع مطابقة
             </h3>
-            <p className="text-xs text-neutral-500 max-w-sm mx-auto mb-5">
-              جرّب تغيير فئة البحث أو المقاس أو مسح الفلاتر المحددة لاستعراض التشكيلات المتاحة.
+            <p className="text-xs text-[#6B6963] max-w-sm mx-auto">
+              جرّب تعديل الفلاتر أو البحث بكلمة أخرى لاستعراض القطع المتوفرة.
             </p>
             <Button
-              className="bg-lime-400 hover:bg-lime-500 text-black font-extrabold rounded-full px-6 cursor-pointer"
+              className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs cursor-pointer"
               onClick={resetFilters}
             >
-              إعادة تعيين جميع الفلاتر
+              إعادة تعيين الفلاتر
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10">
             {filtered.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
         )}
       </main>
+
+      {/* Slide-Over Filter Drawer (Works uniformly on Mobile & Desktop) */}
+      {isFilterOpen && (
+        <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+          <div
+            className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-in fade-in duration-200"
+            onClick={() => setIsFilterOpen(false)}
+          />
+          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-300 border-l border-[#E7E5DF]">
+            <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
+              <span className="font-semibold text-sm text-[#161615]">تصفية المنتجات</span>
+              <button
+                type="button"
+                onClick={() => setIsFilterOpen(false)}
+                className="w-9 h-9 rounded-md hover:bg-[#F5F4F0] flex items-center justify-center text-[#161615] cursor-pointer"
+                aria-label="إغلاق التصفية"
+              >
+                <X className="w-4 h-4 stroke-[1.7]" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 space-y-6">
+              {/* Gender */}
+              <div className="space-y-2.5">
+                <span className="text-xs font-semibold text-[#161615] block">الفئة</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: "all", label: "الكل" },
+                    { id: "men", label: "رجالي" },
+                    { id: "women", label: "حريمي" },
+                    { id: "unisex", label: "للجنسين" },
+                  ].map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setActiveGender(g.id)}
+                      className={`h-9 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
+                        activeGender === g.id
+                          ? "bg-[#161615] border-[#161615] text-white"
+                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* On Sale */}
+              <div className="pt-4 border-t border-[#E7E5DF]">
+                <label className="flex items-center justify-between cursor-pointer">
+                  <span className="text-xs font-semibold text-[#161615]">العروض والتخفيضات فقط</span>
+                  <input
+                    type="checkbox"
+                    checked={onlyOnSale}
+                    onChange={(e) => setOnlyOnSale(e.target.checked)}
+                    className="w-4 h-4 accent-[#161615] cursor-pointer"
+                  />
+                </label>
+              </div>
+
+              {/* Clothing Sizes */}
+              {showClothingSizes && (
+                <div className="space-y-2.5 pt-4 border-t border-[#E7E5DF]">
+                  <span className="text-xs font-semibold text-[#161615] block">مقاس الملابس</span>
+                  <div className="flex flex-wrap gap-2">
+                    {CLOTHING_SIZES.map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
+                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                          activeSize === sz
+                            ? "bg-[#161615] border-[#161615] text-white"
+                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Shoe Sizes */}
+              {showShoeSizes && (
+                <div className="space-y-2.5 pt-4 border-t border-[#E7E5DF]">
+                  <span className="text-xs font-semibold text-[#161615] block">مقاس الأحذية</span>
+                  <div className="flex flex-wrap gap-2">
+                    {SHOE_SIZES.map((sz) => (
+                      <button
+                        key={sz}
+                        type="button"
+                        onClick={() => setActiveSize(activeSize === sz ? "all" : sz)}
+                        className={`min-w-[44px] h-9 px-3 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+                          activeSize === sz
+                            ? "bg-[#161615] border-[#161615] text-white"
+                            : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                        }`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Colors */}
+              <div className="space-y-2.5 pt-4 border-t border-[#E7E5DF]">
+                <span className="text-xs font-semibold text-[#161615] block">اللون</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveColor("all")}
+                    className={`h-9 px-3 rounded-md border text-xs font-medium text-right cursor-pointer ${
+                      activeColor === "all"
+                        ? "bg-[#161615] border-[#161615] text-white"
+                        : "bg-white border-[#E7E5DF] text-[#161615]"
+                    }`}
+                  >
+                    جميع الألوان
+                  </button>
+                  {PREDEFINED_COLORS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setActiveColor(activeColor === c.id ? "all" : c.id)}
+                      className={`h-9 px-3 rounded-md border text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
+                        activeColor === c.id
+                          ? "bg-[#161615] border-[#161615] text-white"
+                          : "bg-white border-[#E7E5DF] text-[#161615] hover:border-[#161615]"
+                      }`}
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: c.hex_code }}
+                      />
+                      <span className="truncate">{c.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Brands */}
+              {brands.length > 0 && (
+                <div className="space-y-2.5 pt-4 border-t border-[#E7E5DF]">
+                  <label htmlFor="brand-filter" className="text-xs font-semibold text-[#161615] block">
+                    الماركة
+                  </label>
+                  <select
+                    id="brand-filter"
+                    value={activeBrand}
+                    onChange={(e) => setActiveBrand(e.target.value)}
+                    className="w-full h-10 px-3 rounded-md border border-[#E7E5DF] bg-white text-xs font-medium text-[#161615] outline-none cursor-pointer"
+                  >
+                    <option value="all">جميع الماركات</option>
+                    {brands.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <div className="p-5 border-t border-[#E7E5DF] grid grid-cols-2 gap-3 bg-white">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={resetFilters}
+                className="h-11 rounded-md border-[#E7E5DF] text-xs font-medium text-[#161615] cursor-pointer"
+              >
+                إعادة تعيين
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setIsFilterOpen(false)}
+                className="h-11 rounded-md bg-[#161615] hover:bg-[#2d2d2b] text-white text-xs font-medium cursor-pointer"
+              >
+                عرض النتائج ({filtered.length})
+              </Button>
+            </div>
+          </aside>
+        </div>
+      )}
     </div>
   );
 }
@@ -485,9 +585,8 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-24 text-center">
-          <div className="text-3xl mb-2">🛍️</div>
-          <p className="text-sm font-bold text-neutral-600">جاري تحميل تشكيلة الأزياء...</p>
+        <div className="py-24 text-center text-xs text-[#6B6963]">
+          جاري تحميل المنتجات...
         </div>
       }
     >

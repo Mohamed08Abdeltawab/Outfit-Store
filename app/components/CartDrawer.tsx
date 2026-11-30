@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ShoppingBag, X, Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { Button } from "@/components/ui/button";
 import LazyImage from "./LazyImage";
@@ -24,100 +26,101 @@ export default function CartDrawer() {
   const threshold = settings?.free_shipping_threshold ?? 1500;
   const isFreeShippingEnabled = settings?.free_shipping_enabled ?? true;
   const freeShippingMsg =
-    settings?.free_shipping_message || "🎉 مبروك! طلبك مؤهل لشحن مجاني لكافة المحافظات";
+    settings?.free_shipping_message || "طلبك مؤهل للشحن المجاني";
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
         onClick={() => setIsCartOpen(false)}
       />
 
-      <aside className="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-left duration-300">
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-neutral-100 bg-neutral-50/50">
-          <div className="flex items-center gap-2.5 font-extrabold text-base sm:text-lg text-neutral-900">
-            <svg
-              className="w-5 h-5 text-emerald-700"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            >
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <path d="M16 10a4 4 0 0 1-8 0"></path>
-            </svg>
+      <aside className="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-white shadow-2xl flex flex-col animate-in slide-in-from-left duration-300 border-r border-[#E7E5DF]">
+        <div className="flex items-center justify-between px-5 h-16 border-b border-[#E7E5DF]">
+          <div className="flex items-center gap-2.5 font-semibold text-sm sm:text-base text-[#161615]">
+            <ShoppingBag className="w-4 h-4 stroke-[1.7]" />
             <span>حقيبة التسوق ({totalCartCount})</span>
           </div>
           <button
-            className="flex items-center justify-center w-11 h-11 rounded-full bg-neutral-200/60 hover:bg-neutral-300 text-neutral-600 transition-colors text-base font-bold shrink-0 cursor-pointer"
+            className="flex items-center justify-center w-9 h-9 rounded-md hover:bg-[#F5F4F0] text-[#161615] transition-colors cursor-pointer"
             type="button"
             onClick={() => setIsCartOpen(false)}
             aria-label="إغلاق الحقيبة"
           >
-            ✕
+            <X className="w-5 h-5 stroke-[1.6]" />
           </button>
         </div>
 
         {isFreeShippingEnabled && (
-          <div className="p-3.5 bg-neutral-50 border-b border-neutral-100">
-            <div className="text-xs font-semibold text-neutral-700 mb-1.5 flex items-center justify-between">
+          <div className="px-5 py-3 bg-[#F5F4F0] border-b border-[#E7E5DF]">
+            <div className="text-xs text-[#161615] mb-2">
               {isFreeShipping ? (
-                <span className="text-emerald-700 font-bold">{freeShippingMsg}</span>
+                <span className="font-medium">{freeShippingMsg}</span>
               ) : (
                 <span>
                   متبقي{" "}
-                  <b className="text-emerald-700 font-bold">
+                  <strong className="font-semibold">
                     {formatPrice(Math.max(0, threshold - cartSubtotal))}
-                  </b>{" "}
-                  على الشحن المجاني
+                  </strong>{" "}
+                  للحصول على شحن مجاني
                 </span>
               )}
             </div>
-            <div className="w-full bg-neutral-200 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-[#E7E5DF] h-1 overflow-hidden">
               <div
-                className="bg-lime-400 h-full rounded-full transition-all duration-300"
+                className="bg-[#161615] h-full transition-all duration-300"
                 style={{ width: `${Math.min(100, (cartSubtotal / (threshold || 1)) * 100)}%` }}
               />
             </div>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="flex-1 overflow-y-auto px-5 py-4 divide-y divide-[#E7E5DF]">
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-12 px-4">
-              <div className="text-5xl mb-3">🛍️</div>
-              <h3 className="font-bold text-lg text-neutral-900 mb-1">حقيبة التسوق فارغة حالياً</h3>
-              <p className="text-xs sm:text-sm text-neutral-500 max-w-xs mb-5">
-                تصفح أحدث تشكيلات الملابس والأحذية والشنط والإكسسوارات واختر إطلالتك الآن
+              <ShoppingBag className="w-10 h-10 text-[#6B6963] stroke-[1.2] mb-4" />
+              <h3 className="font-semibold text-base text-[#161615] mb-1">
+                حقيبة التسوق فارغة
+              </h3>
+              <p className="text-xs text-[#6B6963] max-w-xs mb-6 leading-relaxed">
+                تصفح تشكيلة الملابس والأحذية والحقائب واختر القطع التي تناسبك.
               </p>
               <Button
-                className="bg-lime-400 hover:bg-lime-500 text-black font-extrabold rounded-full px-6 shadow-md shadow-lime-400/20"
+                className="bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium rounded-md px-6 h-10 text-xs"
                 onClick={() => setIsCartOpen(false)}
                 asChild
               >
-                <a href="/shop">تصفح الكولكشن</a>
+                <Link href="/shop">تصفح الكولكشن</Link>
               </Button>
             </div>
           ) : (
             cart.map((item, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-3 p-3 rounded-2xl border border-neutral-100 bg-white hover:border-neutral-200 transition-colors shadow-sm"
-              >
+              <div key={idx} className="flex items-start gap-3.5 py-4 first:pt-1">
                 <LazyImage
-                  wrapperClassName="w-16 h-16 rounded-xl bg-neutral-50 p-1 border border-neutral-100 shrink-0 flex items-center justify-center"
-                  className="w-full h-full object-contain"
+                  blurColor="bg-[#F3F2EE]"
+                  wrapperClassName="w-20 h-24 bg-[#F3F2EE] shrink-0 flex items-center justify-center"
+                  className="w-full h-full object-contain p-1.5"
                   src={item.image || "/img/placeholder.png"}
                   alt={item.name}
                 />
 
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-bold text-xs sm:text-sm text-neutral-900 truncate mb-0.5">
-                    {item.name}
-                  </h4>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-medium text-xs sm:text-sm text-[#161615] leading-snug line-clamp-2">
+                      {item.name}
+                    </h4>
+                    <button
+                      type="button"
+                      className="text-[#6B6963] hover:text-[#9E2A2B] p-1 cursor-pointer transition-colors shrink-0"
+                      onClick={() => removeFromCart(idx)}
+                      aria-label="حذف"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 stroke-[1.6]" />
+                    </button>
+                  </div>
+
                   {(item.variant || item.size || item.color) && (
-                    <div className="text-[11px] text-neutral-500 truncate mb-1">
+                    <div className="text-[11px] text-[#6B6963]">
                       {item.variant ||
                         [
                           item.size ? `المقاس: ${item.size}` : null,
@@ -127,37 +130,34 @@ export default function CartDrawer() {
                           .join(" · ")}
                     </div>
                   )}
-                  <div className="text-xs font-black text-emerald-800">{formatPrice(item.price)}</div>
-                </div>
 
-                <div className="flex flex-col items-end gap-1.5 shrink-0">
-                  <div className="flex items-center border border-neutral-200 rounded-xl overflow-hidden bg-neutral-50">
-                    <button
-                      type="button"
-                      className="w-7 h-7 flex items-center justify-center text-neutral-600 hover:bg-neutral-200 font-bold transition-colors cursor-pointer"
-                      onClick={() => updateCartQty(idx, -1)}
-                      aria-label="تقليل الكمية"
-                    >
-                      -
-                    </button>
-                    <span className="w-8 text-center text-xs font-bold text-neutral-900">{item.qty}</span>
-                    <button
-                      type="button"
-                      className="w-7 h-7 flex items-center justify-center text-neutral-600 hover:bg-neutral-200 font-bold transition-colors cursor-pointer"
-                      onClick={() => updateCartQty(idx, 1)}
-                      aria-label="زيادة الكمية"
-                    >
-                      +
-                    </button>
+                  <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center border border-[#E7E5DF] rounded-md bg-white">
+                      <button
+                        type="button"
+                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] transition-colors cursor-pointer"
+                        onClick={() => updateCartQty(idx, -1)}
+                        aria-label="تقليل الكمية"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="w-7 text-center text-xs font-medium text-[#161615]">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        className="w-7 h-7 flex items-center justify-center text-[#161615] hover:bg-[#F5F4F0] transition-colors cursor-pointer"
+                        onClick={() => updateCartQty(idx, 1)}
+                        aria-label="زيادة الكمية"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+
+                    <div className="text-xs sm:text-sm font-semibold text-[#161615]">
+                      {formatPrice(item.price * item.qty)}
+                    </div>
                   </div>
-
-                  <button
-                    type="button"
-                    className="text-[10px] text-rose-500 hover:text-rose-700 font-bold cursor-pointer transition-colors"
-                    onClick={() => removeFromCart(idx)}
-                  >
-                    حذف
-                  </button>
                 </div>
               </div>
             ))
@@ -165,32 +165,32 @@ export default function CartDrawer() {
         </div>
 
         {cart.length > 0 && (
-          <div className="p-4 sm:p-5 border-t border-neutral-100 bg-neutral-50/50 space-y-3">
-            <div className="space-y-1.5 text-xs text-neutral-600">
+          <div className="p-5 border-t border-[#E7E5DF] bg-white space-y-4">
+            <div className="space-y-1.5 text-xs text-[#6B6963]">
               <div className="flex justify-between">
-                <span>المجموع الفرعي:</span>
-                <span className="font-bold text-neutral-900">{formatPrice(cartSubtotal)}</span>
+                <span>المجموع الفرعي</span>
+                <span className="font-medium text-[#161615]">{formatPrice(cartSubtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span>الشحن:</span>
-                <span className="font-bold text-emerald-700">
-                  {isFreeShipping ? "شحن مجاني 🎉" : "يُحسب عند الدفع"}
+                <span>الشحن</span>
+                <span className="font-medium text-[#161615]">
+                  {isFreeShipping ? "مجاني" : "يُحسب عند إتمام الطلب"}
                 </span>
               </div>
-              <div className="flex justify-between text-sm sm:text-base font-extrabold text-neutral-900 pt-1.5 border-t border-neutral-200">
-                <span>الإجمالي المقدر:</span>
-                <span className="text-emerald-800">{formatPrice(cartSubtotal)}</span>
+              <div className="flex justify-between text-sm font-semibold text-[#161615] pt-2 border-t border-[#E7E5DF]">
+                <span>الإجمالي التقديري</span>
+                <span>{formatPrice(cartSubtotal)}</span>
               </div>
             </div>
 
             <Button
-              className="w-full bg-lime-400 hover:bg-lime-500 text-black font-extrabold h-12 rounded-xl text-sm shadow-md shadow-lime-400/25 transition-transform active:scale-[0.99] cursor-pointer"
+              className="w-full bg-[#161615] hover:bg-[#2d2d2b] text-white font-medium h-11 rounded-md text-sm cursor-pointer"
               onClick={() => {
                 setIsCartOpen(false);
                 setIsCheckoutOpen(true);
               }}
             >
-              متابعة الطلب والدفع بعد المعاينة ⚡
+              إتمام الطلب
             </Button>
           </div>
         )}

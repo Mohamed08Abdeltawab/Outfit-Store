@@ -4,11 +4,11 @@ import { CartProvider } from "./context/CartContext";
 import ClientStoreWrapper from "./components/ClientStoreWrapper";
 
 export const metadata = {
-  title: "أوتفيت ستور | متجر الأزياء والملابس العصرية والأحذية والشنط",
+  title: "OUTFIT STORE | أزياء عصرية، أحذية، حقائب وإكسسوارات",
   description:
-    "متجر Outfit Store المتخصص في الأزياء والملابس العصرية، التيشيرتات، البناطيل، الفساتين والبدل، الأحذية، الشنط والإكسسوارات. خامات فاخرة، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.",
+    "متجر Outfit Store للأزياء العصرية والملابس والأحذية والحقائب والإكسسوارات. خامات مختارة، مقاسات دقيقة، معاينة قبل الدفع، واستبدال مرن.",
   icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23A3E635' stroke='%23101211' stroke-width='1.8'><path d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/><line x1='3' y1='6' x2='21' y2='6'/><path d='M16 10a4 4 0 0 1-8 0'/></svg>",
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23161615' stroke-width='1.8'><path d='M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z'/><line x1='3' y1='6' x2='21' y2='6'/><path d='M16 10a4 4 0 0 1-8 0'/></svg>",
   },
 };
 
@@ -25,16 +25,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){ try { var pr = ''; var se = ''; var rawS = localStorage.getItem('outfit_store_settings'); if (rawS) { try { var s = JSON.parse(rawS); if (s && s.primary_color) { pr = s.primary_color; se = s.secondary_color; } } catch(e){} } if (!pr) { var rawC = localStorage.getItem('outfit_brand_colors'); if (rawC) { try { var c = JSON.parse(rawC); if (c && c.primary) { pr = c.primary; se = c.secondary; } } catch(e){} } } if (!pr || !pr.startsWith('#')) return; se = se || '#10B981'; function h(x) { var s = x.replace('#', '').trim(); if (s.length === 3) s = s.split('').map(function(k){return k+k;}).join(''); var n = parseInt(s, 16); if (isNaN(n)) return { r: 163, g: 230, b: 53 }; return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 }; } function b(x, f) { var o = h(x); var r = Math.min(255, Math.max(0, Math.round(o.r * f))); var g = Math.min(255, Math.max(0, Math.round(o.g * f))); var bl = Math.min(255, Math.max(0, Math.round(o.b * f))); return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1); } function t(x) { var o = h(x); return ((o.r * 299 + o.g * 587 + o.b * 114) / 1000) >= 140 ? '#000000' : '#ffffff'; } var o1 = h(pr); var o2 = h(se); var pHover = b(pr, 0.88); var pText = t(pr); var pGlow = 'rgba(' + o1.r + ',' + o1.g + ',' + o1.b + ',0.35)'; var pLight = 'rgba(' + o1.r + ',' + o1.g + ',' + o1.b + ',0.15)'; var ro = document.documentElement.style; ro.setProperty('--brand-primary', pr); ro.setProperty('--brand-primary-hover', pHover); ro.setProperty('--brand-primary-text', pText); ro.setProperty('--brand-primary-glow', pGlow); ro.setProperty('--brand-primary-light', pLight); ro.setProperty('--brand-secondary', se); ro.setProperty('--brand-secondary-hover', b(se, 0.88)); ro.setProperty('--brand-secondary-text', t(se)); ro.setProperty('--brand-secondary-glow', 'rgba(' + o2.r + ',' + o2.g + ',' + o2.b + ',0.35)'); ro.setProperty('--brand-secondary-light', 'rgba(' + o2.r + ',' + o2.g + ',' + o2.b + ',0.15)'); ro.setProperty('--color-accent-green', pr); ro.setProperty('--color-lime-400', pr); ro.setProperty('--color-lime-500', pHover); ro.setProperty('--primary', pr); ro.setProperty('--primary-foreground', pText); var st = document.createElement('style'); st.id = 'instant-brand-theme'; st.textContent = ':root, .storefront-root, .admin-root { --brand-primary: ' + pr + ' !important; --brand-primary-hover: ' + pHover + ' !important; --brand-primary-text: ' + pText + ' !important; --brand-primary-glow: ' + pGlow + ' !important; --brand-primary-light: ' + pLight + ' !important; --color-accent-green: ' + pr + ' !important; --color-lime-400: ' + pr + ' !important; --color-lime-500: ' + pHover + ' !important; --primary: ' + pr + ' !important; --primary-foreground: ' + pText + ' !important; } .bg-lime-400, .bg-lime-300, .bg-accent-green, .bg-brand-primary { background-color: ' + pr + ' !important; color: ' + pText + ' !important; } .text-lime-400, .text-lime-300, .text-accent-green, .text-brand-primary { color: ' + pr + ' !important; } .border-lime-400, .border-lime-500, .border-brand-primary { border-color: ' + pr + ' !important; } .shadow-lime-400\\/20, .shadow-lime-400\\/25 { --tw-shadow-color: ' + pGlow + ' !important; } .bg-lime-400\\/10, .bg-lime-400\\/15, .bg-lime-400\\/20 { background-color: ' + pLight + ' !important; }'; document.head.appendChild(st); } catch(e){} })();`,
-          }}
-        />
       </head>
-      <body className="min-h-screen bg-[#f8faf8] text-[#131715] font-sans antialiased selection:bg-lime-400 selection:text-black overflow-x-hidden">
+      <body className="min-h-screen bg-white text-[#161615] font-sans antialiased overflow-x-hidden">
         <CartProvider>
           <ClientStoreWrapper>
             {children}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Home, LayoutGrid, Search, Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "../context/CartContext";
 
 export default function MobileBottomNav() {
@@ -10,71 +11,56 @@ export default function MobileBottomNav() {
     wishlist,
     setIsCartOpen,
     setIsWishlistOpen,
-    setIsSearchOpen
+    setIsSearchOpen,
   } = useCart();
 
   const pathname = usePathname();
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0d1210]/95 backdrop-blur-md border-t border-white/10 px-2 py-1 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] shadow-2xl flex items-center justify-around" aria-label="شريط التنقل السفلي للموبايل">
-      
-      {/* Home */}
+    <nav
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E7E5DF] px-2 py-1 pb-[calc(env(safe-area-inset-bottom,0px)+6px)] flex items-center justify-around"
+      aria-label="شريط التنقل السفلي"
+    >
       <Link
         href="/"
-        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold transition-colors ${
-          pathname === "/" ? "text-lime-400" : "text-neutral-400 hover:text-white"
+        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-colors ${
+          pathname === "/" ? "text-[#161615] font-semibold" : "text-[#6B6963]"
         }`}
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
+        <Home className="w-5 h-5 stroke-[1.6]" />
         <span>الرئيسية</span>
       </Link>
 
-      {/* Shop */}
       <Link
         href="/shop"
-        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold transition-colors ${
-          pathname.startsWith("/shop") ? "text-lime-400" : "text-neutral-400 hover:text-white"
+        className={`min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium transition-colors ${
+          pathname.startsWith("/shop") ? "text-[#161615] font-semibold" : "text-[#6B6963]"
         }`}
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
+        <LayoutGrid className="w-5 h-5 stroke-[1.6]" />
         <span>المتجر</span>
       </Link>
 
-      {/* Search Trigger */}
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors cursor-pointer"
         onClick={() => setIsSearchOpen(true)}
-        aria-label="بحث عن منتج"
+        aria-label="بحث"
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+        <Search className="w-5 h-5 stroke-[1.6]" />
         <span>بحث</span>
       </button>
 
-      {/* Wishlist Trigger */}
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold text-neutral-400 hover:text-white transition-colors relative cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors relative cursor-pointer"
         onClick={() => setIsWishlistOpen(true)}
         aria-label={`المفضلة (${wishlist.length})`}
       >
         <div className="relative">
-          <svg className={`w-5 h-5 ${wishlist.length > 0 ? "text-rose-500 fill-rose-500" : ""}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
+          <Heart className={`w-5 h-5 stroke-[1.6] ${wishlist.length > 0 ? "fill-[#161615] text-[#161615]" : ""}`} />
           {wishlist.length > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white font-extrabold text-[9px] flex items-center justify-center">
+            <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center">
               {wishlist.length}
             </span>
           )}
@@ -82,28 +68,22 @@ export default function MobileBottomNav() {
         <span>المفضلة</span>
       </button>
 
-      {/* Cart Trigger */}
       <button
         type="button"
-        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-1 p-1 text-[11px] font-bold text-neutral-400 hover:text-white transition-colors relative cursor-pointer"
+        className="min-h-[44px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 p-1 text-[10px] font-medium text-[#6B6963] hover:text-[#161615] transition-colors relative cursor-pointer"
         onClick={() => setIsCartOpen(true)}
-        aria-label={`سلة التسوق (${totalCartCount})`}
+        aria-label={`حقيبة التسوق (${totalCartCount})`}
       >
         <div className="relative">
-          <svg className="w-5 h-5 text-lime-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <path d="M16 10a4 4 0 0 1-8 0"></path>
-          </svg>
+          <ShoppingBag className="w-5 h-5 stroke-[1.6] text-[#161615]" />
           {totalCartCount > 0 && (
-            <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-lime-400 text-black font-black text-[9px] flex items-center justify-center">
+            <span className="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#161615] text-white font-semibold text-[9px] flex items-center justify-center">
               {totalCartCount}
             </span>
           )}
         </div>
-        <span>السلة</span>
+        <span>الحقيبة</span>
       </button>
-
     </nav>
   );
 }
