@@ -18,6 +18,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: "يرجى اختيار ملف صورة صالح على الأقل" }, { status: 400 });
     }
 
+    const reqHost = req.headers.get("host") || "";
+    const isLocalRequest =
+      reqHost.startsWith("localhost") ||
+      reqHost.startsWith("127.0.0.1") ||
+      reqHost.startsWith("0.0.0.0") ||
+      req.url.includes("://localhost") ||
+      req.url.includes("://127.0.0.1");
+
     const allowedExts = [".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"];
     const uploadedUrls: string[] = [];
 
@@ -34,7 +42,9 @@ export async function POST(req: Request) {
       const mimeType = file.type || (ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".svg" ? "image/svg+xml" : "image/jpeg");
 
       // Upload to Cloudflare R2 (or fallback to local uploads)
-      const uploadResult = await uploadImageToStorage(filename, buffer, mimeType);
+      const uploadResult = await uploadImageToStorage(filename, buffer, mimeType, {
+        preferRelativeUrl: isLocalRequest,
+      });
       uploadedUrls.push(uploadResult.url);
     }
 

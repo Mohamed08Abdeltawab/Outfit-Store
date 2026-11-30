@@ -44,7 +44,8 @@ export async function getR2PublicUrl(): Promise<string> {
 export async function uploadImageToStorage(
   filename: string,
   buffer: Buffer,
-  mimeType: string
+  mimeType: string,
+  options?: { preferRelativeUrl?: boolean }
 ): Promise<{ url: string; storage: "r2" | "local" }> {
   const bucket = await getR2Bucket();
 
@@ -56,15 +57,17 @@ export async function uploadImageToStorage(
       },
     });
 
-    const publicUrl = await getR2PublicUrl();
-    if (publicUrl) {
-      return {
-        url: `${publicUrl.replace(/\/$/, "")}/${filename}`,
-        storage: "r2",
-      };
+    if (!options?.preferRelativeUrl) {
+      const publicUrl = await getR2PublicUrl();
+      if (publicUrl) {
+        return {
+          url: `${publicUrl.replace(/\/$/, "")}/${filename}`,
+          storage: "r2",
+        };
+      }
     }
 
-    // Default: internal image delivery route that streams from R2
+    // Default / local R2 dev: internal image delivery route that streams from R2
     return {
       url: `/api/images/${filename}`,
       storage: "r2",
