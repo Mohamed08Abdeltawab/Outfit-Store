@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   Heart,
@@ -743,60 +744,63 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       )}
 
       {/* Fullscreen Lightbox */}
-      {lightboxPresence.shouldRender && (
-        <div
-          className={`fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4 sm:p-6 select-none transition-opacity duration-220 ease-out ${
-            lightboxPresence.isShown ? "opacity-100" : "opacity-0"
-          }`}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
-            <span className="font-medium text-sm">{product.name}</span>
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(false)}
-              className="w-9 h-9 rounded-md bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
-              aria-label="إغلاق"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      {lightboxPresence.shouldRender &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`fixed inset-0 z-[60] bg-black/90 flex flex-col justify-between p-4 sm:p-6 select-none transition-opacity duration-220 ease-out ${
+              lightboxPresence.isShown ? "opacity-100" : "opacity-0"
+            }`}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="flex items-center justify-between text-white pb-3 border-b border-white/10">
+              <span className="font-medium text-sm">{product.name}</span>
+              <button
+                type="button"
+                onClick={() => setIsLightboxOpen(false)}
+                className="w-9 h-9 rounded-md bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
+                aria-label="إغلاق"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-          <div className="relative flex-1 flex items-center justify-center p-4">
-            <img
-              key={activeImgIndex}
-              src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
-              alt={product.name}
-              className="animate-fade-scale max-h-[78vh] max-w-[90vw] object-contain"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/img/placeholder.png";
-              }}
-            />
+            <div className="relative flex-1 min-h-0 overflow-hidden flex items-center justify-center p-4">
+              <img
+                key={activeImgIndex}
+                src={images[activeImgIndex] || product.image || "/img/placeholder.png"}
+                alt={product.name}
+                className="animate-fade-scale max-h-[78vh] max-w-[90vw] object-contain"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = "/img/placeholder.png";
+                }}
+              />
 
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
-                  aria-label="السابق"
-                >
-                  <ChevronRight className="w-6 h-6" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
-                  aria-label="التالي"
-                >
-                  <ChevronLeft className="w-6 h-6" />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
+                    aria-label="السابق"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 text-white flex items-center justify-center cursor-pointer transition-all duration-150"
+                    aria-label="التالي"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
